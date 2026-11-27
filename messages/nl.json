@@ -72,8 +72,8 @@
       "ogImageAlt": "Geprinte loper met goudkleurig pluimenpatroon aan de ingang van een gala"
     },
     "eventFloor": {
-      "title": "Eventvloer op maat: een volledige ruimte in print",
-      "description": "Bekleed een volledige zaal, tent of podium met geprint tapijt in je eigen ontwerp. Een eventvloer op maat voor gala’s, lanceringen en bedrijfsfeesten in België en Nederland.",
+      "title": "Eventvloer op maat voor een volledige ruimte of eventzone",
+      "description": "Een volledige eventvloer op maat voor je tent, zaal, showroom of vip-ruimte: effen of full colour bedrukt in je huisstijl. Geleverd in België en Nederland.",
       "ogImageAlt": "Close-up van geprint tapijt met kleurrijk bladmotief"
     },
     "eventStand": {
@@ -95,6 +95,11 @@
       "title": "Geprint tapijt voor hotel, restaurant en bar",
       "description": "Geprint tapijt voor horeca: je logo in de hotellobby, een patroon in het restaurant of een opvallend ontwerp in de bar. Met aandacht voor brandklasse en slijtage.",
       "ogImageAlt": "Close-up van geprint tapijt met kleurrijk bladmotief"
+    },
+    "printedShowroom": {
+      "title": "Geprint tapijt voor je showroom",
+      "description": "Geprint tapijt voor showrooms: een podium voor je producten, zones per collectie en je logo op de vloer. Op maat van je opstelling, in België en Nederland.",
+      "ogImageAlt": "Showroom met een elektrische wagen op een geprinte presentatiemat met rode rand en witte lijnen"
     },
     "priceTool": {
       "title": "Prijs berekenen: geprint tapijt en event loper",
@@ -132,7 +137,8 @@
     "printedOverview": "Alle geprint tapijt",
     "printedShop": "Voor winkels",
     "printedOffice": "Voor kantoren",
-    "printedHoreca": "Voor horeca"
+    "printedHoreca": "Voor horeca",
+    "printedShowroom": "Voor showrooms"
   },
   "Footer": {
     "tagline": "Specialist in logomatten op maat, geprint tapijt, event tapijt en rode lopers op maat voor bedrijven, retail, hotels, beurzen en events in België & Nederland.",
@@ -198,7 +204,7 @@
       "text": "Een logomat is het visitekaartje van je onderneming. Onze logomatten op maat worden geproduceerd met een fotorealistische print of ingeweven design, zodat je logo scherp, kleurvast en professioneel oogt — dag na dag. Ideaal als schoonloopmat bij de ingang: functioneel én representatief. Je kiest zelf het formaat, de vorm, de antislibdrager en de afwerking van de randen.",
       "whyTitle": "Waarom een logomat van Carpetz?",
       "link": "Ontdek logomatten",
-      "imageAlt": "Logomat op maat met ingeweven bedrijfslogo in dichte tapijtvezel"
+      "imageAlt": "Bezoekers wandelen over een logomat op maat met het Carpetz-logo"
     },
     "printed": {
       "eyebrow": "Geprint tapijt",
@@ -272,15 +278,39 @@
         }
       ]
     },
-    "durability": {
-      "eyebrow": "Duurzaamheid & onderhoud",
-      "title": "Gemaakt om lang mee te gaan",
-      "text": "Duurzaamheid zit bij ons in het materiaal én in het gebruik. We werken met slijtvaste, kleurvaste vezels en recycleerbare dragers, zodat je tapijt op maat er ook na intensief gebruik nog representatief uitziet. Onze logomatten zijn eenvoudig te reinigen en wasbaar, geprint tapijt is stofafstotend en makkelijk te onderhouden.",
-      "colorfastTitle": "Kleurvast & slijtvast",
-      "colorfastText": "Behoudt jarenlang scherpe kleuren en vorm.",
-      "recyclableTitle": "Recycleerbaar",
-      "recyclableText": "Dragers en vezels met oog voor milieu.",
-      "imageAlt": "Vakman inspecteert een rol geprint tapijt op maat in de productie"
+    "reviews": {
+      "eyebrow": "Wat onze klanten zeggen",
+      "quoted": "“{quote}”",
+      "previous": "Vorige review",
+      "next": "Volgende review",
+      "goTo": "Toon review {number}",
+      "items": [
+        {
+          "quote": "Onze logomat ligt nu drie maanden aan de ingang en ziet er nog altijd uit als op dag één. Klanten vragen zelfs waar we hem gehaald hebben!",
+          "name": "Sofie V.",
+          "context": "Logomat · kledingwinkel"
+        },
+        {
+          "quote": "Twee weken voor de beurs belden we half in paniek. Het ontwerp was snel goedgekeurd en het tapijt lag op tijd in onze stand. Topservice.",
+          "name": "Koen D.",
+          "context": "Beurstapijt · standhouder"
+        },
+        {
+          "quote": "De loper met onze namen was het eerste wat iedereen zag. Op elke foto staat hij mooi in beeld. Wat een mooie herinnering!",
+          "name": "Lotte & Jens",
+          "context": "Trouwloper"
+        },
+        {
+          "quote": "Ons logo in de lobby, in exact onze huisstijlkleuren: precies zoals we het voor ogen hadden. De proefdruk gaf ons vooraf alle vertrouwen.",
+          "name": "Annelies M.",
+          "context": "Geprint tapijt · hotel"
+        },
+        {
+          "quote": "Vlot contact, een duidelijke offerte en een mat die perfect in de nis aan ons onthaal past. Zo hoort het.",
+          "name": "Bram W.",
+          "context": "Logomat · kantoor"
+        }
+      ]
     },
     "delivery": {
       "title": "Snelle levering in België & Nederland",
@@ -437,6 +467,11 @@
         "title": "Hotel, restaurant & bar",
         "text": "Sfeer vanaf de vloer, van de hotellobby tot de bar, met aandacht voor brandklasse en slijtage.",
         "link": "Geprint tapijt voor horeca"
+      },
+      "showroom": {
+        "title": "Showroom",
+        "text": "Een eigen podium voor je producten: tapijt in je huisstijl dat zones afbakent en je collectie laat opvallen.",
+        "link": "Geprint tapijt voor showrooms"
       }
     },
     "otherSpacesTitle": "Andere ruimtes",
@@ -1740,8 +1775,10 @@
   },
   "EventFloor": {
     "eyebrow": "Eventvloer",
-    "title": "Eventvloer op maat",
-    "intro": "Bekleed een volledige ruimte met geprint tapijt in jouw ontwerp. Zo wordt de vloer een deel van de aankleding van je event.",
+    "title": "Volledige eventvloer op maat voor jouw ruimte of eventzone",
+    "intro": "Geef een hele tent, zaal, showroom of vip-ruimte één strakke, herkenbare uitstraling. Van effen of neutrale eventvloeren tot full colour bedrukte vloeren, op maat van jouw merk en planning.",
+    "heroQuote": "Vraag een offerte op maat aan",
+    "heroCalculator": "Bereken je oppervlakte",
     "heroImageAlt": "Close-up van geprint tapijt met kleurrijk bladmotief",
     "breadcrumb": "Eventvloer",
     "whatTitle": "Wat is een eventvloer?",
@@ -1749,14 +1786,43 @@
       "Een eventvloer is geprint tapijt dat een volledige zaal, tent, podium of lounge bedekt. In plaats van een neutrale vloer kies je zelf wat er op de grond komt: je huisstijl, een patroon, een campagnebeeld of een thema dat bij je event past.",
       "We printen in banen tot 1,98 m breed en tot 25 m lang. Die worden naast elkaar gelegd, en bij het ontwerp houden we rekening met de banen. Zo loopt je ontwerp door over de hele ruimte: een sterk geheel, zeker op de foto’s en video’s van je event."
     ],
-    "usesTitle": "Waar zet je een eventvloer in?",
-    "uses": [
-      "Gala’s, prijsuitreikingen en recepties",
-      "Productlanceringen en persmomenten",
-      "Bedrijfsfeesten en jubilea",
-      "Trouwfeesten en privéfeesten in een zaal of tent",
-      "Pop-ups, lounges en vip-zones",
-      "Podia en presentatieruimtes"
+    "whenTitle": "Wanneer kies je voor een volledige eventvloer?",
+    "when": [
+      {
+        "title": "Grote zones en volledige ruimtes",
+        "text": "Wanneer een smalle loper of losse standmat niet volstaat en de hele vloer impact moet maken."
+      },
+      {
+        "title": "Showrooms, pop-ups en productlanceringen",
+        "text": "Creëer meteen sfeer, rust en merkidentiteit over het hele vloeroppervlak."
+      },
+      {
+        "title": "Tenten, vip-zones en bedrijfsfeesten",
+        "text": "Een verzorgde, samenhangende vloer die gasten meteen het juiste gevoel geeft bij binnenkomst."
+      },
+      {
+        "title": "Strakke eventplanning",
+        "text": "Duidelijke afspraken over formaten, productie en levering, zodat alles op tijd klaarligt voor de opbouw."
+      }
+    ],
+    "whyTitle": "Waarom een volledige eventvloer via Carpetz?",
+    "why": [
+      {
+        "title": "Op maat van jouw afmetingen",
+        "text": "Afgestemd op de exacte zone of ruimte die je wil aankleden."
+      },
+      {
+        "title": "Strakke visuele samenhang",
+        "text": "Eén doorlopende look, effen, stijlvol of bedrukt met je huisstijl of campagne, zonder losse visuele breuken."
+      },
+      {
+        "title": "Duidelijke keuzes, geen verrassingen",
+        "text": "Helder advies over toepassing, afwerking en doorlooptijd, voor eenmalige events en terugkerende activaties."
+      },
+      {
+        "title": "Eén aanspreekpunt",
+        "text": "Van de eerste afmeting en het voorstel tot de levering voor je event."
+      }
     ],
     "qualitiesTitle": "Welke kwaliteit kies je?",
     "qualitiesText": "Afhankelijk van het gebruik en het ontwerp raden we een van deze kwaliteiten aan.",
@@ -1786,12 +1852,29 @@
       },
       {
         "title": "Printen en plaatsen",
-        "text": "We printen je vloer op maat. [INVULLEN: wie plaatst de vloer?]"
+        "text": "We printen je vloer op maat. Plaatsing door ons is mogelijk in overleg, de prijs daarvan krijg je op aanvraag."
       }
     ],
     "calculatorTitle": "Eerst een prijsindicatie?",
     "calculatorText": "Met onze prijscalculator bereken je meteen een richtprijs voor geprint tapijt in je oppervlakte en kwaliteit.",
     "calculatorLink": "Naar de prijscalculator",
+    "compareTitle": "Loper, beurstapijt of volledige eventvloer?",
+    "compareText": "Twijfel je welke oplossing bij je event past? Zo maak je snel de juiste keuze.",
+    "compareCurrent": "Deze pagina",
+    "compare": {
+      "runner": {
+        "title": "Event loper",
+        "text": "Ideaal voor ingangen, paden, podia, ontvangsten en gerichte routing."
+      },
+      "stand": {
+        "title": "Beurstapijt",
+        "text": "Gericht op beursstanden, beursdeelnames en compacte merkzones op de beursvloer."
+      },
+      "floor": {
+        "title": "Volledige eventvloer",
+        "text": "De juiste keuze voor complete ruimtes, grote zones, tenten, showrooms of een bredere aankleding van je event."
+      }
+    },
     "faqTitle": "Vragen over een eventvloer",
     "faq": {
       "size": {
@@ -1804,15 +1887,15 @@
       },
       "install": {
         "q": "Leggen jullie de vloer ook?",
-        "a": "[INVULLEN: plaatsing door Carpetz of niet, en in welke regio]."
+        "a": "Ja, dat kan in overleg. De prijs voor het plaatsen krijg je op aanvraag, samen met je offerte."
       },
       "after": {
         "q": "Wat gebeurt er na het event met de vloer?",
         "a": "Je kan het tapijt oprollen en bewaren voor een volgende editie. Laat dan een datum of jaartal weg uit het ontwerp."
       }
     },
-    "quoteTitle": "Vraag een offerte voor je eventvloer",
-    "quoteText": "Stuur ons de afmetingen of het grondplan van de ruimte, je ontwerp of idee en de datum van je event."
+    "quoteTitle": "Een volledige eventvloer nodig voor een aankomend event?",
+    "quoteText": "Deel je gewenste afmetingen, de datum van je event en de uitstraling: effen, stijlvol of full colour op maat. We denken graag mee over de meest praktische en kostenefficiënte uitvoering."
   },
   "EventStand": {
     "eyebrow": "Beurstapijt",
@@ -2146,6 +2229,114 @@
       "quoteTitle": "Vraag een offerte voor je horecatapijt",
       "quoteText": "Stuur ons je logo of ontwerp, de afmetingen en de ruimte. Vermeld ook welke brandklasse je nodig hebt."
     }
+  },
+  "PrintedShowroom": {
+    "eyebrow": "Geprint tapijt voor showrooms",
+    "title": "Geprint tapijt voor je showroom",
+    "intro": "Zet je producten in de kijker op een tapijt in je eigen huisstijl. Een geprint tapijt in de showroom maakt van elke presentatie een stukje merkbeleving.",
+    "heroImageAlt": "Showroom met een elektrische wagen op een geprinte presentatiemat met rode rand en witte lijnen",
+    "breadcrumb": "Showroom",
+    "introTitle": "Je producten, op jouw vloer",
+    "introText": [
+      "In een showroom draait alles om de presentatie. Geprint tapijt geeft je producten een eigen podium, in de kleuren en met het logo van je merk.",
+      "Je hoeft daarvoor niet de hele showroom vol te leggen. Met tapijt op maat breng je zones aan, leid je bezoekers langs je blikvangers en geef je elke collectie een eigen plek."
+    ],
+    "introImageAlt": "Geprinte loper met een grafisch patroon als looppad door een showroom voor ramen en deuren",
+    "usesTitle": "Zo zet je geprint tapijt in je showroom in",
+    "usesText": "Vijf toepassingen die in elke showroom werken, van de ingang tot de bespreektafel.",
+    "uses": [
+      {
+        "title": "Zones en eilanden",
+        "text": "Een groot tapijt op maat onder een productopstelling bakent een collectie, merk of stijl af, zonder muren te plaatsen. Zo maak je een shop-in-shop."
+      },
+      {
+        "title": "Looppaden",
+        "text": "Een geprinte loper met subtiele lijnen, pijlen of kleurverlopen leidt klanten van de ingang langs je blikvangers naar de advies- of verkoopbalie."
+      },
+      {
+        "title": "Actie- en seizoenszones",
+        "text": "Een tijdelijke eyecatcher voor een nieuwe collectie, een opendeurdag of een lanceringsweekend. Na de actie rol je het tapijt op en leg je een nieuw ontwerp."
+      },
+      {
+        "title": "Advies- en zithoeken",
+        "text": "Onder de bespreektafel zorgt een zacht tapijt met een subtiel merkpatroon of een warme textuur voor rust en een huiselijke sfeer tijdens het gesprek."
+      },
+      {
+        "title": "Entree en ontvangst",
+        "text": "Naast de schoonloopmat aan de deur: een grotere ontvangstzone met je merkverhaal, slogan of patroon, die de toon zet zodra de klant binnenstapt."
+      }
+    ],
+    "usesCtaTitle": "Een eigen idee?",
+    "usesCtaText": "Vertel ons hoe je showroom eruitziet, dan denken we mee over de beste plek en het ontwerp.",
+    "usesCtaLink": "Neem contact op",
+    "sectorsTitle": "Geprint tapijt per type showroom",
+    "sectorsText": "Elke showroom is anders. Kies je sector en ontdek hoe geprint tapijt er het verschil maakt.",
+    "ideasTitle": "Ideeën voor je showroom",
+    "sectors": {
+      "automotive": {
+        "label": "Auto, moto & fiets",
+        "title": "Showrooms voor auto’s, moto’s en fietsen",
+        "text": "Een presentatiemat onder de nieuwste elektrische SUV, een motor of een racefiets zet het model letterlijk op een voetstuk. Ook in de afleverruimte, waar nieuwe voertuigen onthuld worden, maakt geprint tapijt het moment groter.",
+        "ideas": [
+          "Een presentatiemat met de modelnaam en technische highlights",
+          "Een strakke pitlane- of asfaltlook onder een sportmodel",
+          "Een onthullingszone in de afleverruimte"
+        ]
+      },
+      "kitchen": {
+        "label": "Keuken, bad & interieur",
+        "title": "Keuken-, badkamer- en interieurshowrooms",
+        "text": "Onder een toonzaalkeuken of badkameropstelling creëer je met geprint tapijt een eigen sfeer, zonder telkens de ondervloer te moeten uitbreken.",
+        "ideas": [
+          "Een marmer-, hout-, tegel- of terrazzolook onder een opstelling",
+          "Een eigen sfeer per keuken- of badkamerstijl",
+          "Snel wisselen wanneer de opstelling verandert"
+        ]
+      },
+      "furniture": {
+        "label": "Meubels & wonen",
+        "title": "Meubel- en woonwinkels",
+        "text": "Een vloerkleed per woonstijl maakt elke opstelling af. In een multibrandstore laat je zo ook specifieke merken extra opvallen.",
+        "ideas": [
+          "Een vloerkleed per woonstijl: Scandinavisch, industrieel of hotel chic",
+          "Een eigen zone per merk in een multibrandstore",
+          "Een vloerkleed in de vorm die bij de opstelling past"
+        ]
+      },
+      "b2b": {
+        "label": "Bouw & B2B",
+        "title": "B2B-showrooms en bouwmaterialen",
+        "text": "Showrooms voor ramen, deuren, zonnepanelen of vloeren zijn vaak strak en technisch, en voelen snel kil aan. Geprint tapijt brengt meteen warmte, vermindert de galm in grote hallen en brengt je merk groots op de vloer.",
+        "ideas": [
+          "Je logo en merkkleuren groot op de vloer",
+          "Warmere zones in een grote, technische hal",
+          "Een looppad langs je productreeksen"
+        ]
+      },
+      "sport": {
+        "label": "Sport & outdoor",
+        "title": "Sport-, fitness- en outdoorzaken",
+        "text": "Geef klanten een testzone die past bij het product, zodat ze meteen voelen waarvoor het dient.",
+        "ideas": [
+          "Een geprinte atletiekbaan voor loopschoenen",
+          "Een kunstgraslook voor voetbal- of hockeyschoenen",
+          "Een outdoorondergrond voor wandelschoenen"
+        ]
+      }
+    },
+    "faqTitle": "Vragen over tapijt voor showrooms",
+    "faq": [
+      {
+        "q": "Kan het tapijt de vorm van mijn opstelling volgen?",
+        "a": "Je kiest zelf de afmetingen en de vorm: rechthoekig, rond, ovaal of een vrije vorm. Grotere of afwijkende maten bekijken we graag samen."
+      },
+      {
+        "q": "Wat is het verschil met een logomat aan de ingang?",
+        "a": "Een logomat ligt aan de deur en vangt vuil en vocht op. Een geprint tapijt ligt in de ruimte zelf, zoals onder een opstelling, en is vooral een deel van je inrichting."
+      }
+    ],
+    "quoteTitle": "Vraag een offerte voor je showroomtapijt",
+    "quoteText": "Stuur ons je logo of ontwerp, de gewenste afmetingen en een foto of plan van je showroom."
   },
   "FireBadge": {
     "arc": "FIRE RETARDANT",

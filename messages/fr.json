@@ -72,8 +72,8 @@
       "ogImageAlt": "Tapis imprimé à motif de plumes dorées à l’entrée d’un gala"
     },
     "eventFloor": {
-      "title": "Sol événementiel sur mesure : tout l’espace imprimé",
-      "description": "Recouvrez une salle, une tente ou une scène entière de tapis imprimé à votre design. Un sol événementiel sur mesure pour galas, lancements et fêtes d’entreprise en Belgique et aux Pays-Bas.",
+      "title": "Sol événementiel sur mesure pour une salle ou une zone entière",
+      "description": "Un sol événementiel complet sur mesure pour votre tente, salle, showroom ou espace VIP : uni ou imprimé en couleurs à votre image. Livré en Belgique et aux Pays-Bas.",
       "ogImageAlt": "Gros plan d’un tapis imprimé à motif de feuilles colorées"
     },
     "eventStand": {
@@ -95,6 +95,11 @@
       "title": "Tapis imprimé pour hôtels, restaurants et bars",
       "description": "Tapis imprimé pour l’horeca : votre logo dans le hall de l’hôtel, un motif au restaurant ou un design original au bar. Avec une attention particulière à la réaction au feu et à l’usure.",
       "ogImageAlt": "Gros plan d’un tapis imprimé à motif de feuilles colorées"
+    },
+    "printedShowroom": {
+      "title": "Tapis imprimé pour votre showroom",
+      "description": "Tapis imprimé pour showrooms : une scène pour vos produits, des zones par collection et votre logo au sol. Sur mesure, en Belgique et aux Pays-Bas.",
+      "ogImageAlt": "Showroom avec une voiture électrique sur un tapis de présentation imprimé à bordure rouge et lignes blanches"
     },
     "priceTool": {
       "title": "Calculer le prix : tapis imprimé et tapis rouge",
@@ -132,7 +137,8 @@
     "printedOverview": "Tous les tapis imprimés",
     "printedShop": "Pour les commerces",
     "printedOffice": "Pour les bureaux",
-    "printedHoreca": "Pour l’horeca"
+    "printedHoreca": "Pour l’horeca",
+    "printedShowroom": "Pour les showrooms"
   },
   "Footer": {
     "tagline": "Spécialiste des tapis logo sur mesure, tapis imprimés, tapis événementiels et tapis rouges sur mesure pour les entreprises, le retail, l’hôtellerie, les salons et les événements en Belgique et aux Pays-Bas.",
@@ -198,7 +204,7 @@
       "text": "Un tapis logo est la carte de visite de votre entreprise. Nos tapis logo sur mesure sont réalisés avec une impression photoréaliste ou un motif tissé, pour un logo net, aux couleurs durables et d’aspect professionnel — jour après jour. Idéal comme tapis d’entrée anti-salissures : fonctionnel et représentatif. Vous choisissez le format, la forme, le dossier antidérapant et la finition des bords.",
       "whyTitle": "Pourquoi un tapis logo Carpetz ?",
       "link": "Découvrir les tapis logo",
-      "imageAlt": "Tapis logo sur mesure avec logo d’entreprise tissé dans un velours dense"
+      "imageAlt": "Des visiteurs marchent sur un tapis logo sur mesure au logo Carpetz"
     },
     "printed": {
       "eyebrow": "Tapis imprimé",
@@ -272,15 +278,39 @@
         }
       ]
     },
-    "durability": {
-      "eyebrow": "Durabilité & entretien",
-      "title": "Conçu pour durer",
-      "text": "Chez nous, la durabilité se trouve dans le matériau comme dans l’usage. Nous travaillons avec des fibres résistantes à l’usure, aux couleurs durables, et des dossiers recyclables, pour que votre tapis sur mesure reste présentable même après un usage intensif. Nos tapis logo se nettoient facilement et sont lavables ; le tapis imprimé repousse la poussière et s’entretient sans effort.",
-      "colorfastTitle": "Couleurs durables & résistant à l’usure",
-      "colorfastText": "Conserve des couleurs vives et sa forme pendant des années.",
-      "recyclableTitle": "Recyclable",
-      "recyclableText": "Des dossiers et des fibres respectueux de l’environnement.",
-      "imageAlt": "Un artisan contrôle un rouleau de tapis imprimé sur mesure en production"
+    "reviews": {
+      "eyebrow": "Ce que disent nos clients",
+      "quoted": "« {quote} »",
+      "previous": "Avis précédent",
+      "next": "Avis suivant",
+      "goTo": "Afficher l’avis {number}",
+      "items": [
+        {
+          "quote": "Notre tapis logo est à l’entrée depuis trois mois et il a toujours l’air neuf. Nos clients nous demandent même où nous l’avons trouvé !",
+          "name": "Sofie V.",
+          "context": "Tapis logo · boutique de vêtements"
+        },
+        {
+          "quote": "Deux semaines avant le salon, nous avons appelé un peu paniqués. Le design a été validé rapidement et le tapis était posé à temps sur notre stand. Un service au top.",
+          "name": "Koen D.",
+          "context": "Tapis d’exposition · exposant"
+        },
+        {
+          "quote": "Le tapis à nos prénoms était la première chose que tout le monde voyait. Il ressort magnifiquement sur chaque photo. Un très beau souvenir !",
+          "name": "Lotte & Jens",
+          "context": "Tapis de mariage"
+        },
+        {
+          "quote": "Notre logo dans le lobby, exactement dans nos couleurs : c’est tout à fait ce que nous avions imaginé. L’épreuve numérique (BAT) nous a mis en confiance dès le départ.",
+          "name": "Annelies M.",
+          "context": "Tapis imprimé · hôtel"
+        },
+        {
+          "quote": "Un contact facile, un devis clair et un tapis qui s’intègre parfaitement dans la niche de notre accueil. C’est comme ça qu’on aime travailler.",
+          "name": "Bram W.",
+          "context": "Tapis logo · bureaux"
+        }
+      ]
     },
     "delivery": {
       "title": "Livraison rapide en Belgique & aux Pays-Bas",
@@ -437,6 +467,11 @@
         "title": "Hôtel, restaurant & bar",
         "text": "L’ambiance dès le sol, du hall de l’hôtel jusqu’au bar, en tenant compte de la réaction au feu et de l’usure.",
         "link": "Tapis imprimé pour l’horeca"
+      },
+      "showroom": {
+        "title": "Showroom",
+        "text": "Une scène pour vos produits : un tapis à vos couleurs qui délimite les zones et met votre collection en valeur.",
+        "link": "Tapis imprimé pour showrooms"
       }
     },
     "otherSpacesTitle": "Autres espaces",
@@ -1740,8 +1775,10 @@
   },
   "EventFloor": {
     "eyebrow": "Sol événementiel",
-    "title": "Sol événementiel sur mesure",
-    "intro": "Recouvrez tout un espace de tapis imprimé à votre design. Le sol devient ainsi un élément à part entière de la décoration de votre événement.",
+    "title": "Un sol événementiel complet sur mesure pour votre espace ou votre zone",
+    "intro": "Donnez à toute une tente, une salle, un showroom ou un espace VIP une allure nette et reconnaissable. Du sol événementiel uni ou neutre au sol entièrement imprimé en couleurs, sur mesure pour votre marque et votre planning.",
+    "heroQuote": "Demandez un devis sur mesure",
+    "heroCalculator": "Calculez votre surface",
     "heroImageAlt": "Gros plan d’un tapis imprimé à motif de feuilles colorées",
     "breadcrumb": "Sol événementiel",
     "whatTitle": "Qu’est-ce qu’un sol événementiel ?",
@@ -1749,14 +1786,43 @@
       "Un sol événementiel est un tapis imprimé qui recouvre toute une salle, une tente, une scène ou un lounge. Au lieu d’un sol neutre, vous choisissez ce qui apparaît au sol : votre identité visuelle, un motif, un visuel de campagne ou un thème adapté à votre événement.",
       "Nous imprimons des lés jusqu’à 1,98 m de large et 25 m de long. Ils sont posés côte à côte, et nous tenons compte des lés dans le design. Votre design se prolonge ainsi dans tout l’espace : un résultat cohérent et percutant, surtout sur les photos et vidéos de votre événement."
     ],
-    "usesTitle": "Pour quels événements ?",
-    "uses": [
-      "Galas, remises de prix et réceptions",
-      "Lancements de produits et conférences de presse",
-      "Fêtes d’entreprise et jubilés",
-      "Mariages et fêtes privées en salle ou sous tente",
-      "Pop-up stores, lounges et espaces VIP",
-      "Scènes et espaces de présentation"
+    "whenTitle": "Quand choisir un sol événementiel complet ?",
+    "when": [
+      {
+        "title": "Grandes zones et espaces entiers",
+        "text": "Quand un tapis étroit ou un tapis de stand isolé ne suffit pas et que tout le sol doit faire son effet."
+      },
+      {
+        "title": "Showrooms, pop-ups et lancements de produits",
+        "text": "Créez immédiatement une ambiance, du calme et l’identité de votre marque sur toute la surface."
+      },
+      {
+        "title": "Tentes, espaces VIP et fêtes d’entreprise",
+        "text": "Un sol soigné et cohérent qui met vos invités dans le bon état d’esprit dès leur arrivée."
+      },
+      {
+        "title": "Un planning serré",
+        "text": "Des accords clairs sur les formats, la production et la livraison, pour que tout soit prêt à temps pour le montage."
+      }
+    ],
+    "whyTitle": "Pourquoi un sol événementiel complet avec Carpetz ?",
+    "why": [
+      {
+        "title": "Adapté à vos dimensions",
+        "text": "Conçu pour la zone ou l’espace exact que vous souhaitez habiller."
+      },
+      {
+        "title": "Une cohérence visuelle parfaite",
+        "text": "Un seul look continu, uni, élégant ou imprimé à votre identité ou à votre campagne, sans rupture visuelle."
+      },
+      {
+        "title": "Des choix clairs, sans surprises",
+        "text": "Des conseils précis sur l’utilisation, la finition et le délai, pour un événement unique comme pour des activations récurrentes."
+      },
+      {
+        "title": "Un seul interlocuteur",
+        "text": "De la première mesure et la proposition jusqu’à la livraison pour votre événement."
+      }
     ],
     "qualitiesTitle": "Quelle qualité choisir ?",
     "qualitiesText": "Selon l’usage et le design, nous vous conseillons l’une de ces qualités.",
@@ -1786,12 +1852,29 @@
       },
       {
         "title": "Impression et pose",
-        "text": "Nous imprimons votre sol sur mesure. [À COMPLÉTER : qui pose le sol ?]"
+        "text": "Nous imprimons votre sol sur mesure. La pose par nos soins est possible après concertation, prix sur demande."
       }
     ],
     "calculatorTitle": "D’abord une estimation de prix ?",
     "calculatorText": "Avec notre calculateur de prix, vous obtenez immédiatement un prix indicatif de tapis imprimé pour votre surface et votre qualité.",
     "calculatorLink": "Vers le calculateur de prix",
+    "compareTitle": "Tapis rouge, tapis d’exposition ou sol événementiel complet ?",
+    "compareText": "Vous hésitez sur la solution adaptée à votre événement ? Voici comment choisir rapidement.",
+    "compareCurrent": "Cette page",
+    "compare": {
+      "runner": {
+        "title": "Tapis rouge",
+        "text": "Idéal pour les entrées, les allées, les podiums, les réceptions et pour guider les visiteurs."
+      },
+      "stand": {
+        "title": "Tapis d’exposition",
+        "text": "Pensé pour les stands, les participations à un salon et les zones de marque compactes sur le sol du salon."
+      },
+      "floor": {
+        "title": "Sol événementiel complet",
+        "text": "Le bon choix pour des espaces entiers, de grandes zones, des tentes, des showrooms ou un habillage plus large de votre événement."
+      }
+    },
     "faqTitle": "Questions sur le sol événementiel",
     "faq": {
       "size": {
@@ -1804,15 +1887,15 @@
       },
       "install": {
         "q": "Posez-vous également le sol ?",
-        "a": "[À COMPLÉTER : pose par Carpetz ou non, et dans quelle région]."
+        "a": "Oui, c’est possible après concertation. Le prix de la pose vous est communiqué sur demande, avec votre devis."
       },
       "after": {
         "q": "Que devient le sol après l’événement ?",
         "a": "Vous pouvez enrouler le tapis et le conserver pour une prochaine édition. Évitez alors d’y faire figurer une date ou une année."
       }
     },
-    "quoteTitle": "Demandez un devis pour votre sol événementiel",
-    "quoteText": "Envoyez-nous les dimensions ou le plan de l’espace, votre design ou votre idée et la date de votre événement."
+    "quoteTitle": "Besoin d’un sol événementiel complet pour un prochain événement ?",
+    "quoteText": "Indiquez-nous les dimensions souhaitées, la date de votre événement et le style : uni, élégant ou entièrement imprimé sur mesure. Nous vous aidons volontiers à trouver la solution la plus pratique et la plus rentable."
   },
   "EventStand": {
     "eyebrow": "Tapis d’exposition imprimé",
@@ -2146,6 +2229,114 @@
       "quoteTitle": "Demandez un devis pour votre tapis horeca",
       "quoteText": "Envoyez-nous votre logo ou votre design, les dimensions et l’espace concerné. Précisez aussi la classe de réaction au feu requise."
     }
+  },
+  "PrintedShowroom": {
+    "eyebrow": "Tapis imprimé pour showrooms",
+    "title": "Un tapis imprimé pour votre showroom",
+    "intro": "Mettez vos produits en valeur sur un tapis aux couleurs de votre marque. Dans un showroom, un tapis imprimé fait de chaque présentation une véritable expérience de marque.",
+    "heroImageAlt": "Showroom avec une voiture électrique sur un tapis de présentation imprimé à bordure rouge et lignes blanches",
+    "breadcrumb": "Showroom",
+    "introTitle": "Vos produits, sur votre sol",
+    "introText": [
+      "Dans un showroom, tout est une question de présentation. Un tapis imprimé offre à vos produits leur propre scène, aux couleurs et avec le logo de votre marque.",
+      "Inutile de couvrir tout le showroom pour cela. Avec un tapis sur mesure, vous créez des zones, guidez les visiteurs vers vos points forts et donnez à chaque collection sa propre place."
+    ],
+    "introImageAlt": "Chemin imprimé à motif graphique qui guide les visiteurs dans un showroom de fenêtres et de portes",
+    "usesTitle": "Comment utiliser un tapis imprimé dans votre showroom",
+    "usesText": "Cinq applications qui fonctionnent dans tous les showrooms, de l’entrée à la table de conseil.",
+    "uses": [
+      {
+        "title": "Zones et îlots",
+        "text": "Un grand tapis sur mesure sous une mise en scène délimite une collection, une marque ou un style, sans construire de murs. Vous créez ainsi un shop-in-shop."
+      },
+      {
+        "title": "Parcours",
+        "text": "Un chemin imprimé avec des lignes discrètes, des flèches ou des dégradés guide vos clients de l’entrée, devant vos produits phares, jusqu’au comptoir de conseil ou de vente."
+      },
+      {
+        "title": "Zones d’action et saisonnières",
+        "text": "Un point d’attraction temporaire pour une nouvelle collection, des portes ouvertes ou un week-end de lancement. Après l’action, vous roulez le tapis et en posez un nouveau."
+      },
+      {
+        "title": "Coins conseil et salons",
+        "text": "Sous la table de discussion, un tapis doux avec un motif de marque discret ou une texture chaleureuse apporte du calme et une ambiance accueillante pendant l’entretien."
+      },
+      {
+        "title": "Entrée et accueil",
+        "text": "En plus du tapis anti-salissures à la porte : une zone d’accueil plus grande avec votre histoire, votre slogan ou votre motif, qui donne le ton dès que le client entre."
+      }
+    ],
+    "usesCtaTitle": "Une idée bien à vous ?",
+    "usesCtaText": "Décrivez-nous votre showroom : nous vous aidons à trouver le meilleur emplacement et le bon design.",
+    "usesCtaLink": "Contactez-nous",
+    "sectorsTitle": "Le tapis imprimé selon le type de showroom",
+    "sectorsText": "Chaque showroom est différent. Choisissez votre secteur et découvrez ce qu’un tapis imprimé peut y apporter.",
+    "ideasTitle": "Des idées pour votre showroom",
+    "sectors": {
+      "automotive": {
+        "label": "Auto, moto & vélo",
+        "title": "Showrooms automobiles, motos et vélos",
+        "text": "Un tapis de présentation sous le dernier SUV électrique, une moto ou un vélo de course place littéralement le modèle sur un piédestal. Dans l’espace de livraison, où les nouveaux véhicules sont dévoilés, un tapis imprimé rend aussi le moment plus fort.",
+        "ideas": [
+          "Un tapis de présentation avec le nom du modèle et ses atouts techniques",
+          "Un look pitlane ou asphalte épuré sous un modèle sportif",
+          "Une zone de dévoilement dans l’espace de livraison"
+        ]
+      },
+      "kitchen": {
+        "label": "Cuisine, bain & intérieur",
+        "title": "Showrooms de cuisines, salles de bains et intérieurs",
+        "text": "Sous une cuisine d’exposition ou une salle de bains, un tapis imprimé crée une ambiance propre, sans devoir casser le sol à chaque fois.",
+        "ideas": [
+          "Un look marbre, bois, carrelage ou terrazzo sous une mise en scène",
+          "Une ambiance propre à chaque style de cuisine ou de salle de bains",
+          "Un changement rapide quand la mise en scène évolue"
+        ]
+      },
+      "furniture": {
+        "label": "Mobilier & décoration",
+        "title": "Magasins de meubles et de décoration",
+        "text": "Un tapis par style d’intérieur complète chaque mise en scène. Dans un magasin multimarque, vous faites aussi ressortir certaines marques.",
+        "ideas": [
+          "Un tapis par style : scandinave, industriel ou hôtel chic",
+          "Une zone propre à chaque marque dans un magasin multimarque",
+          "Un tapis dont la forme suit la mise en scène"
+        ]
+      },
+      "b2b": {
+        "label": "Construction & B2B",
+        "title": "Showrooms B2B et matériaux de construction",
+        "text": "Les showrooms de fenêtres, portes, panneaux solaires ou revêtements de sol sont souvent épurés et techniques, et paraissent vite froids. Un tapis imprimé apporte immédiatement de la chaleur, réduit la résonance dans les grands halls et affiche votre marque en grand au sol.",
+        "ideas": [
+          "Votre logo et les couleurs de votre marque en grand au sol",
+          "Des zones plus chaleureuses dans un grand hall technique",
+          "Un parcours le long de vos gammes de produits"
+        ]
+      },
+      "sport": {
+        "label": "Sport & outdoor",
+        "title": "Magasins de sport, de fitness et d’outdoor",
+        "text": "Offrez à vos clients une zone de test adaptée au produit, pour qu’ils sentent tout de suite à quoi il sert.",
+        "ideas": [
+          "Une piste d’athlétisme imprimée pour les chaussures de running",
+          "Un look gazon synthétique pour les chaussures de football ou de hockey",
+          "Un sol outdoor pour les chaussures de randonnée"
+        ]
+      }
+    },
+    "faqTitle": "Questions sur le tapis pour showrooms",
+    "faq": [
+      {
+        "q": "Le tapis peut-il suivre la forme de ma mise en scène ?",
+        "a": "Vous choisissez les dimensions et la forme : rectangulaire, ronde, ovale ou libre. Nous étudions volontiers avec vous les grands formats ou les formats particuliers."
+      },
+      {
+        "q": "Quelle est la différence avec un tapis logo à l’entrée ?",
+        "a": "Un tapis logo se place devant la porte et retient la saleté et l’humidité. Un tapis imprimé se place dans l’espace lui-même, par exemple sous une mise en scène, et fait surtout partie de votre aménagement."
+      }
+    ],
+    "quoteTitle": "Demandez un devis pour le tapis de votre showroom",
+    "quoteText": "Envoyez-nous votre logo ou votre design, les dimensions souhaitées et une photo ou un plan de votre showroom."
   },
   "FireBadge": {
     "arc": "RETARDATEUR DE FLAMME",

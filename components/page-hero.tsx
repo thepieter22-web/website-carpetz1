@@ -8,9 +8,11 @@ type PageHeroProps = {
   imageAlt: string
   /** Optioneel broodkruimelpad boven de titel. */
   breadcrumbs?: React.ReactNode
+  /** Optionele knoppen onder de intro. */
+  actions?: React.ReactNode
 }
 
-export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs }: PageHeroProps) {
+export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs, actions }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden bg-primary text-primary-foreground">
       <div className="absolute inset-0">
@@ -33,6 +35,7 @@ export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs }
         <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/80 text-pretty">
           {intro}
         </p>
+        {actions && <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div>}
       </div>
     </section>
   )

@@ -17,6 +17,7 @@ export const pathnames: Pathnames<typeof locales> = {
   '/geprint-tapijt/winkel': { nl: '/geprint-tapijt/winkel', fr: '/tapis-imprime/commerce' },
   '/geprint-tapijt/kantoor': { nl: '/geprint-tapijt/kantoor', fr: '/tapis-imprime/bureau' },
   '/geprint-tapijt/horeca': { nl: '/geprint-tapijt/horeca', fr: '/tapis-imprime/horeca' },
+  '/geprint-tapijt/showroom': { nl: '/geprint-tapijt/showroom', fr: '/tapis-imprime/showroom' },
   '/prijs-berekenen': { nl: '/prijs-berekenen', fr: '/calculer-prix' },
 }
 

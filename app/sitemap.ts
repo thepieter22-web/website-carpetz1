@@ -16,6 +16,7 @@ const routes = [
   '/geprint-tapijt',
   '/geprint-tapijt/winkel',
   '/geprint-tapijt/kantoor',
+  '/geprint-tapijt/showroom',
   '/geprint-tapijt/horeca',
   '/prijs-berekenen',
   '/event-tapijt',

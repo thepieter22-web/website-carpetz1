@@ -10,7 +10,7 @@ const nl = load('nl')
 const fr = load('fr')
 
 // Teksten die in beide talen bewust gelijk zijn.
-const SAME_ALLOWED = new Set(['Horeca & retail', 'Carpetz Go', 'Carpetz Green', 'Carpetz Studio', 'Carpetz Pro', 'Carpetz Grip', 'Carpetz Scrape', 'Carpetz Pixel', 'Carpetz Cloud', 'NFSI High-Traction', 'OEKO-TEX Standard 100'])
+const SAME_ALLOWED = new Set(['Horeca & retail', 'Sport & outdoor', 'Carpetz Go', 'Carpetz Green', 'Carpetz Studio', 'Carpetz Pro', 'Carpetz Grip', 'Carpetz Scrape', 'Carpetz Pixel', 'Carpetz Cloud', 'NFSI High-Traction', 'OEKO-TEX Standard 100'])
 
 // Een tekst telt als "zin" als hij minstens twee woorden van 4+ letters bevat
 // (maten, codes en normen zoals "2,4 mm" of "EN13501-1 / Cfl-s1" vallen dus weg).
@@ -38,7 +38,7 @@ function walk(a, b, path) {
   }
   if (typeof a !== typeof b) return problems.push(`Ander type: ${path}`)
   if (typeof b === 'string' && b.trim() === '') return problems.push(`Lege Franse tekst: ${path}`)
-  if (typeof a === 'string' && a === b && isSentence(a) && !SAME_ALLOWED.has(a)) {
+  if (typeof a === 'string' && a === b && isSentence(a) && !SAME_ALLOWED.has(a) && !path.endsWith('.name')) {
     problems.push(`Niet vertaald (identiek aan nl): ${path} = "${a}"`)
   }
 }

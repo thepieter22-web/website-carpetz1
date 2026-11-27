@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server'
 import {
   ArrowRight,
   Building2,
+  Gem,
   Hotel,
   Palette,
   Ruler,
@@ -27,6 +28,7 @@ export const PRINTED_SECTORS = [
   { key: 'shop', href: '/geprint-tapijt/winkel', icon: Store },
   { key: 'office', href: '/geprint-tapijt/kantoor', icon: Building2 },
   { key: 'horeca', href: '/geprint-tapijt/horeca', icon: Hotel },
+  { key: 'showroom', href: '/geprint-tapijt/showroom', icon: Gem },
 ] as const
 
 export type PrintedSectorKey = (typeof PRINTED_SECTORS)[number]['key']
@@ -37,6 +39,7 @@ const META_NAMESPACES = {
   shop: 'Meta.printedShop',
   office: 'Meta.printedOffice',
   horeca: 'Meta.printedHoreca',
+  showroom: 'Meta.printedShowroom',
 } as const
 
 export async function printedSectorMetadata(locale: string, sector: PrintedSectorKey): Promise<Metadata> {
@@ -54,7 +57,7 @@ export function SectorCards({ exclude }: { exclude?: PrintedSectorKey }) {
   const t = useTranslations('PrintedCarpet')
   const sectors = PRINTED_SECTORS.filter((s) => s.key !== exclude)
   return (
-    <ul className={cn('grid grid-cols-1 gap-6', sectors.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}>
+    <ul className={cn('grid grid-cols-1 gap-6', sectors.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : sectors.length === 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}>
       {sectors.map(({ key, href, icon: Icon }) => (
         <li key={key}>
           <Link
@@ -80,7 +83,8 @@ export function SectorCards({ exclude }: { exclude?: PrintedSectorKey }) {
 const BENEFIT_ICONS: LucideIcon[] = [Palette, Sparkles, Ruler, ShieldCheck]
 
 /** Volledige sectorpagina; alle teksten staan in messages onder PrintedSector.<sector>. */
-export function PrintedSectorPage({ sector }: { sector: PrintedSectorKey }) {
+/** De showroompagina heeft een eigen opbouw (app/[locale]/geprint-tapijt/showroom). */
+export function PrintedSectorPage({ sector }: { sector: Exclude<PrintedSectorKey, 'showroom'> }) {
   const t = useTranslations(`PrintedSector.${sector}`)
   const printed = useTranslations('PrintedCarpet')
   const page = PRINTED_SECTORS.find((s) => s.key === sector)!

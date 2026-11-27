@@ -30,6 +30,7 @@ export function SiteHeader() {
         { href: '/geprint-tapijt/winkel', label: t('printedShop') },
         { href: '/geprint-tapijt/kantoor', label: t('printedOffice') },
         { href: '/geprint-tapijt/horeca', label: t('printedHoreca') },
+        { href: '/geprint-tapijt/showroom', label: t('printedShowroom') },
       ],
     },
     {
