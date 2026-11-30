@@ -2,19 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { getTranslations, unstable_setRequestLocale } from 'next-intl/server'
-import {
-  Briefcase,
-  CalendarHeart,
-  Gem,
-  Heart,
-  Palette,
-  PartyPopper,
-  Repeat,
-  Sparkles,
-  Type,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react'
+import { Briefcase, Heart, Palette, PartyPopper, Repeat, Sparkles, Zap } from 'lucide-react'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { PageHero } from '@/components/page-hero'
@@ -45,20 +33,19 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 }
 
 const FEATURE_ICONS = [Palette, Sparkles, Zap, Repeat]
-const DETAIL_ICONS: Record<'wedding' | 'birthday' | 'party', LucideIcon[]> = {
-  wedding: [Type, CalendarHeart, Heart],
-  birthday: [PartyPopper, Type, Heart],
-  party: [Gem, Sparkles, Heart],
-}
+
+/** Voorbeelden per gelegenheid: tabblad-anker, foto, prijsvoorbeeld en product voor de offerte. */
+const OCCASIONS = [
+  { key: 'wedding', id: 'huwelijk', Icon: Heart, image: '/images/trouwloper.webp', length: 10, slug: 'trouwloper' },
+  { key: 'birthday', id: 'verjaardag', Icon: PartyPopper, image: '/images/verjaardagsloper-op-maat.webp', length: 5, slug: 'verjaardagsloper' },
+  { key: 'corporate', id: 'bedrijfsevent', Icon: Briefcase, image: '/images/feestloper.png', length: 5, slug: 'feestloper' },
+] as const
 
 export default function EventLoperPage({ params: { locale } }: Props) {
   unstable_setRequestLocale(locale)
   const t = useTranslations('EventRunner')
   const event = useTranslations('Event')
   const price = usePriceFormatter()
-
-  const withIcons = (runner: 'wedding' | 'birthday' | 'party') =>
-    (t.raw(`${runner}.details`) as TitleText[]).map((d, i) => ({ ...d, icon: DETAIL_ICONS[runner][i] ?? Heart }))
 
   const faq = (['color', 'size', 'price'] as const).map((key) => ({
     q: t(`faq.${key}.q`),
@@ -123,64 +110,23 @@ export default function EventLoperPage({ params: { locale } }: Props) {
           </h2>
           <div className="pt-8" />
           <OccasionTabs
-            tabs={[
-              {
-                id: 'huwelijk',
-                label: event('occasions.wedding.title'),
-                icon: <Heart className="size-4" />,
-                content: (
-                  <CustomRunnerHighlight
-                    eyebrow={t('wedding.eyebrow')}
-                    title={t('wedding.title')}
-                    description={t('wedding.description')}
-                    image="/images/trouwloper.webp"
-                    imageAlt={t('wedding.imageAlt')}
-                    details={withIcons('wedding')}
-                    taglineTitle={t('wedding.taglineTitle')}
-                    taglineSubtitle={t('wedding.taglineSubtitle')}
-                    priceExample={{ length: 10, width: 1, pricePerM2: RUNNER_PRICE_PER_M2, productSlug: 'trouwloper' }}
-                  />
-                ),
-              },
-              {
-                id: 'verjaardag',
-                label: event('occasions.birthday.title'),
-                icon: <PartyPopper className="size-4" />,
-                content: (
-                  <CustomRunnerHighlight
-                    eyebrow={t('birthday.eyebrow')}
-                    title={t('birthday.title')}
-                    description={t('birthday.description')}
-                    image="/images/verjaardagsloper-op-maat.webp"
-                    imageAlt={t('birthday.imageAlt')}
-                    details={withIcons('birthday')}
-                    freeformNote={t('birthday.freeformNote')}
-                    taglineTitle={t('birthday.taglineTitle')}
-                    taglineSubtitle={t('birthday.taglineSubtitle')}
-                    priceExample={{ length: 5, width: 1, pricePerM2: RUNNER_PRICE_PER_M2, productSlug: 'verjaardagsloper' }}
-                  />
-                ),
-              },
-              {
-                id: 'bedrijfsevent',
-                label: event('occasions.corporate.title'),
-                icon: <Briefcase className="size-4" />,
-                content: (
-                  <CustomRunnerHighlight
-                    eyebrow={t('party.eyebrow')}
-                    title={t('party.title')}
-                    description={t('party.description')}
-                    image="/images/feestloper.png"
-                    imageAlt={t('party.imageAlt')}
-                    details={withIcons('party')}
-                    freeformNote={t('party.freeformNote')}
-                    taglineTitle={t('party.taglineTitle')}
-                    taglineSubtitle={t('party.taglineSubtitle')}
-                    priceExample={{ length: 5, width: 1, pricePerM2: RUNNER_PRICE_PER_M2, productSlug: 'feestloper' }}
-                  />
-                ),
-              },
-            ]}
+            tabs={OCCASIONS.map(({ key, id, Icon, image, length, slug }) => ({
+              id,
+              label: event(`occasions.${key}.title`),
+              icon: <Icon className="size-4" />,
+              content: (
+                <CustomRunnerHighlight
+                  title={t(`${key}.title`)}
+                  description={t(`${key}.description`)}
+                  image={image}
+                  imageAlt={t(`${key}.imageAlt`)}
+                  sampleLabel={t(`${key}.sampleLabel`)}
+                  sample={t.raw(`${key}.sample`) as string[]}
+                  also={t(`${key}.also`)}
+                  priceExample={{ length, width: 1, pricePerM2: RUNNER_PRICE_PER_M2, productSlug: slug }}
+                />
+              ),
+            }))}
           />
         </section>
 

@@ -37,6 +37,44 @@ const nl2br = (value: string) => esc(value).replace(/\r?\n/g, "<br>");
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.trim().slice(0, max) : "");
 
+/**
+ * Bijlagen uit de loper-/standontwerper (ontwerp van de klant, 3D-voorbeeld, render).
+ * Enkel afbeeldingen, max. 4 stuks en samen max. 4 MB; al de rest wordt genegeerd.
+ */
+const ATTACHMENT_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/svg+xml"]);
+const MAX_ATTACHMENTS = 4;
+const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
+const ATTACHMENT_LABELS: Record<string, string> = {
+  design: "Ontwerp van de klant",
+  preview: "3D-voorbeeld",
+  render: "Render",
+};
+
+type Attachment = { filename: string; content: Buffer; label: string };
+
+function parseAttachments(value: unknown): Attachment[] {
+  if (!Array.isArray(value)) return [];
+  const result: Attachment[] = [];
+  let total = 0;
+  for (const item of value.slice(0, MAX_ATTACHMENTS)) {
+    if (!item || typeof item !== "object") continue;
+    const { kind, filename, contentType, content } = item as Record<string, unknown>;
+    if (typeof contentType !== "string" || !ATTACHMENT_TYPES.has(contentType) || typeof content !== "string") continue;
+    const buffer = Buffer.from(content, "base64");
+    if (!buffer.length || total + buffer.length > MAX_ATTACHMENT_BYTES) continue;
+    total += buffer.length;
+    // Veilige bestandsnaam met de juiste extensie.
+    const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg" }[contentType];
+    const base = str(filename, 80).replace(/\.[^.]*$/, "").replace(/[^\w\-]+/g, "-").replace(/^-+|-+$/g, "") || "bijlage";
+    result.push({
+      filename: `${base}.${ext}`,
+      content: buffer,
+      label: ATTACHMENT_LABELS[typeof kind === "string" ? kind : ""] ?? "Bijlage",
+    });
+  }
+  return result;
+}
+
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
   try {
@@ -61,6 +99,8 @@ export async function POST(request: Request) {
     message: str(body.message, LIMITS.message),
     page: str(body.page, LIMITS.page),
   };
+
+  const attachments = parseAttachments(body.attachments);
 
   if (!data.name || !data.message || !EMAIL_RE.test(data.email)) {
     return NextResponse.json({ error: "missing" }, { status: 400 });
@@ -98,7 +138,16 @@ export async function POST(request: Request) {
         .join("")}
     </table>
     <h3 style="font-family:Arial,sans-serif;margin-top:20px">Bericht</h3>
-    <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${nl2br(data.message)}</p>`;
+    <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${nl2br(data.message)}</p>
+    ${
+      attachments.length
+        ? `<h3 style="font-family:Arial,sans-serif;margin-top:20px">Bijlagen</h3>
+    <ul style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${attachments
+      .map((a) => `<li>${esc(a.label)}: ${esc(a.filename)}</li>`)
+      .join("")}</ul>`
+        : ""
+    }`;
+  const mailAttachments = attachments.map((a) => ({ filename: a.filename, content: a.content }));
 
   const admin = await resend.emails.send({
     from: FROM,
@@ -106,6 +155,7 @@ export async function POST(request: Request) {
     replyTo: data.email,
     subject: `Nieuwe aanvraag: ${data.product || "contact"} – ${data.name}${data.company ? ` (${data.company})` : ""}`,
     html: adminHtml,
+    attachments: mailAttachments,
   });
   if (admin.error) {
     console.error("Contactformulier: interne mail mislukt", admin.error);
@@ -121,6 +171,7 @@ export async function POST(request: Request) {
         <p>${esc(t("intro"))}</p>
         <p style="margin-top:20px;color:#666">${esc(t("yourMessage"))}</p>
         <blockquote style="margin:0;padding:12px 16px;border-left:3px solid #c9974b;background:#f7f4ef">${nl2br(data.message)}</blockquote>
+        ${attachments.length ? `<p style="margin-top:20px">${esc(t("attachments"))}</p>` : ""}
         <p style="margin-top:20px">${esc(t("questions"))}</p>
         <p>${esc(t("signature"))}<br>Carpetz<br>+32 488 23 65 81<br>info@carpetz.be</p>
       </div>`;
@@ -130,6 +181,7 @@ export async function POST(request: Request) {
       replyTo: TO,
       subject: t("subject"),
       html: customerHtml,
+      attachments: mailAttachments,
     });
     if (confirmation.error) console.error("Contactformulier: bevestiging mislukt", confirmation.error);
   } catch (error) {

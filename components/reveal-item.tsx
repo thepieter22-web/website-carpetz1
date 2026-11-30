@@ -38,11 +38,13 @@ export function RevealItem({ children, delay = 0, className }: { children: React
     <li
       ref={ref}
       className={cn(
-        state !== 'static' && 'transition-[opacity,transform] duration-700 ease-out',
-        state === 'hidden' && 'translate-y-8 opacity-0',
+        state !== 'static' && 'transition-[opacity,translate,scale] duration-[600ms] ease-[cubic-bezier(0.23,1,0.32,1)]',
+        state === 'hidden' && 'translate-y-6 scale-[0.97] opacity-0',
         className,
       )}
-      style={state === 'shown' ? { transitionDelay: `${delay}ms` } : undefined}
+      // data-reveal + --reveal-delay: kinderen kunnen hun eigen animatie op het verschijnen afstemmen (zie globals.css).
+      data-reveal={state}
+      style={{ '--reveal-delay': `${delay}ms`, ...(state === 'shown' ? { transitionDelay: `${delay}ms` } : {}) } as React.CSSProperties}
     >
       {children}
     </li>

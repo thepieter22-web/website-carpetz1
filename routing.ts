@@ -19,6 +19,8 @@ export const pathnames: Pathnames<typeof locales> = {
   '/geprint-tapijt/horeca': { nl: '/geprint-tapijt/horeca', fr: '/tapis-imprime/horeca' },
   '/geprint-tapijt/showroom': { nl: '/geprint-tapijt/showroom', fr: '/tapis-imprime/showroom' },
   '/prijs-berekenen': { nl: '/prijs-berekenen', fr: '/calculer-prix' },
+  '/design-deurmatten': { nl: '/design-deurmatten', fr: '/paillassons-design' },
+  '/design-deurmatten/[slug]': { nl: '/design-deurmatten/[slug]', fr: '/paillassons-design/[slug]' },
 }
 
 export const routing = defineRouting({ locales, defaultLocale, pathnames })

@@ -113,51 +113,237 @@
   }
 }
 
-/* Snelle levering op de homepage: vrachtwagen rijdt van links naar rechts voorbij */
-.delivery-road {
-  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+/* Instagram-waaier op de pagina design deurmatten (components/design-mats/instagram-fan.tsx).
+   Elk kaartje krijgt --x (in kaartbreedtes), --y, --r en --i (volgorde) mee. */
+.insta-fan {
+  --spread: 30%;
 }
 
-.delivery-truck {
-  left: 0;
-  animation: delivery-drive 7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
-
-.delivery-truck-bounce {
-  animation: delivery-bounce 0.35s ease-in-out infinite alternate;
-}
-
-@keyframes delivery-drive {
-  0% {
-    left: 0;
-    transform: translateX(-100%);
-  }
-  75%,
-  100% {
-    left: 100%;
-    transform: translateX(0);
+@media (min-width: 640px) {
+  .insta-fan {
+    --spread: 55%;
   }
 }
 
-@keyframes delivery-bounce {
-  to {
-    transform: translateY(-2px);
+.insta-card {
+  transform: translate(-50%, -50%) translate(calc(var(--x) * var(--spread)), var(--y)) rotate(var(--r));
+  transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1);
+  /* Binnenkomst: de kaartjes worden vanuit het midden uitgedeeld */
+  animation: insta-deal 700ms cubic-bezier(0.23, 1, 0.32, 1) calc(150ms + var(--i) * 90ms) backwards;
+}
+
+@keyframes insta-deal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -40%) rotate(0deg) scale(0.92);
+  }
+}
+
+/* Met een muis: verder openwaaieren, het aangewezen kaartje komt recht naar voren */
+@media (hover: hover) and (pointer: fine) {
+  .insta-fan:hover .insta-card {
+    transform: translate(-50%, -50%) translate(calc(var(--x) * var(--spread) * 1.15), calc(var(--y) - 6px))
+      rotate(calc(var(--r) * 1.3));
+  }
+
+  .insta-fan .insta-card:hover {
+    z-index: 5 !important;
+    transform: translate(-50%, -50%) translate(calc(var(--x) * var(--spread) * 1.15), -18px) rotate(0deg) scale(1.04);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .delivery-truck {
-    left: 50%;
-    transform: translateX(-50%);
-  }
-  .delivery-truck span:first-child {
-    visibility: hidden;
+  .insta-card {
+    animation-name: insta-fade;
+    transition: none;
   }
 }
 
-/* "Waarom Carpetz": elk icoon beweegt om beurten (cyclus van 8 s, telkens 2 s verschoven).
-   Bij hover over een kaartje speelt het icoon meteen opnieuw. */
+@keyframes insta-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Snelle levering op de homepage: route tekent zich van werkplaats naar deur (components/delivery-route.tsx).
+   data-route: idle (wacht), reset (herhaling), playing (loopt), done (eindbeeld). */
+.delivery-route {
+  --route-ms: 1400ms;
+  --route-ease: cubic-bezier(0.77, 0, 0.175, 1);
+  --route-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --route-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.route-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.route-package {
+  opacity: 0;
+}
+
+.route-start,
+.route-end,
+.route-check {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+/* Gouden ring rond de deur bij aankomst */
+.route-end::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-accent);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Herhaling: vertrek en deur blijven staan, de route begint opnieuw */
+[data-route='reset'] .route-start,
+[data-route='reset'] .route-end {
+  opacity: 1;
+  transform: none;
+}
+
+/* Route loopt */
+[data-route='playing'] .route-start {
+  animation: route-pop 450ms var(--route-pop) both;
+}
+
+[data-route='playing'] .route-line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset var(--route-ms) var(--route-ease);
+}
+
+[data-route='playing'] .route-package {
+  animation: route-package var(--route-ms) linear both;
+}
+
+[data-route='playing'] .route-end {
+  animation: route-pop 500ms var(--route-pop) calc(var(--route-ms) - 150ms) both;
+}
+
+[data-route='playing'] .route-end::after {
+  animation: route-ping 800ms var(--route-out) var(--route-ms) both;
+}
+
+[data-route='playing'] .route-check {
+  animation: route-pop 400ms var(--route-pop) calc(var(--route-ms) + 150ms) both;
+}
+
+/* Eindbeeld: alles staat stil */
+[data-route='done'] .route-line {
+  stroke-dashoffset: 0;
+}
+
+[data-route='done'] .route-start,
+[data-route='done'] .route-end,
+[data-route='done'] .route-check {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes route-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes route-package {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes route-ping {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* "Waarom Carpetz": zodra een kaartje binnenschuift, springt het rondje op met een gouden "ping"
+   en doet het icoon één keer zijn eigen beweging. Daarna spelen de iconen om beurten (cyclus van 8 s,
+   telkens 2 s verschoven). Met de muis over een kaartje speelt het icoon meteen opnieuw.
+   De timing volgt het verschijnen van het kaartje via --reveal-delay (components/reveal-item.tsx). */
+.usp-badge {
+  --usp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --usp-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* lichte overshoot: het rondje "springt" op zijn plaats */
+  --usp-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    scale 250ms var(--usp-ease-out);
+}
+
+/* Gouden ring die uitdijt en vervaagt */
+.usp-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-accent);
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes usp-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes usp-ping {
+  from {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* Binnenkomst: rondje springt op, ring pingt, icoon speelt één keer */
+[data-reveal='shown'] .usp-badge {
+  animation: usp-badge-pop 520ms var(--usp-ease-pop) calc(var(--reveal-delay, 0ms) + 260ms) both;
+}
+
+[data-reveal='shown'] .usp-badge::after {
+  animation: usp-ping 900ms var(--usp-ease-out) calc(var(--reveal-delay, 0ms) + 560ms) both;
+}
+
+/* Nog niet in beeld: niets laten bewegen */
+[data-reveal='hidden'] .usp-icon {
+  animation: none;
+}
+
+/* Doorlopende beurtrol (ook als de kaartjes zonder binnenkomst verschijnen) */
 .usp-icon {
   animation-duration: 8s;
   animation-iteration-count: infinite;
@@ -188,6 +374,22 @@
   }
 }
 
+@keyframes usp-fan-play {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  30% {
+    transform: rotate(-24deg) scale(1.12);
+  }
+  62% {
+    transform: rotate(10deg) scale(1.08);
+  }
+  84% {
+    transform: rotate(-3deg);
+  }
+}
+
 /* 2. Lat schuift heen en weer, alsof er gemeten wordt */
 .usp-icon-1 {
   animation-name: usp-measure;
@@ -207,6 +409,22 @@
     transform: translateX(4px) rotate(12deg);
   }
   12% {
+    transform: translateX(-2px) rotate(-4deg);
+  }
+}
+
+@keyframes usp-measure-play {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(-5px) rotate(-14deg);
+  }
+  55% {
+    transform: translateX(5px) rotate(12deg);
+  }
+  80% {
     transform: translateX(-2px) rotate(-4deg);
   }
 }
@@ -242,6 +460,28 @@
   }
 }
 
+@keyframes usp-alarm-play {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30%,
+  50%,
+  70% {
+    transform: rotate(-16deg) translateY(-1px) scale(1.12);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: rotate(16deg) translateY(-1px) scale(1.12);
+  }
+  90% {
+    transform: rotate(-4deg);
+  }
+}
+
 /* 4. Recycle-pijlen draaien één keer rond */
 .usp-icon-3 {
   animation-name: usp-recycle;
@@ -258,21 +498,166 @@
   }
 }
 
-/* Hover: het icoon van dat kaartje speelt meteen (korte cyclus) */
-.group:hover .usp-icon {
-  animation-duration: 4s;
-  animation-delay: 0s;
+@keyframes usp-recycle-play {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Binnenkomst: het icoon speelt één keer net na de ping; daarna start de beurtrol (verschoven mee). */
+[data-reveal='shown'] .usp-icon-0 {
+  animation:
+    usp-fan-play 800ms var(--usp-ease-in-out) calc(var(--reveal-delay, 0ms) + 650ms) 1 both,
+    usp-fan 8s ease-in-out calc(var(--reveal-delay, 0ms) + 4.8s) infinite;
+}
+[data-reveal='shown'] .usp-icon-1 {
+  animation:
+    usp-measure-play 800ms var(--usp-ease-in-out) calc(var(--reveal-delay, 0ms) + 650ms) 1 both,
+    usp-measure 8s ease-in-out calc(var(--reveal-delay, 0ms) + 6.8s) infinite;
+}
+[data-reveal='shown'] .usp-icon-2 {
+  animation:
+    usp-alarm-play 900ms linear calc(var(--reveal-delay, 0ms) + 650ms) 1 both,
+    usp-alarm 8s ease-in-out calc(var(--reveal-delay, 0ms) + 8.8s) infinite;
+}
+[data-reveal='shown'] .usp-icon-3 {
+  animation:
+    usp-recycle-play 900ms var(--usp-ease-in-out) calc(var(--reveal-delay, 0ms) + 650ms) 1 both,
+    usp-recycle 8s ease-in-out calc(var(--reveal-delay, 0ms) + 10.8s) infinite;
+}
+
+/* Aanwijzen met een muis (niet bij aantikken): rondje veert iets op, ring pingt en het icoon speelt
+   meteen één keer. Een nieuwe animatie-naam start schoon, zonder te verspringen. */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .usp-badge {
+    scale: 1.08;
+  }
+  .group:hover .usp-badge::after {
+    animation: usp-ping 700ms var(--usp-ease-out) 1 both;
+  }
+  .group:hover .usp-icon-0 {
+    animation: usp-fan-play 700ms var(--usp-ease-in-out) 1;
+  }
+  .group:hover .usp-icon-1 {
+    animation: usp-measure-play 700ms var(--usp-ease-in-out) 1;
+  }
+  .group:hover .usp-icon-2 {
+    animation: usp-alarm-play 800ms linear 1;
+  }
+  .group:hover .usp-icon-3 {
+    animation: usp-recycle-play 800ms var(--usp-ease-in-out) 1;
+  }
+}
+
+/* Reviews ("Wat onze klanten zeggen", components/reviews-carousel.tsx) */
+/* Woorden verschijnen na elkaar: van onscherp en iets lager naar scherp (vertraging per woord via inline style). */
+.review-word {
+  animation: review-word-in 520ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes review-word-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.3em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* De vorige quote vertrekt kort in de bladerrichting (--dir: 1 = volgende, -1 = vorige). */
+.review-out {
+  animation: review-out 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes review-out {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * -28px));
+  }
+}
+
+/* Groot aanhalingsteken "stempelt" in: licht gedraaid en groter, dan recht op zijn plaats. */
+.review-mark {
+  animation: review-mark-in 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes review-mark-in {
+  from {
+    opacity: 0;
+    scale: 1.35;
+    rotate: -14deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+/* Naam en context schuiven binnen nadat de quote volledig staat. */
+.review-caption {
+  animation: review-caption-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes review-caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Timer in het actieve streepje (duur en pauze via inline style). */
+.review-progress {
+  animation-name: review-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+@keyframes review-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .review-word,
+  .review-out,
+  .review-mark,
+  .review-caption,
   .usp-icon,
-  .delivery-truck,
-  .delivery-truck-bounce,
+  .usp-badge,
+  .usp-badge::after,
   .animate-ticker,
   .event-roll-in,
   .event-roll-float,
   .event-roll-shadow {
     animation: none;
+  }
+  /* Ook bij aanwijzen niets laten bewegen (deze regels zijn specifieker dan die hierboven). */
+  .group:hover .usp-icon,
+  .group:hover .usp-badge::after {
+    animation: none;
+  }
+  .group:hover .usp-badge {
+    scale: 1;
   }
 }
 

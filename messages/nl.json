@@ -138,7 +138,8 @@
     "printedShop": "Voor winkels",
     "printedOffice": "Voor kantoren",
     "printedHoreca": "Voor horeca",
-    "printedShowroom": "Voor showrooms"
+    "printedShowroom": "Voor showrooms",
+    "designMats": "Design deurmatten"
   },
   "Footer": {
     "tagline": "Specialist in logomatten op maat, geprint tapijt, event tapijt en rode lopers op maat voor bedrijven, retail, hotels, beurzen en events in België & Nederland.",
@@ -156,7 +157,8 @@
     "privacy": "Privacybeleid",
     "returns": "Retourbeleid",
     "cookieSettings": "Cookie-instellingen",
-    "priceCalculator": "Prijs berekenen"
+    "priceCalculator": "Prijs berekenen",
+    "designMats": "Design deurmatten"
   },
   "Hero": {
     "title": "Logomatten, geprint tapijt & event tapijt op maat",
@@ -254,27 +256,33 @@
       "items": [
         {
           "title": "Retail",
-          "text": "Trek klanten binnen met logomatten en geprint tapijt in je winkel of flagshipstore."
+          "text": "Trek klanten binnen met logomatten en geprint tapijt in je winkel of flagshipstore.",
+          "imageAlt": "Rond geprint tapijt met bakkerijlogo en koekjesrek in een winkel"
         },
         {
           "title": "Hotels",
-          "text": "Verwelkom gasten met stijlvol tapijt op maat in lobby, gangen en suites."
+          "text": "Verwelkom gasten met stijlvol tapijt op maat in lobby, gangen en suites.",
+          "imageAlt": "Hotelgang met geprint tapijt in een zwart-goud art-decomotief"
         },
         {
           "title": "Beurzen",
-          "text": "Val op met tapijt voor beurzen dat je stand herkenbaar en uitnodigend maakt."
+          "text": "Val op met tapijt voor beurzen dat je stand herkenbaar en uitnodigend maakt.",
+          "imageAlt": "Beursstand met geprint tapijt in terracotta, blauw en beige, afgestemd op de standwanden"
         },
         {
           "title": "Events",
-          "text": "Zet de toon met event tapijt en rode lopers op maat voor elke gelegenheid."
+          "text": "Zet de toon met event tapijt en rode lopers op maat voor elke gelegenheid.",
+          "imageAlt": "Donkerblauwe event loper met gouden 40 en ballonnen bij een feestingang"
         },
         {
           "title": "Showrooms",
-          "text": "Presenteer je producten op geprint vloertapijt dat perfect aansluit bij je merk."
+          "text": "Presenteer je producten op geprint vloertapijt dat perfect aansluit bij je merk.",
+          "imageAlt": "Auto in een showroom op een geprinte presentatiemat"
         },
         {
           "title": "Kantoren",
-          "text": "Versterk je bedrijfsidentiteit met logomatten op maat bij elke ingang."
+          "text": "Geef vergaderzalen, ontvangst en werkplekken een eigen uitstraling met geprint tapijt en logomatten op maat.",
+          "imageAlt": "Vergaderzaal met geprint tapijt in een kleurrijk bladmotief onder de vergadertafel"
         }
       ]
     },
@@ -363,7 +371,9 @@
       "model": " ({model})",
       "dimensions": " van {size}",
       "quantity": ", aantal: {quantity}",
-      "colors": ", {colors, plural, one {# logokleur} other {# logokleuren}}"
+      "colors": ", {colors, plural, one {# logokleur} other {# logokleuren}}",
+      "design": " Mijn ontwerp: {design}.",
+      "logoFollows": " Mijn ontwerp stuur ik mee."
     },
     "successTitle": "Bedankt voor je aanvraag!",
     "successText": "We hebben je aanvraag goed ontvangen en nemen binnen 24 uur contact met je op met een antwoord op maat.",
@@ -383,7 +393,15 @@
     "privacyNote": "We reageren binnen 24 uur op je aanvraag. Je gegevens worden vertrouwelijk behandeld.",
     "honeypot": "Laat dit veld leeg",
     "errorText": "Je aanvraag kon niet verstuurd worden. Probeer het opnieuw, of mail ons op",
-    "errorOr": "of bel"
+    "errorOr": "of bel",
+    "attachmentsTitle": "Meegestuurd met je aanvraag",
+    "attachmentsHint": "Deze beelden sturen we mee met je aanvraag. Je ontvangt ze ook in je bevestigingsmail.",
+    "attachmentKinds": {
+      "design": "Jouw ontwerp",
+      "preview": "3D-voorbeeld",
+      "render": "Render"
+    },
+    "removeAttachment": "{name} verwijderen"
   },
   "About": {
     "eyebrow": "Over ons",
@@ -647,9 +665,9 @@
     "relatedTitle": "Meer event tapijt"
   },
   "RunnerHighlight": {
-    "example": "Voorbeeld: {length} m × {width} m — richtprijs vanaf",
-    "priceNote": "Excl. btw — op basis van standaardkwaliteit.",
-    "cta": "Vraag je persoonlijke offerte aan"
+    "example": "Richtprijs voor {length} m × {width} m",
+    "priceNote": "Excl. btw, standaardkwaliteit",
+    "cta": "Offerte aanvragen"
   },
   "Logomat": {
     "eyebrow": "Logomatten",
@@ -1618,72 +1636,41 @@
     ],
     "occasionsTitle": "Voorbeelden per gelegenheid",
     "wedding": {
-      "eyebrow": "Trouwloper op maat",
-      "title": "Maak jullie trouwloper uniek",
-      "description": "Laat jullie namen, datum of een persoonlijke boodschap printen op de loper die jullie dag compleet maakt.",
-      "imageAlt": "Trouwloper op maat met namen en datum, versierd met bloemen en kaarsen",
-      "details": [
-        {
-          "title": "Jullie namen",
-          "text": "Of initialen"
-        },
-        {
-          "title": "Datum",
-          "text": "Jullie speciale dag"
-        },
-        {
-          "title": "Eigen tekst",
-          "text": "Een quote, belofte of boodschap"
-        }
+      "title": "Trouwloper met jullie namen",
+      "description": "De loper naar het altaar of de feestzaal, bedrukt met wat voor jullie telt. Vertel ons wat erop moet komen, wij maken er een ontwerp van.",
+      "imageAlt": "Witte trouwloper met de namen Emma en Lars en de trouwdatum, tussen bloemen en kaarsen",
+      "sampleLabel": "Voorbeeldtekst",
+      "sample": [
+        "Welkom bij onze droomdag",
+        "Emma ♥ Lars",
+        "06.06.2025",
+        "Ons voor altijd"
       ],
-      "taglineTitle": "Jullie droom, onze print.",
-      "taglineSubtitle": "Uniek zoals jullie liefde."
+      "also": "Ook mogelijk: enkel jullie initialen, een citaat of een trouwbelofte."
     },
     "birthday": {
-      "eyebrow": "Verjaardagsloper op maat",
-      "title": "Elk feest verdient een entree",
-      "description": "Van ‘Gelukkige verjaardag’ tot de leeftijd van de jarige of een persoonlijke tekst: de entreemat kan volledig op maat geprint worden, precies zoals jij het wil.",
-      "imageAlt": "Verjaardagsloper op maat met feestelijke tekst",
-      "details": [
-        {
-          "title": "Gelukkige verjaardag",
-          "text": "Als feestelijke openingstekst"
-        },
-        {
-          "title": "De leeftijd",
-          "text": "Groot en trots in beeld"
-        },
-        {
-          "title": "Persoonlijke tekst",
-          "text": "Een boodschap naar keuze"
-        }
+      "title": "Verjaardagsloper voor de jarige",
+      "description": "Een rode loper die meteen zegt voor wie het feest is: de naam en de leeftijd groot in beeld, met een welkomstwoord voor je gasten.",
+      "imageAlt": "Rode verjaardagsloper met de tekst 50 jaar Thomas in een tuin met ballonnen",
+      "sampleLabel": "Voorbeeldtekst",
+      "sample": [
+        "Een gelukkige verjaardag",
+        "50 jaar Thomas!",
+        "Welkom op het feest",
+        "Blij dat je erbij bent"
       ],
-      "freeformNote": "Bovenstaande zijn slechts voorbeelden — alles is bespreekbaar en volledig aanpasbaar.",
-      "taglineTitle": "Jouw feest, jouw stijl.",
-      "taglineSubtitle": "Onvergetelijk vanaf de eerste stap."
+      "also": "Ook mogelijk: een andere kleur dan rood, een foto of een thema."
     },
-    "party": {
-      "eyebrow": "Feestloper op maat",
-      "title": "Maak jouw feest uniek",
-      "description": "Communie, gala, jubileum of bedrijfsevent: met een loper op maat geef je elk moment een unieke, persoonlijke touch vanaf de eerste stap.",
-      "imageAlt": "Feestloper op maat voor communie, gala of event",
-      "details": [
-        {
-          "title": "Elke gelegenheid",
-          "text": "Communie, gala, jubileum of bedrijfsevent"
-        },
-        {
-          "title": "Jouw thema of logo",
-          "text": "Kleur, stijl en boodschap volledig naar wens"
-        },
-        {
-          "title": "Persoonlijke tekst",
-          "text": "Naam, datum of quote die het moment vastlegt"
-        }
+    "corporate": {
+      "title": "Loper in je huisstijl",
+      "description": "Voor een gala, jubileum, opening of productlancering. Je logo, je kleuren of een eigen patroon lopen over de volledige lengte, van de straat tot binnen.",
+      "imageAlt": "Loper met gouden pluimenpatroon op nachtblauw aan de ingang van een gala",
+      "sampleLabel": "Op deze loper",
+      "sample": [
+        "Gouden pluimen op nachtblauw",
+        "Patroon over de volledige lengte"
       ],
-      "freeformNote": "Vertel ons je gelegenheid en wij denken mee over het perfecte ontwerp.",
-      "taglineTitle": "Elk feest, jouw stijl.",
-      "taglineSubtitle": "Uniek vanaf de allereerste stap."
+      "also": "Ook mogelijk: je logo om de paar meter, een hashtag of de naam en datum van het event."
     },
     "featuresTitle": "Kenmerken van ons event tapijt",
     "features": [
@@ -2042,7 +2029,8 @@
     "intro": "Bedankt voor je aanvraag. We hebben ze goed ontvangen en nemen binnen 24 uur contact met je op.",
     "yourMessage": "Je bericht:",
     "questions": "Wil je nog iets toevoegen, zoals een ontwerp of extra afmetingen? Antwoord gewoon op deze mail.",
-    "signature": "Met vriendelijke groeten,"
+    "signature": "Met vriendelijke groeten,",
+    "attachments": "In bijlage vind je de beelden die je met je aanvraag meestuurde."
   },
   "Payment": {
     "methods": "Aanvaarde betaalmethoden",
@@ -2364,7 +2352,85 @@
       "area": "Oppervlakte",
       "perM2": "Richtprijs per m²",
       "total": "Indicatieve prijs",
-      "note": "Excl. btw, levering [INVULLEN]. Richtprijs in standaardkwaliteit, geen definitieve offerte."
+      "note": "Excl. btw, levering [INVULLEN]. Richtprijs in standaardkwaliteit, geen definitieve offerte.",
+      "design": {
+        "sizeTitle": "Afmetingen",
+        "colorTitle": "Achtergrondkleur",
+        "customColor": "Eigen kleur",
+        "colors": {
+          "red": "Rood",
+          "bordeaux": "Bordeaux",
+          "black": "Zwart",
+          "anthracite": "Antraciet",
+          "grey": "Grijs",
+          "navy": "Marineblauw",
+          "green": "Donkergroen",
+          "ivory": "Ivoor",
+          "white": "Wit"
+        },
+        "logoTitle": "Motief, textuur of logo",
+        "logoUpload": "Afbeelding uploaden",
+        "logoChange": "Andere afbeelding kiezen",
+        "logoRemove": "Verwijderen",
+        "logoHint": "Upload een motief of textuur: we herhalen het doorlopend over de hele loper. Een PNG of SVG geeft het scherpste resultaat (max. 10 MB).",
+        "logoError": "Dit bestand kunnen we niet lezen. Kies een PNG, JPG, SVG of WebP van maximaal 10 MB.",
+        "removeWhite": "Witte achtergrond van de afbeelding weglaten",
+        "textTitle": "Tekst (optioneel)",
+        "textLabel": "Tekst op de loper",
+        "textPlaceholder": "bv. Welkom of Lotte & Jens",
+        "textHint": "Druk op Enter voor een tweede regel (max. 3 regels).",
+        "fontLabel": "Lettertype",
+        "textColorLabel": "Tekstkleur",
+        "textColors": {
+          "gold": "Goud",
+          "white": "Wit",
+          "black": "Zwart",
+          "silver": "Zilver"
+        },
+        "placementTitle": "Plaatsing",
+        "placement": {
+          "start": "Aan het begin",
+          "center": "In het midden",
+          "ends": "Aan beide uiteinden",
+          "repeat": "Herhaald over de lengte"
+        },
+        "sizeLabel": "Grootte van logo en tekst",
+        "summaryColor": "achtergrond {color}",
+        "summaryLogo": "met logo",
+        "summaryPlacement": "plaatsing: {placement}",
+        "useAsLabel": "Gebruiken als",
+        "useAs": {
+          "pattern": "Doorlopend motief over de hele loper",
+          "logo": "Logo (één of meerdere keren geplaatst)"
+        },
+        "patternSizeLabel": "Breedte van één motief",
+        "summaryPattern": "doorlopend motief van {size} cm breed",
+        "spacingLabel": "Tussenruimte tussen de logo’s",
+        "spacingHint": "{count, plural, one {# logo past} other {# logo’s passen}} op deze loper. De afstand is gemeten van rand tot rand; aan beide uiteinden blijft minstens 20 cm vrij.",
+        "summarySpacing": "{count, plural, one {# keer} other {# keer}} met {spacing} cm tussenruimte",
+        "summaryTextFull": "tekst “{text}” in {font}, {color}",
+        "summarySize": "logo/tekst {size} % van de breedte"
+      },
+      "viewer": {
+        "loading": "3D-voorbeeld laden…",
+        "error": "Het 3D-voorbeeld kon niet geladen worden. Je ontwerp wordt wel meegestuurd met je offerteaanvraag.",
+        "viewInRoom": "Bekijk op ware grootte in je ruimte",
+        "alt": "Event loper van {length} × {width} m in 3D",
+        "disclaimer": "De 3D-weergave is een indicatie: je krijgt altijd eerst een digitale proefdruk ter goedkeuring.",
+        "zoomHint": "Houd Ctrl (of ⌘) ingedrukt en scroll om in te zoomen",
+        "previewFile": "3d-voorbeeld"
+      },
+      "render": {
+        "button": "Maak je render",
+        "title": "Jouw event loper",
+        "disclaimer": "Visualisatie ter indicatie: de ingang, de paaltjes en de planten zijn decor. Je loper, de afmetingen en je ontwerp zijn op schaal.",
+        "rendering": "Je render wordt gemaakt…",
+        "error": "De render kon niet gemaakt worden. Probeer het opnieuw.",
+        "download": "Download render",
+        "imageAlt": "Render van je event loper van {length} × {width} m aan een eventingang",
+        "caption": "Carpetz · Event loper {length} × {width} m",
+        "fileSlug": "event-loper"
+      }
     },
     "onRequest": {
       "title": "Prijs op aanvraag",
@@ -2411,6 +2477,463 @@
         "q": "Hoe vraag ik een offerte aan?",
         "a": "Klik op ‘Vraag je offerte aan met deze gegevens’. Het offerteformulier wordt dan ingevuld met je product, afmetingen en de indicatieve prijs; je vult enkel nog je gegevens aan."
       }
+    },
+    "stand": {
+      "sizeTitle": "Afmetingen van je stand",
+      "width": "Breedte voorkant (m)",
+      "depth": "Diepte (m)",
+      "typeLabel": "Type stand",
+      "types": {
+        "corner": "Hoekstand",
+        "row": "Rijstand",
+        "island": "Eilandstand"
+      },
+      "typeHint": "Het type stand bepaalt enkel de wanden in de 3D-weergave; het tapijt blijft hetzelfde.",
+      "designTitle": "Ontwerp van de vloer",
+      "imageHint": "Upload je vloerontwerp, foto of motief (PNG, JPG, SVG of WebP, max. 10 MB). Zonder afbeelding kies je een effen kleur.",
+      "imageModes": {
+        "cover": "Eén beeld over de hele vloer",
+        "pattern": "Herhaald motief"
+      },
+      "colorLabel": "Kleur",
+      "lanesTitle": "Banen en legplan",
+      "lanesIntro": "We printen op banen van maximaal 1,98 m breed. Is je stand breder, dan leggen we meerdere banen naast elkaar. De aanbevolen richting geeft de minste naden en het minste restmateriaal.",
+      "orientation": {
+        "depth": "Banen van voor naar achter",
+        "width": "Banen van links naar rechts"
+      },
+      "recommended": "Aanbevolen",
+      "laneCount": "{count, plural, one {# baan} other {# banen}} van {length} m",
+      "lastLane": "laatste baan {width} m breed",
+      "noCut": "geen versnijding",
+      "planTitle": "Legplan (bovenaanzicht)",
+      "planAlt": "Legplan met {count, plural, one {# baan} other {# banen}}",
+      "planFront": "Voorkant · {width} m",
+      "planDepth": "Diepte · {depth} m",
+      "tipDepth": "De smalle baan ({width} m) leggen we aan de zijkant die het minst opvalt, bijvoorbeeld tegen de zijwand. De naden lopen in de kijkrichting van de bezoeker.",
+      "tipWidth": "De smalle baan ({width} m) leggen we achteraan tegen de achterwand, waar ze het minst opvalt.",
+      "tipEven": "Alle banen zijn even breed: er hoeft niets versneden te worden.",
+      "tipSingle": "Je stand past op één baan: geen naden.",
+      "showSeams": "Naden tonen in de 3D-weergave",
+      "viewerAlt": "Beursstand van {width} × {depth} m met beurstapijt in 3D",
+      "rows": {
+        "dimensions": "Standvloer (breedte × diepte)",
+        "area": "Oppervlakte",
+        "lanes": "Banen",
+        "lanesValue": "{count} × {length} m",
+        "printed": "Geprinte oppervlakte",
+        "price": "Prijs",
+        "onRequest": "Op aanvraag"
+      },
+      "note": "Beurstapijt is maatwerk per stand: je ontvangt een offerte op maat. De geprinte oppervlakte is aantal banen × 1,98 m × lengte, inclusief versnijding.",
+      "summaryCover": "eigen beeld over de hele vloer",
+      "summaryPattern": "herhaald motief van {size} cm breed",
+      "summaryColor": "effen {color}",
+      "summaryLanes": "{count, plural, one {# baan} other {# banen}} van {length} m ({direction})",
+      "splitLanes": "laatste 2 banen elk {width} m breed",
+      "tipSplitDepth": "Een strook smaller dan 50 cm is onpraktisch. Daarom verdelen we de rest over twee banen van {width} m, aan de zijkant die het minst opvalt.",
+      "tipSplitWidth": "Een strook smaller dan 50 cm is onpraktisch. Daarom verdelen we de rest over twee banen van {width} m, achteraan tegen de achterwand.",
+      "render": {
+        "button": "Maak je render",
+        "title": "Jouw beursstand",
+        "disclaimer": "Visualisatie ter indicatie: de beurshal en de buurstanden zijn fictief. Je tapijtontwerp, de afmetingen en de banen zijn op schaal.",
+        "rendering": "Je render wordt gemaakt…",
+        "error": "De render kon niet gemaakt worden. Probeer het opnieuw.",
+        "download": "Download render",
+        "imageAlt": "Render van je beursstand van {width} × {depth} m met je tapijtontwerp",
+        "caption": "Carpetz · Beurstapijt {width} × {depth} m · {count, plural, one {# baan} other {# banen}} van 1,98 m",
+        "fileSlug": "beursstand"
+      }
+    }
+  },
+  "DesignMats": {
+    "meta": {
+      "title": "Design deurmatten op maat met print | Carpetz",
+      "description": "Deurmatten met een print die opvalt, op maat gemaakt in 100% polyamide. Uitstekende waterabsorptie, gratis stalen en snelle levering in België & Nederland.",
+      "ogAlt": "Design deurmatten met print van Carpetz",
+      "detailTitle": "{name}: design deurmat op maat met print | Carpetz",
+      "detailDescription": "{description} Op jouw maat gemaakt in 100% polyamide, met gratis stalen en snelle levering."
+    },
+    "breadcrumb": "Design deurmatten",
+    "hero": {
+      "eyebrow": "Voor thuis",
+      "title": "Design deurmatten op maat",
+      "intro": "Weg met de grijze mat. Onze design deurmatten combineren een print met karakter en de werking van een echte schoonloopmat. Gemaakt op jouw exacte maat, in 100% polyamide dat vocht en vuil opvangt.",
+      "imageAlt": "Close-up van een design deurmat met kleurrijke retroprint",
+      "videoAlt": "Kat die binnenkomt en zich uitstrekt op een kleurrijke design deurmat bij de terrasdeur",
+      "ctaCollection": "Ontdek de collectie",
+      "ctaSamples": "{free, select, true {Bestel gratis stalen} other {Bestel stalen}}"
+    },
+    "collection": {
+      "title": "Een entree met karakter",
+      "text": "Kies je design, kies je kleur, geef je maat door. Wij doen de rest.",
+      "itemListName": "Collectie design deurmatten"
+    },
+    "styles": {
+      "all": "Alles",
+      "graphic": "Grafisch",
+      "botanical": "Botanisch",
+      "retro": "Retro",
+      "minimal": "Minimal",
+      "playful": "Speels"
+    },
+    "grid": {
+      "filterLabel": "Filter op stijl",
+      "sortLabel": "Sorteren",
+      "sort": {
+        "featured": "Uitgelicht",
+        "priceAsc": "Prijs laag–hoog",
+        "newest": "Nieuw"
+      },
+      "from": "Vanaf {price}",
+      "inclVat": "incl. btw",
+      "new": "Nieuw",
+      "showColor": "Toon {name} in {color}",
+      "count": "{count, plural, one {# design} other {# designs}}"
+    },
+    "how": {
+      "title": "Zo werkt het",
+      "steps": [
+        {
+          "title": "Kies je print",
+          "text": "Uit onze collectie, in de kleur die bij jouw interieur past."
+        },
+        {
+          "title": "Geef je maat door",
+          "text": "Tot op de centimeter, voor elke nis of deur."
+        },
+        {
+          "title": "Wij maken en leveren",
+          "text": "Geprint, afgewerkt en bij je thuis geleverd."
+        }
+      ]
+    },
+    "material": {
+      "title": "Mooi én functioneel",
+      "points": [
+        "100% polyamide met een scherpe, kleurvaste print",
+        "Uitstekende waterabsorptie: vangt natte voetstappen en vuil op",
+        "Antislip rubberen rug",
+        "Binnenmat, geschikt voor hal, inkom, keuken of achterdeur",
+        "Onderhoud: stofzuigen, vlekken deppen met lauw water"
+      ],
+      "indoorOnly": "Enkel voor binnengebruik, bijvoorbeeld in de inkom of een overdekt portaal.",
+      "imageAlt": "Close-up van de polyamide pool van een design deurmat"
+    },
+    "samples": {
+      "title": "Eerst voelen, dan kiezen",
+      "text": "Twijfel je over kleur of kwaliteit? Bestel gratis stalen van je favoriete designs en bekijk ze in je eigen inkom.",
+      "textPaid": "Twijfel je over kleur of kwaliteit? Bestel stalen van je favoriete designs en bekijk ze in je eigen inkom."
+    },
+    "reviews": {
+      "eyebrow": "Wat klanten zeggen",
+      "quoted": "“{quote}”",
+      "previous": "Vorige review",
+      "next": "Volgende review",
+      "goTo": "Toon review {number}",
+      "items": [
+        {
+          "quote": "TODO: echte review van een klant (design deurmat) 1",
+          "name": "TODO: naam 1",
+          "context": "TODO: design · plaats"
+        },
+        {
+          "quote": "TODO: echte review van een klant (design deurmat) 2",
+          "name": "TODO: naam 2",
+          "context": "TODO: design · plaats"
+        },
+        {
+          "quote": "TODO: echte review van een klant (design deurmat) 3",
+          "name": "TODO: naam 3",
+          "context": "TODO: design · plaats"
+        }
+      ]
+    },
+    "crossSell": {
+      "title": "Liever je eigen logo of ontwerp?",
+      "text": "Met de logomat-configurator ontwerp je zelf een mat met je logo, tekst of foto.",
+      "cta": "Ontwerp je logomat"
+    },
+    "faq": {
+      "title": "Veelgestelde vragen over design deurmatten",
+      "items": [
+        {
+          "q": "Kan ik de mat buiten leggen?",
+          "a": "Nee, onze design deurmatten zijn binnenmatten, bijvoorbeeld voor de inkom of een overdekt portaal. Voor buiten kies je beter een van onze outdoor-logomatten."
+        },
+        {
+          "q": "Hoe goed neemt de mat water op?",
+          "a": "De pool is gemaakt van 100% polyamide met een uitstekende absorptie. Natte voetstappen en vuil blijven in de mat in plaats van op je vloer: ideaal voor de inkom."
+        },
+        {
+          "q": "Welke maten zijn mogelijk?",
+          "a": "Elke mat wordt volledig op maat gemaakt, van {min} tot {max} cm in breedte en diepte. Kies een van de voorgestelde maten of geef je eigen maat door tot op de centimeter."
+        },
+        {
+          "q": "Hoe meet ik mijn mat op?",
+          "a": "Meet de breedte en de diepte van de plek waar de mat komt. Ligt de mat in een nis, trek dan 1 à 2 cm af zodat ze er makkelijk in past. Ligt ze vlak voor de deur, controleer dan of de deur nog vrij opengaat over de mat."
+        },
+        {
+          "q": "Hoe onderhoud ik mijn deurmat?",
+          "a": "Stofzuig de mat regelmatig. Vlekken dep je met een doek en lauw water; niet wrijven. Laat de mat daarna plat drogen."
+        },
+        {
+          "q": "Kan ik eerst een staal bestellen?",
+          "a": "Ja, je kan gratis stalen bestellen van maximaal {max} designs of kleuren, zodat je kleur en kwaliteit in je eigen inkom kan bekijken."
+        },
+        {
+          "q": "Wat is de levertijd?",
+          "a": "[INVULLEN] levertijd design deurmatten."
+        },
+        {
+          "q": "Kan ik een design in een andere kleur krijgen?",
+          "a": "Dat bekijken we graag samen. Neem contact met ons op met het design en de kleur die je in gedachten hebt."
+        }
+      ]
+    },
+    "seo": {
+      "title": "Een design deurmat op maat voor je inkom",
+      "paragraphs": [
+        "Een deurmat is het eerste wat je bezoekers zien, en het laatste waar je zelf aan denkt. Toch maakt een design deurmat meteen het verschil in je hal of inkom. Onze deurmatten met print combineren een uitgesproken ontwerp met de werking van een echte schoonloopmat voor thuis: ze vangen vuil en natte voetstappen op voordat die verder het huis in gaan.",
+        "Elke mat wordt gemaakt op jouw exacte maat. Een deurmat op maat past perfect in een nis, voor een brede voordeur of aan de achterdeur naar de tuin. Je geeft de breedte en de diepte door tot op de centimeter, wij printen en werken de mat af en leveren ze bij je thuis in België en Nederland.",
+        "De pool bestaat uit 100% polyamide. Dat materiaal neemt vocht uitstekend op en houdt de print scherp en kleurvast, ook na veel stappen. Een antislip rubberen rug houdt de mat op haar plaats op tegels, laminaat of parket. Het is een binnenmat: ideaal als inloopmat in de inkom, in een overdekt portaal, in de keuken of bij de achterdeur.",
+        "De collectie gaat van grafische en retro patronen tot botanische, minimalistische en speelse designs. Twijfel je tussen twee kleuren? Bestel dan eerst gratis stalen en leg ze in je eigen inkom. Zo zie je meteen welke mat voor de inkom het best bij je vloer en interieur past.",
+        "Zoek je liever een mat met je eigen logo of ontwerp, bijvoorbeeld voor je zaak of kantoor? Dan ontwerp je die zelf in onze logomat-configurator. Voor thuis kies je gewoon een design uit de collectie, geef je je maat door en laat je de rest aan ons over."
+      ]
+    },
+    "closing": {
+      "title": "Klaar voor een entree met karakter?",
+      "text": "Kies je favoriete design of voel eerst de kwaliteit met een staal.",
+      "ctaCollection": "Bekijk de collectie"
+    },
+    "homeTeaser": {
+      "eyebrow": "Design deurmatten",
+      "title": "Ook voor thuis: design deurmatten",
+      "text": "Een deurmat met een print die opvalt, op jouw maat gemaakt en meteen online te bestellen.",
+      "cta": "Bekijk de collectie"
+    },
+    "detail": {
+      "eyebrow": "Design deurmat",
+      "styleLabel": "Stijl",
+      "productAlt": "{name} design deurmat in {color}",
+      "detailAlt": "Close-up van de print {name} in {color}",
+      "backAlt": "{name} in {color} met antislip rubberen rug",
+      "specsTitle": "Materiaal en eigenschappen",
+      "specs": [
+        {
+          "label": "Pool",
+          "value": "100% polyamide"
+        },
+        {
+          "label": "Gebruik",
+          "value": "Binnen (inkom, hal, keuken, overdekt portaal)"
+        },
+        {
+          "label": "Rug",
+          "value": "Antislip rubber"
+        },
+        {
+          "label": "Waterabsorptie",
+          "value": "Uitstekend"
+        },
+        {
+          "label": "Onderhoud",
+          "value": "Stofzuigen, vlekken deppen met lauw water"
+        }
+      ],
+      "othersTitle": "Andere designs",
+      "breadcrumb": "{name}"
+    },
+    "designs": {
+      "hypnose": {
+        "description": "Golvende bogen die lijken te bewegen als je erover stapt. Een hypnotiserend retropatroon dat je inkom meteen een eigen ritme geeft."
+      },
+      "kubik": {
+        "description": "Halve cirkels, driehoeken en vlakken in blauw, rood en crème. Een speels Bauhaus-ritme voor wie van strakke vormen en heldere kleuren houdt."
+      },
+      "tropicana": {
+        "description": "Weelderige bladeren, exotische bloemen en luipaardvlekken op een zachte perziktint. Een vrolijke vakantiegroet zodra je de deur opent."
+      },
+      "riviera": {
+        "description": "Vloeiende golven in marineblauw, zand en roestoranje. Rustig en zomers tegelijk, als een wandeling langs de kust."
+      },
+      "myosotis": {
+        "description": "Sierlijke bloemen in kringen van blauw en groen. Een klassiek motief met een frisse twist, dat mooi samengaat met hout en natuursteen."
+      },
+      "terra": {
+        "description": "Kwartcirkels in terracotta, oudroze en ivoor. Warm, aards en minimalistisch: een mat die rust brengt in een drukke inkom."
+      },
+      "nouveau": {
+        "description": "Art-nouveaubloemen met lange blauwe bladeren op een zachte ondergrond. Elegant en speels tegelijk, met een knipoog naar de jaren 1900."
+      },
+      "toco": {
+        "description": "Toekans, hibiscus en jungleprints in diepe, warme kleuren. Een uitbundig design voor wie zijn gasten graag verrast."
+      },
+      "indigo": {
+        "description": "Een tijdloze paisley in indigoblauw op ecru. Fijn getekend en veelzijdig, van een klassieke hal tot een moderne inkom."
+      },
+      "chevron": {
+        "description": "Een gedurfde zigzag in oranje, rood, blauw en crème. Pure jaren-zeventigenergie die je inkom een vrolijke boost geeft."
+      },
+      "argyle": {
+        "description": "Ruiten in roze, geel, oranje en bordeaux, als een warme trui voor je vloer. Retro, gezellig en vol kleur."
+      },
+      "bloom": {
+        "description": "Gestileerde bloemen uit kwartcirkels in framboos en koraal op aubergine. Grafisch en romantisch tegelijk."
+      },
+      "safari": {
+        "description": "Een girafprint in karamel en chocoladebruin. Natuurlijk, warm en een tikje speels, zonder schreeuwerig te worden."
+      },
+      "jaguar": {
+        "description": "Verstopte jaguars tussen bladeren in olijf, mos en oker. Wie goed kijkt, ontdekt telkens iets nieuws."
+      },
+      "coral": {
+        "description": "Organische vormen in bordeaux op crème. Een eenvoudig tweekleurig patroon dat toch karakter heeft."
+      },
+      "disco": {
+        "description": "Regenbogen, ruiten en bogen in een caleidoscoop van pasteltinten. Een feestelijke mat die je elke dag met een glimlach binnenhaalt."
+      },
+      "marina": {
+        "description": "Schelpen in zachte zand- en koraaltinten. Een rustgevend kustgevoel, het hele jaar door."
+      },
+      "sirena": {
+        "description": "Schubben in diepgroen, mintgroen en crème. Een grafisch patroon met een magisch randje."
+      },
+      "diabolo": {
+        "description": "Zandlopervormen in bordeaux, perzik en roze. Strak, ritmisch en verrassend zacht van kleur."
+      },
+      "zebra": {
+        "description": "Een zebraprint in lila, roze en chocolade. Dierlijk patroon, zachte kleuren: stoer en lief tegelijk."
+      }
+    },
+    "colors": {
+      "framboos": "Framboos",
+      "olijf": "Olijf",
+      "blauw-rood": "Blauw & rood",
+      "perzik": "Perzik",
+      "marine": "Marine & oranje",
+      "nachtblauw": "Nachtblauw",
+      "terracotta": "Terracotta",
+      "korenbloem": "Korenbloem",
+      "tropisch": "Tropisch",
+      "indigo": "Indigo",
+      "oranje-blauw": "Oranje & blauw",
+      "zonsondergang": "Zonsondergang",
+      "karamel": "Karamel",
+      "jungle": "Junglegroen",
+      "bordeaux": "Bordeaux",
+      "pastel": "Pastel",
+      "zand": "Zand",
+      "groen": "Groen",
+      "oudroze": "Oudroze",
+      "blush": "Blush"
+    },
+    "instagram": {
+      "badge": "Voorbeeldposts, enkel zichtbaar in de testomgeving",
+      "likes": "{count, number} vind-ik-leuks",
+      "posts": [
+        {
+          "name": "lotte.thuis",
+          "place": "Gent",
+          "alt": "Kat die op een kleurrijke design deurmat ligt bij de terrasdeur",
+          "caption": "Hij heeft zijn plekje gevonden 🐾 Nieuwe deurmat, zelfde kat.",
+          "likes": 1248,
+          "comment": {
+            "name": "sarah.interieur",
+            "text": "Die kleuren!! Waar heb je die gevonden?"
+          }
+        },
+        {
+          "name": "huisje.aan.zee",
+          "place": "Knokke",
+          "alt": "Close-up van een design deurmat met junglepatroon",
+          "caption": "Jungle aan de voordeur 🌿 Eindelijk een mat die past bij ons interieur.",
+          "likes": 864,
+          "comment": {
+            "name": "wonen.met.ellen",
+            "text": "Zo’n leuk idee, ik wil er ook een!"
+          }
+        },
+        {
+          "name": "atelier.noor",
+          "place": "Antwerpen",
+          "alt": "Close-up van een design deurmat met terracotta motief",
+          "caption": "Op maat gemaakt voor onze smalle inkom. Past perfect.",
+          "likes": 2031,
+          "comment": {
+            "name": "jonas.bouwt",
+            "text": "Ziet er echt top uit 👌"
+          }
+        },
+        {
+          "name": "casa.verde.be",
+          "place": "Leuven",
+          "alt": "Close-up van een design deurmat met framboosrood bloemmotief",
+          "caption": "Kleur aan de deur ❤️",
+          "likes": 573,
+          "comment": {
+            "name": "mieke.home",
+            "text": "Welke maat is dat?"
+          }
+        }
+      ]
+    }
+  },
+  "DesignMatsUi": {
+    "steps": {
+      "color": "Kies je kleur",
+      "size": "Geef je maat door",
+      "border": "Rubberen rand",
+      "colorWithValue": "Kies je kleur: {color}"
+    },
+    "standardSize": "{depth} × {width} cm",
+    "customSize": "Eigen maat",
+    "width": "Breedte (cm)",
+    "depth": "Diepte (cm)",
+    "limits": "Tussen {min} en {max} cm.",
+    "measureLink": "Hoe meet ik op?",
+    "borderYes": "Met rubberen rand",
+    "borderNo": "Zonder rand",
+    "borderHint": "Een rubberen rand rondom houdt de mat extra mooi op haar plaats.",
+    "previewLabel": "Voorvertoning van je mat",
+    "previewWidth": "{width} cm",
+    "previewDepth": "{depth} cm",
+    "sampleCta": "{free, select, true {Gratis staal van dit design} other {Staal van dit design}}",
+    "colorAria": "Kleur {color}",
+    "orderDesign": "Design deurmat: {name} – {color}",
+    "measure": {
+      "title": "Hoe meet ik mijn mat op?",
+      "steps": [
+        "Meet de breedte: van links naar rechts, evenwijdig met de deur.",
+        "Meet de diepte: van de deur naar binnen toe.",
+        "Ligt de mat in een nis? Trek dan 1 à 2 cm af van beide maten, zodat ze er makkelijk in en uit gaat.",
+        "Ligt de mat vlak voor de deur? Controleer of de deur nog vrij opengaat over de mat."
+      ],
+      "close": "Sluiten"
+    },
+    "samples": {
+      "pick": "Kies maximaal {max} designs of kleuren",
+      "picked": "{count} van {max} gekozen",
+      "limitReached": "Je hebt het maximum van {max} stalen bereikt.",
+      "name": "Naam",
+      "street": "Straat en huisnummer",
+      "postalCode": "Postcode",
+      "city": "Gemeente",
+      "country": "Land",
+      "email": "E-mail",
+      "submit": "{free, select, true {Vraag gratis stalen aan} other {Vraag stalen aan}}",
+      "sending": "Bezig met versturen…",
+      "success": "Bedankt! We sturen je stalen zo snel mogelijk op.",
+      "error": "Versturen is niet gelukt. Probeer het opnieuw of mail ons op info@carpetz.be.",
+      "noneSelected": "Kies eerst minstens één staal.",
+      "subject": "Stalen design deurmatten",
+      "message": "Graag ontvang ik {free, select, true {gratis stalen} other {stalen}} van: {items}. Verzendadres: {address}.",
+      "selectAria": "Staal van {name} in {color}"
+    },
+    "summary": {
+      "title": "Jouw design deurmat",
+      "matType": "Kwaliteit",
+      "unitPrice": "Prijs deurmat"
     }
   }
 }

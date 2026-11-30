@@ -10,12 +10,14 @@ const nl = load('nl')
 const fr = load('fr')
 
 // Teksten die in beide talen bewust gelijk zijn.
-const SAME_ALLOWED = new Set(['Horeca & retail', 'Sport & outdoor', 'Carpetz Go', 'Carpetz Green', 'Carpetz Studio', 'Carpetz Pro', 'Carpetz Grip', 'Carpetz Scrape', 'Carpetz Pixel', 'Carpetz Cloud', 'NFSI High-Traction', 'OEKO-TEX Standard 100'])
+const SAME_ALLOWED = new Set(['Horeca & retail', 'Sport & outdoor', 'Carpetz Go', 'Carpetz Green', 'Carpetz Studio', 'Carpetz Pro', 'Carpetz Grip', 'Carpetz Scrape', 'Carpetz Pixel', 'Carpetz Cloud', 'NFSI High-Traction', 'OEKO-TEX Standard 100', 'Emma ♥ Lars'])
 
 // Een tekst telt als "zin" als hij minstens twee woorden van 4+ letters bevat
 // (maten, codes en normen zoals "2,4 mm" of "EN13501-1 / Cfl-s1" vallen dus weg).
 // Bestandspaden (bv. /images/...webp) zijn geen tekst.
-const isSentence = (text) => !text.startsWith('/') && (text.match(/\p{L}{4,}/gu) ?? []).length >= 2
+// Placeholders zoals {count} tellen niet als woorden.
+const isSentence = (text) =>
+  !text.startsWith('/') && (text.replace(/\{[^}]*\}/g, '').match(/\p{L}{4,}/gu) ?? []).length >= 2
 
 const problems = []
 const join = (path, key) => (path ? `${path}.${key}` : key)

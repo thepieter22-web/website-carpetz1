@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import type { MatConfig } from "@/lib/mat-config"
 import { buildMatGlb } from "@/lib/mat-glb"
+import { liftBorder, writePileHeights } from "@/lib/pile-texture"
 
 // Laat TypeScript het <model-viewer>-element in JSX toe.
 declare global {
@@ -34,6 +35,12 @@ declare global {
 
 const MAT_THICKNESS_M = 0.009
 const MAX_TEXTURE_SIZE = 2048
+/** Binnenmatten met pool: rug + garen (samen MAT_THICKNESS_M), opgebouwd uit dunne lagen. */
+const BACKING_M = 0.004
+const PILE_LAYERS = 24
+const PILE_LEAN_M = 0.0008
+/** Breedte van de rubberen rand (zelfde als in de voorvertoning). */
+const RUBBER_BORDER_CM = 2
 const RUBBER_COLOR: [number, number, number] = [0.06, 0.06, 0.06]
 
 /** Zelfde logica als de preview: bij "liggend" is de langste zijde de breedte. */
@@ -46,8 +53,13 @@ function getMatDimensionsCm(config: MatConfig) {
   }
 }
 
-/** Neemt het ontwerp uit de bestaande preview-canvas (zonder inbouwframe) als PNG. */
-async function captureDesignPng(): Promise<Uint8Array | null> {
+const toPng = async (canvas: HTMLCanvasElement) => {
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"))
+  return blob ? new Uint8Array(await blob.arrayBuffer()) : null
+}
+
+/** Neemt het ontwerp uit de bestaande preview-canvas (zonder inbouwframe). */
+function captureDesignCanvas(minLongSide = 0): HTMLCanvasElement | null {
   const source = document.getElementById("carpetz-mat-preview-canvas") as HTMLCanvasElement | null
   if (!source || source.width === 0) return null
 
@@ -57,7 +69,8 @@ async function captureDesignPng(): Promise<Uint8Array | null> {
 
   const sw = source.width - inset * 2
   const sh = source.height - inset * 2
-  const scale = Math.min(1, MAX_TEXTURE_SIZE / Math.max(sw, sh))
+  // Voor de pool mag de textuur groter dan de preview: de kleuren worden niet scherper, de vezels wel.
+  const scale = Math.min(Math.max(1, minLongSide / Math.max(sw, sh)), MAX_TEXTURE_SIZE / Math.max(sw, sh))
 
   const out = document.createElement("canvas")
   out.width = Math.round(sw * scale)
@@ -68,10 +81,9 @@ async function captureDesignPng(): Promise<Uint8Array | null> {
   // Afgeronde hoeken in de preview zijn transparant: vul ze met de randkleur.
   ctx.fillStyle = "#101010"
   ctx.fillRect(0, 0, out.width, out.height)
+  ctx.imageSmoothingQuality = "high"
   ctx.drawImage(source, inset, inset, sw, sh, 0, 0, out.width, out.height)
-
-  const blob = await new Promise<Blob | null>((resolve) => out.toBlob(resolve, "image/png"))
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null
+  return out
 }
 
 interface MatArViewerProps {
@@ -139,15 +151,35 @@ export function MatArViewer({ config, variant = "full" }: MatArViewerProps) {
     setArFailed(false)
     try {
       // 3D-bestand bouwen en model-viewer laden gebeuren tegelijk.
-      const [png] = await Promise.all([captureDesignPng(), loadModelViewer()])
-      if (!png) throw new Error("preview canvas not found")
+      // Binnenmatten hebben pool (getuft garen); buitenmatten zijn glad rubber.
+      const hasPile = config.type === "indoor"
+      const viewerReady = loadModelViewer()
+      const design = captureDesignCanvas(hasPile ? MAX_TEXTURE_SIZE : 0)
+      if (!design) throw new Error("preview canvas not found")
+      const pxPerMm = design.width / (widthCm * 10)
+      const borderPx = config.rubberBorder ? Math.round(RUBBER_BORDER_CM * 10 * pxPerMm) : 0
+      // Met pool wordt de basislaag donkerder; het rubber compenseren zodat het zijn kleur houdt.
+      const png = await toPng(hasPile ? liftBorder(design, borderPx) : design)
+      if (!png) throw new Error("preview could not be encoded")
+
+      let shells: Parameters<typeof buildMatGlb>[0]["shells"]
+      if (hasPile) {
+        // Even wachten zodat de laadindicator verschijnt voor de zware berekening.
+        await new Promise((resolve) => setTimeout(resolve, 30))
+        writePileHeights(design, pxPerMm, borderPx)
+        const pilePng = await toPng(design)
+        if (pilePng) shells = { texturePng: pilePng, count: PILE_LAYERS, heightM: MAT_THICKNESS_M - BACKING_M, leanM: PILE_LEAN_M }
+      }
+      await viewerReady
 
       const glb = buildMatGlb({
         widthM: widthCm / 100,
         depthM: depthCm / 100,
-        thicknessM: MAT_THICKNESS_M,
+        thicknessM: shells ? BACKING_M : MAT_THICKNESS_M,
         texturePng: png,
         edgeColor: RUBBER_COLOR,
+        sheen: Boolean(shells),
+        shells,
       })
       setModelUrl(URL.createObjectURL(glb))
       setOpen(true)
@@ -157,7 +189,7 @@ export function MatArViewer({ config, variant = "full" }: MatArViewerProps) {
     } finally {
       setIsBuilding(false)
     }
-  }, [widthCm, depthCm, t, variant])
+  }, [widthCm, depthCm, config.type, config.rubberBorder, t, variant])
 
   const icon = isBuilding ? <Loader2 className="size-4 animate-spin" /> : <Box className="size-4" />
 

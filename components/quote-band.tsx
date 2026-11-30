@@ -8,9 +8,11 @@ type QuoteBandProps = {
   text?: string
   /** Link van de offerteknop, bv. "/contact?product=eventvloer" om het formulier voor te vullen. */
   quoteHref?: string
+  /** Eigen knoppen in plaats van offerte + contact (bv. op de pagina design deurmatten). */
+  actions?: React.ReactNode
 }
 
-export function QuoteBand({ title, text, quoteHref = '/contact' }: QuoteBandProps) {
+export function QuoteBand({ title, text, quoteHref = '/contact', actions }: QuoteBandProps) {
   const t = useTranslations('QuoteBand')
   const common = useTranslations('Common')
 
@@ -26,12 +28,16 @@ export function QuoteBand({ title, text, quoteHref = '/contact' }: QuoteBandProp
           <p className="mt-3 text-base leading-relaxed text-accent-foreground/80 text-pretty">{text ?? t('text')}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
+          {actions ?? (
+            <>
           <Cta href={quoteHref} variant="primary">
             {common('requestQuote')}
           </Cta>
           <Cta href="/contact" variant="outline" withArrow={false}>
             {common('contactUs')}
           </Cta>
+            </>
+          )}
         </div>
       </div>
     </section>

@@ -87,6 +87,7 @@ const CLIENT_NAMESPACES = [
   'MatTypes',
   'Cart',
   'Legal',
+  'DesignMatsUi',
 ] as const
 
 export const viewport: Viewport = {

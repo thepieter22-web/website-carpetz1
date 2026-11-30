@@ -138,7 +138,8 @@
     "printedShop": "Pour les commerces",
     "printedOffice": "Pour les bureaux",
     "printedHoreca": "Pour l’horeca",
-    "printedShowroom": "Pour les showrooms"
+    "printedShowroom": "Pour les showrooms",
+    "designMats": "Paillassons design"
   },
   "Footer": {
     "tagline": "Spécialiste des tapis logo sur mesure, tapis imprimés, tapis événementiels et tapis rouges sur mesure pour les entreprises, le retail, l’hôtellerie, les salons et les événements en Belgique et aux Pays-Bas.",
@@ -156,7 +157,8 @@
     "privacy": "Politique de confidentialité",
     "returns": "Politique de retour",
     "cookieSettings": "Paramètres des cookies",
-    "priceCalculator": "Calculer le prix"
+    "priceCalculator": "Calculer le prix",
+    "designMats": "Paillassons design"
   },
   "Hero": {
     "title": "Tapis logo, tapis imprimé & tapis événementiel sur mesure",
@@ -254,27 +256,33 @@
       "items": [
         {
           "title": "Retail",
-          "text": "Attirez vos clients avec des tapis logo et des tapis imprimés dans votre magasin ou flagship store."
+          "text": "Attirez vos clients avec des tapis logo et des tapis imprimés dans votre magasin ou flagship store.",
+          "imageAlt": "Tapis imprimé rond avec logo de boulangerie et présentoir à biscuits dans un magasin"
         },
         {
           "title": "Hôtels",
-          "text": "Accueillez vos hôtes avec un tapis sur mesure élégant dans le lobby, les couloirs et les suites."
+          "text": "Accueillez vos hôtes avec un tapis sur mesure élégant dans le lobby, les couloirs et les suites.",
+          "imageAlt": "Couloir d’hôtel avec moquette imprimée à motif Art déco noir et or"
         },
         {
           "title": "Salons",
-          "text": "Démarquez-vous avec un tapis d’exposition imprimé qui rend votre stand reconnaissable et accueillant."
+          "text": "Démarquez-vous avec un tapis d’exposition imprimé qui rend votre stand reconnaissable et accueillant.",
+          "imageAlt": "Stand avec tapis d’exposition imprimé terracotta, bleu et beige, assorti aux cloisons"
         },
         {
           "title": "Événements",
-          "text": "Donnez le ton avec des tapis événementiels et des tapis rouges sur mesure, pour chaque occasion."
+          "text": "Donnez le ton avec des tapis événementiels et des tapis rouges sur mesure, pour chaque occasion.",
+          "imageAlt": "Tapis rouge bleu nuit avec un 40 doré et des ballons à l’entrée d’une fête"
         },
         {
           "title": "Showrooms",
-          "text": "Présentez vos produits sur une moquette imprimée parfaitement assortie à votre marque."
+          "text": "Présentez vos produits sur une moquette imprimée parfaitement assortie à votre marque.",
+          "imageAlt": "Voiture dans un showroom sur un tapis de présentation imprimé"
         },
         {
           "title": "Bureaux",
-          "text": "Renforcez votre identité d’entreprise avec un tapis logo sur mesure à chaque entrée."
+          "text": "Donnez à vos salles de réunion, votre accueil et vos espaces de travail une identité propre avec une moquette imprimée et des tapis logo sur mesure.",
+          "imageAlt": "Salle de réunion avec moquette imprimée à motif végétal coloré sous la table"
         }
       ]
     },
@@ -363,7 +371,9 @@
       "model": " ({model})",
       "dimensions": " de {size}",
       "quantity": ", quantité : {quantity}",
-      "colors": ", {colors, plural, one {# couleur de logo} other {# couleurs de logo}}"
+      "colors": ", {colors, plural, one {# couleur de logo} other {# couleurs de logo}}",
+      "design": " Mon design : {design}.",
+      "logoFollows": " Je joins mon design."
     },
     "successTitle": "Merci pour votre demande !",
     "successText": "Nous avons bien reçu votre demande et vous recontacterons sous 24 heures avec une réponse sur mesure.",
@@ -383,7 +393,15 @@
     "privacyNote": "Nous répondons à votre demande sous 24 heures. Vos données sont traitées de manière confidentielle.",
     "honeypot": "Laissez ce champ vide",
     "errorText": "Votre demande n’a pas pu être envoyée. Veuillez réessayer, ou écrivez-nous à",
-    "errorOr": "ou appelez le"
+    "errorOr": "ou appelez le",
+    "attachmentsTitle": "Joint à votre demande",
+    "attachmentsHint": "Ces images sont jointes à votre demande. Vous les recevrez également dans votre e-mail de confirmation.",
+    "attachmentKinds": {
+      "design": "Votre design",
+      "preview": "Aperçu 3D",
+      "render": "Rendu"
+    },
+    "removeAttachment": "Supprimer {name}"
   },
   "About": {
     "eyebrow": "À propos",
@@ -647,9 +665,9 @@
     "relatedTitle": "Autres tapis événementiels"
   },
   "RunnerHighlight": {
-    "example": "Exemple : {length} m × {width} m — prix indicatif à partir de",
-    "priceNote": "Hors TVA — sur la base de la qualité standard.",
-    "cta": "Demandez votre devis personnalisé"
+    "example": "Prix indicatif pour {length} m × {width} m",
+    "priceNote": "Hors TVA, qualité standard",
+    "cta": "Demander un devis"
   },
   "Logomat": {
     "eyebrow": "Tapis logo",
@@ -1618,72 +1636,41 @@
     ],
     "occasionsTitle": "Des exemples par occasion",
     "wedding": {
-      "eyebrow": "Tapis de mariage sur mesure",
-      "title": "Un tapis de mariage à votre image",
-      "description": "Faites imprimer vos prénoms, la date ou un message personnel sur le tapis qui rendra votre journée inoubliable.",
-      "imageAlt": "Tapis de mariage sur mesure avec prénoms et date, décoré de fleurs et de bougies",
-      "details": [
-        {
-          "title": "Vos prénoms",
-          "text": "Ou vos initiales"
-        },
-        {
-          "title": "La date",
-          "text": "Votre jour unique"
-        },
-        {
-          "title": "Votre texte",
-          "text": "Une citation, une promesse ou un message"
-        }
+      "title": "Un tapis de mariage à vos prénoms",
+      "description": "Le tapis qui mène à l’autel ou à la salle de réception, imprimé avec ce qui compte pour vous. Dites-nous ce que vous souhaitez y voir, nous en faisons un design.",
+      "imageAlt": "Tapis de mariage blanc avec les prénoms Emma et Lars et la date du mariage, entre fleurs et bougies",
+      "sampleLabel": "Exemple de texte",
+      "sample": [
+        "Bienvenue à notre grand jour",
+        "Emma ♥ Lars",
+        "06.06.2025",
+        "Pour toujours"
       ],
-      "taglineTitle": "Votre rêve, notre impression.",
-      "taglineSubtitle": "Unique comme votre amour."
+      "also": "Également possible : uniquement vos initiales, une citation ou une promesse."
     },
     "birthday": {
-      "eyebrow": "Tapis d’anniversaire sur mesure",
-      "title": "Chaque fête mérite une entrée",
-      "description": "Du « Joyeux anniversaire » à l’âge du jubilaire ou à un texte personnel : le tapis d’entrée peut être entièrement imprimé sur mesure, exactement comme vous le souhaitez.",
-      "imageAlt": "Tapis d’anniversaire sur mesure avec un texte festif",
-      "details": [
-        {
-          "title": "Joyeux anniversaire",
-          "text": "Comme message d’accueil festif"
-        },
-        {
-          "title": "L’âge",
-          "text": "En grand, bien en vue"
-        },
-        {
-          "title": "Texte personnel",
-          "text": "Le message de votre choix"
-        }
+      "title": "Un tapis d’anniversaire pour la personne fêtée",
+      "description": "Un tapis rouge qui annonce d’emblée pour qui est la fête : le prénom et l’âge en grand, avec un mot d’accueil pour vos invités.",
+      "imageAlt": "Tapis d’anniversaire rouge avec le texte « 50 jaar Thomas » dans un jardin avec des ballons",
+      "sampleLabel": "Exemple de texte",
+      "sample": [
+        "Joyeux anniversaire",
+        "Thomas, 50 ans !",
+        "Bienvenue à la fête",
+        "Merci d’être là"
       ],
-      "freeformNote": "Ce ne sont que des exemples — tout est possible et entièrement personnalisable.",
-      "taglineTitle": "Votre fête, votre style.",
-      "taglineSubtitle": "Inoubliable dès le premier pas."
+      "also": "Également possible : une autre couleur que le rouge, une photo ou un thème."
     },
-    "party": {
-      "eyebrow": "Tapis de fête sur mesure",
-      "title": "Rendez votre fête unique",
-      "description": "Communion, gala, jubilé ou événement d’entreprise : avec un tapis sur mesure, vous donnez à chaque moment une touche unique et personnelle dès le premier pas.",
-      "imageAlt": "Tapis de fête sur mesure pour une communion, un gala ou un événement",
-      "details": [
-        {
-          "title": "Chaque occasion",
-          "text": "Communion, gala, jubilé ou événement d’entreprise"
-        },
-        {
-          "title": "Votre thème ou logo",
-          "text": "Couleur, style et message entièrement à votre goût"
-        },
-        {
-          "title": "Texte personnel",
-          "text": "Un nom, une date ou une citation qui immortalise le moment"
-        }
+    "corporate": {
+      "title": "Un tapis aux couleurs de votre marque",
+      "description": "Pour un gala, un jubilé, une inauguration ou un lancement de produit. Votre logo, vos couleurs ou votre propre motif sur toute la longueur, de la rue jusqu’à l’intérieur.",
+      "imageAlt": "Tapis à motif de plumes dorées sur bleu nuit à l’entrée d’un gala",
+      "sampleLabel": "Sur ce tapis",
+      "sample": [
+        "Plumes dorées sur bleu nuit",
+        "Motif sur toute la longueur"
       ],
-      "freeformNote": "Parlez-nous de votre occasion et nous vous aiderons à imaginer le design parfait.",
-      "taglineTitle": "Chaque fête, votre style.",
-      "taglineSubtitle": "Unique dès le tout premier pas."
+      "also": "Également possible : votre logo à intervalles réguliers, un hashtag ou le nom et la date de l’événement."
     },
     "featuresTitle": "Les atouts de nos tapis événementiels",
     "features": [
@@ -2042,7 +2029,8 @@
     "intro": "Merci pour votre demande. Nous l’avons bien reçue et nous vous recontactons dans les 24 heures.",
     "yourMessage": "Votre message :",
     "questions": "Vous souhaitez ajouter quelque chose, comme un design ou des dimensions supplémentaires ? Répondez simplement à cet e-mail.",
-    "signature": "Bien cordialement,"
+    "signature": "Bien cordialement,",
+    "attachments": "Vous trouverez en pièce jointe les images envoyées avec votre demande."
   },
   "Payment": {
     "methods": "Moyens de paiement acceptés",
@@ -2364,7 +2352,85 @@
       "area": "Surface",
       "perM2": "Prix indicatif par m²",
       "total": "Prix indicatif",
-      "note": "Hors TVA, livraison [À COMPLÉTER]. Prix indicatif en qualité standard, sans valeur de devis."
+      "note": "Hors TVA, livraison [À COMPLÉTER]. Prix indicatif en qualité standard, sans valeur de devis.",
+      "design": {
+        "sizeTitle": "Dimensions",
+        "colorTitle": "Couleur de fond",
+        "customColor": "Couleur personnalisée",
+        "colors": {
+          "red": "Rouge",
+          "bordeaux": "Bordeaux",
+          "black": "Noir",
+          "anthracite": "Anthracite",
+          "grey": "Gris",
+          "navy": "Bleu marine",
+          "green": "Vert foncé",
+          "ivory": "Ivoire",
+          "white": "Blanc"
+        },
+        "logoTitle": "Motif, texture ou logo",
+        "logoUpload": "Télécharger une image",
+        "logoChange": "Choisir une autre image",
+        "logoRemove": "Supprimer",
+        "logoHint": "Téléchargez un motif ou une texture : nous le répétons en continu sur toute la longueur du tapis. Un PNG ou un SVG donne le résultat le plus net (10 Mo max.).",
+        "logoError": "Nous ne pouvons pas lire ce fichier. Choisissez un PNG, JPG, SVG ou WebP de 10 Mo maximum.",
+        "removeWhite": "Supprimer le fond blanc de l’image",
+        "textTitle": "Texte (facultatif)",
+        "textLabel": "Texte sur le tapis",
+        "textPlaceholder": "p. ex. Bienvenue ou Lotte & Jens",
+        "textHint": "Appuyez sur Entrée pour une deuxième ligne (3 lignes max.).",
+        "fontLabel": "Police",
+        "textColorLabel": "Couleur du texte",
+        "textColors": {
+          "gold": "Or",
+          "white": "Blanc",
+          "black": "Noir",
+          "silver": "Argent"
+        },
+        "placementTitle": "Emplacement",
+        "placement": {
+          "start": "Au début",
+          "center": "Au milieu",
+          "ends": "Aux deux extrémités",
+          "repeat": "Répété sur toute la longueur"
+        },
+        "sizeLabel": "Taille du logo et du texte",
+        "summaryColor": "fond {color}",
+        "summaryLogo": "avec logo",
+        "summaryPlacement": "emplacement : {placement}",
+        "useAsLabel": "Utiliser comme",
+        "useAs": {
+          "pattern": "Motif continu sur tout le tapis",
+          "logo": "Logo (placé une ou plusieurs fois)"
+        },
+        "patternSizeLabel": "Largeur d’un motif",
+        "summaryPattern": "motif continu de {size} cm de large",
+        "spacingLabel": "Espace entre les logos",
+        "spacingHint": "{count, plural, one {# logo tient} other {# logos tiennent}} sur ce tapis. L’espace est mesuré de bord à bord ; au moins 20 cm restent libres à chaque extrémité.",
+        "summarySpacing": "{count, plural, one {# fois} other {# fois}} avec {spacing} cm d’espace",
+        "summaryTextFull": "texte « {text} » en {font}, {color}",
+        "summarySize": "logo/texte à {size} % de la largeur"
+      },
+      "viewer": {
+        "loading": "Chargement de l’aperçu 3D…",
+        "error": "L’aperçu 3D n’a pas pu être chargé. Votre design est toutefois joint à votre demande de devis.",
+        "viewInRoom": "Voir en taille réelle dans votre espace",
+        "alt": "Tapis rouge de {length} × {width} m en 3D",
+        "disclaimer": "L’aperçu 3D est indicatif : vous recevez toujours d’abord une épreuve numérique (BAT) à valider.",
+        "zoomHint": "Maintenez Ctrl (ou ⌘) enfoncé et faites défiler pour zoomer",
+        "previewFile": "apercu-3d"
+      },
+      "render": {
+        "button": "Créer votre rendu",
+        "title": "Votre tapis rouge",
+        "disclaimer": "Visualisation indicative : l’entrée, les potelets et les plantes sont du décor. Votre tapis, les dimensions et votre design sont à l’échelle.",
+        "rendering": "Création de votre rendu…",
+        "error": "Le rendu n’a pas pu être créé. Veuillez réessayer.",
+        "download": "Télécharger le rendu",
+        "imageAlt": "Rendu de votre tapis rouge de {length} × {width} m devant une entrée d’événement",
+        "caption": "Carpetz · Tapis rouge {length} × {width} m",
+        "fileSlug": "tapis-rouge"
+      }
     },
     "onRequest": {
       "title": "Prix sur demande",
@@ -2411,6 +2477,463 @@
         "q": "Comment demander un devis ?",
         "a": "Cliquez sur « Demandez votre devis avec ces données ». Le formulaire de devis est alors prérempli avec votre produit, vos dimensions et le prix indicatif ; il ne vous reste qu’à ajouter vos coordonnées."
       }
+    },
+    "stand": {
+      "sizeTitle": "Dimensions de votre stand",
+      "width": "Largeur en façade (m)",
+      "depth": "Profondeur (m)",
+      "typeLabel": "Type de stand",
+      "types": {
+        "corner": "Stand d’angle",
+        "row": "Stand en ligne",
+        "island": "Stand îlot"
+      },
+      "typeHint": "Le type de stand détermine uniquement les cloisons de l’aperçu 3D ; le tapis reste le même.",
+      "designTitle": "Design du sol",
+      "imageHint": "Téléchargez votre design de sol, une photo ou un motif (PNG, JPG, SVG ou WebP, 10 Mo max.). Sans image, vous choisissez une couleur unie.",
+      "imageModes": {
+        "cover": "Une seule image sur tout le sol",
+        "pattern": "Motif répété"
+      },
+      "colorLabel": "Couleur",
+      "lanesTitle": "Lés et plan de pose",
+      "lanesIntro": "Nous imprimons sur des lés de 1,98 m de large maximum. Si votre stand est plus large, nous posons plusieurs lés côte à côte. Le sens recommandé donne le moins de raccords et le moins de chutes.",
+      "orientation": {
+        "depth": "Lés de l’avant vers l’arrière",
+        "width": "Lés de gauche à droite"
+      },
+      "recommended": "Recommandé",
+      "laneCount": "{count, plural, one {# lé} other {# lés}} de {length} m",
+      "lastLane": "dernier lé de {width} m de large",
+      "noCut": "aucune découpe",
+      "planTitle": "Plan de pose (vue du dessus)",
+      "planAlt": "Plan de pose avec {count, plural, one {# lé} other {# lés}}",
+      "planFront": "Façade · {width} m",
+      "planDepth": "Profondeur · {depth} m",
+      "tipDepth": "Nous posons le lé étroit ({width} m) du côté le moins visible, par exemple contre la cloison latérale. Les raccords suivent le regard du visiteur.",
+      "tipWidth": "Nous posons le lé étroit ({width} m) à l’arrière, contre la cloison du fond, là où il se remarque le moins.",
+      "tipEven": "Tous les lés ont la même largeur : aucune découpe n’est nécessaire.",
+      "tipSingle": "Votre stand tient sur un seul lé : aucun raccord.",
+      "showSeams": "Afficher les raccords dans l’aperçu 3D",
+      "viewerAlt": "Stand de {width} × {depth} m avec tapis d’exposition en 3D",
+      "rows": {
+        "dimensions": "Sol du stand (largeur × profondeur)",
+        "area": "Surface",
+        "lanes": "Lés",
+        "lanesValue": "{count} × {length} m",
+        "printed": "Surface imprimée",
+        "price": "Prix",
+        "onRequest": "Sur demande"
+      },
+      "note": "Le tapis d’exposition est réalisé sur mesure pour chaque stand : vous recevez un devis personnalisé. La surface imprimée correspond au nombre de lés × 1,98 m × longueur, découpe comprise.",
+      "summaryCover": "image personnalisée sur tout le sol",
+      "summaryPattern": "motif répété de {size} cm de large",
+      "summaryColor": "uni {color}",
+      "summaryLanes": "{count, plural, one {# lé} other {# lés}} de {length} m ({direction})",
+      "splitLanes": "2 derniers lés de {width} m chacun",
+      "tipSplitDepth": "Une bande de moins de 50 cm n’est pas pratique. Nous répartissons donc le reste sur deux lés de {width} m, du côté le moins visible.",
+      "tipSplitWidth": "Une bande de moins de 50 cm n’est pas pratique. Nous répartissons donc le reste sur deux lés de {width} m, à l’arrière contre la cloison du fond.",
+      "render": {
+        "button": "Créer votre rendu",
+        "title": "Votre stand",
+        "disclaimer": "Visualisation indicative : le hall et les stands voisins sont fictifs. Le design de votre tapis, les dimensions et les lés sont à l’échelle.",
+        "rendering": "Création de votre rendu…",
+        "error": "Le rendu n’a pas pu être créé. Veuillez réessayer.",
+        "download": "Télécharger le rendu",
+        "imageAlt": "Rendu de votre stand de {width} × {depth} m avec le design de votre tapis",
+        "caption": "Carpetz · Tapis d’exposition {width} × {depth} m · {count, plural, one {# lé} other {# lés}} de 1,98 m",
+        "fileSlug": "stand-exposition"
+      }
+    }
+  },
+  "DesignMats": {
+    "meta": {
+      "title": "Paillassons design sur mesure imprimés | Carpetz",
+      "description": "Des paillassons imprimés qui ne passent pas inaperçus, fabriqués sur mesure en 100 % polyamide. Excellente absorption de l’eau, échantillons gratuits et livraison rapide en Belgique et aux Pays-Bas.",
+      "ogAlt": "Paillassons design imprimés de Carpetz",
+      "detailTitle": "{name} : paillasson design sur mesure imprimé | Carpetz",
+      "detailDescription": "{description} Fabriqué à vos mesures en 100 % polyamide, avec échantillons gratuits et livraison rapide."
+    },
+    "breadcrumb": "Paillassons design",
+    "hero": {
+      "eyebrow": "Pour la maison",
+      "title": "Paillassons design sur mesure",
+      "intro": "Fini le tapis gris. Nos paillassons design associent un imprimé plein de caractère à l’efficacité d’un vrai tapis anti-salissures. Fabriqués à vos mesures exactes, en 100 % polyamide qui retient l’humidité et la saleté.",
+      "imageAlt": "Gros plan d’un paillasson design au motif rétro coloré",
+      "videoAlt": "Un chat qui entre et s’étire sur un paillasson design coloré devant la porte-fenêtre",
+      "ctaCollection": "Découvrir la collection",
+      "ctaSamples": "{free, select, true {Commander des échantillons gratuits} other {Commander des échantillons}}"
+    },
+    "collection": {
+      "title": "Une entrée pleine de caractère",
+      "text": "Choisissez votre design, votre couleur et indiquez vos dimensions. Nous nous occupons du reste.",
+      "itemListName": "Collection de paillassons design"
+    },
+    "styles": {
+      "all": "Tous",
+      "graphic": "Graphique",
+      "botanical": "Botanique",
+      "retro": "Rétro",
+      "minimal": "Minimaliste",
+      "playful": "Ludique"
+    },
+    "grid": {
+      "filterLabel": "Filtrer par style",
+      "sortLabel": "Trier",
+      "sort": {
+        "featured": "Mis en avant",
+        "priceAsc": "Prix croissant",
+        "newest": "Nouveautés"
+      },
+      "from": "À partir de {price}",
+      "inclVat": "TVA comprise",
+      "new": "Nouveau",
+      "showColor": "Afficher {name} en {color}",
+      "count": "{count, plural, one {# design} other {# designs}}"
+    },
+    "how": {
+      "title": "Comment ça marche",
+      "steps": [
+        {
+          "title": "Choisissez votre imprimé",
+          "text": "Dans notre collection, dans la couleur qui s’accorde à votre intérieur."
+        },
+        {
+          "title": "Indiquez vos dimensions",
+          "text": "Au centimètre près, pour chaque niche ou porte."
+        },
+        {
+          "title": "Nous fabriquons et livrons",
+          "text": "Imprimé, fini et livré chez vous."
+        }
+      ]
+    },
+    "material": {
+      "title": "Beau et fonctionnel",
+      "points": [
+        "100 % polyamide avec un imprimé net et grand teint",
+        "Excellente absorption de l’eau : retient les pas mouillés et la saleté",
+        "Dos antidérapant en caoutchouc",
+        "Tapis d’intérieur, pour le hall, l’entrée, la cuisine ou la porte arrière",
+        "Entretien : aspirer, tamponner les taches à l’eau tiède"
+      ],
+      "indoorOnly": "Uniquement pour l’intérieur, par exemple dans l’entrée ou sous un porche couvert.",
+      "imageAlt": "Gros plan du velours en polyamide d’un paillasson design"
+    },
+    "samples": {
+      "title": "Toucher avant de choisir",
+      "text": "Vous hésitez sur la couleur ou la qualité ? Commandez des échantillons gratuits de vos designs préférés et découvrez-les dans votre propre entrée.",
+      "textPaid": "Vous hésitez sur la couleur ou la qualité ? Commandez des échantillons de vos designs préférés et découvrez-les dans votre propre entrée."
+    },
+    "reviews": {
+      "eyebrow": "L’avis de nos clients",
+      "quoted": "« {quote} »",
+      "previous": "Avis précédent",
+      "next": "Avis suivant",
+      "goTo": "Afficher l’avis {number}",
+      "items": [
+        {
+          "quote": "TODO : véritable avis client (paillasson design) 1",
+          "name": "TODO : nom 1",
+          "context": "TODO : design · lieu"
+        },
+        {
+          "quote": "TODO : véritable avis client (paillasson design) 2",
+          "name": "TODO : nom 2",
+          "context": "TODO : design · lieu"
+        },
+        {
+          "quote": "TODO : véritable avis client (paillasson design) 3",
+          "name": "TODO : nom 3",
+          "context": "TODO : design · lieu"
+        }
+      ]
+    },
+    "crossSell": {
+      "title": "Plutôt votre propre logo ou design ?",
+      "text": "Avec le configurateur de tapis logo, vous créez vous-même un tapis avec votre logo, un texte ou une photo.",
+      "cta": "Créer votre tapis logo"
+    },
+    "faq": {
+      "title": "Questions fréquentes sur les paillassons design",
+      "items": [
+        {
+          "q": "Puis-je placer le tapis à l’extérieur ?",
+          "a": "Non, nos paillassons design sont des tapis d’intérieur, par exemple pour l’entrée ou un porche couvert. Pour l’extérieur, choisissez plutôt l’un de nos tapis logo outdoor."
+        },
+        {
+          "q": "Le tapis absorbe-t-il bien l’eau ?",
+          "a": "Le velours est en 100 % polyamide, avec une excellente absorption. Les pas mouillés et la saleté restent dans le tapis plutôt que sur votre sol : idéal pour l’entrée."
+        },
+        {
+          "q": "Quelles dimensions sont possibles ?",
+          "a": "Chaque tapis est fabriqué entièrement sur mesure, de {min} à {max} cm en largeur et en profondeur. Choisissez l’une des dimensions proposées ou indiquez vos propres mesures au centimètre près."
+        },
+        {
+          "q": "Comment mesurer mon tapis ?",
+          "a": "Mesurez la largeur et la profondeur de l’emplacement du tapis. S’il se trouve dans une niche, retirez 1 à 2 cm pour qu’il s’y glisse facilement. Devant la porte, vérifiez que celle-ci s’ouvre librement au-dessus du tapis."
+        },
+        {
+          "q": "Comment entretenir mon paillasson ?",
+          "a": "Aspirez régulièrement le tapis. Tamponnez les taches avec un chiffon et de l’eau tiède ; ne frottez pas. Laissez ensuite sécher le tapis à plat."
+        },
+        {
+          "q": "Puis-je d’abord commander un échantillon ?",
+          "a": "Oui, vous pouvez commander gratuitement des échantillons de {max} designs ou couleurs maximum, pour découvrir la couleur et la qualité dans votre propre entrée."
+        },
+        {
+          "q": "Quel est le délai de livraison ?",
+          "a": "[À COMPLÉTER] délai de livraison des paillassons design."
+        },
+        {
+          "q": "Puis-je obtenir un design dans une autre couleur ?",
+          "a": "Nous l’examinons volontiers avec vous. Contactez-nous en précisant le design et la couleur que vous avez en tête."
+        }
+      ]
+    },
+    "seo": {
+      "title": "Un paillasson design sur mesure pour votre entrée",
+      "paragraphs": [
+        "Le paillasson est la première chose que voient vos visiteurs, et la dernière à laquelle on pense soi-même. Pourtant, un paillasson design fait immédiatement la différence dans votre hall ou votre entrée. Nos paillassons imprimés associent un design affirmé à l’efficacité d’un vrai tapis anti-salissures pour la maison : ils retiennent la saleté et les pas mouillés avant qu’ils n’entrent plus loin dans la maison.",
+        "Chaque tapis est fabriqué à vos mesures exactes. Un paillasson sur mesure s’intègre parfaitement dans une niche, devant une large porte d’entrée ou à la porte arrière qui donne sur le jardin. Vous indiquez la largeur et la profondeur au centimètre près, nous imprimons et finissons le tapis et le livrons chez vous, en Belgique et aux Pays-Bas.",
+        "Le velours est composé de 100 % polyamide. Ce matériau absorbe très bien l’humidité et garde un imprimé net et grand teint, même après de nombreux passages. Un dos antidérapant en caoutchouc maintient le tapis en place sur le carrelage, le stratifié ou le parquet. C’est un tapis d’intérieur : idéal comme tapis d’entrée, sous un porche couvert, dans la cuisine ou près de la porte arrière.",
+        "La collection va des motifs graphiques et rétro aux designs botaniques, minimalistes et ludiques. Vous hésitez entre deux couleurs ? Commandez d’abord des échantillons gratuits et posez-les dans votre propre entrée. Vous verrez tout de suite quel tapis d’entrée s’accorde le mieux à votre sol et à votre intérieur.",
+        "Vous cherchez plutôt un tapis avec votre propre logo ou design, par exemple pour votre commerce ou votre bureau ? Créez-le vous-même dans notre configurateur de tapis logo. Pour la maison, choisissez simplement un design de la collection, indiquez vos dimensions et laissez-nous faire le reste."
+      ]
+    },
+    "closing": {
+      "title": "Prêt pour une entrée pleine de caractère ?",
+      "text": "Choisissez votre design préféré ou découvrez d’abord la qualité grâce à un échantillon.",
+      "ctaCollection": "Voir la collection"
+    },
+    "homeTeaser": {
+      "eyebrow": "Paillassons design",
+      "title": "Aussi pour la maison : les paillassons design",
+      "text": "Un paillasson imprimé qui ne passe pas inaperçu, fabriqué à vos mesures et à commander directement en ligne.",
+      "cta": "Voir la collection"
+    },
+    "detail": {
+      "eyebrow": "Paillasson design",
+      "styleLabel": "Style",
+      "productAlt": "Paillasson design {name} coloris {color}",
+      "detailAlt": "Gros plan de l’imprimé {name} coloris {color}",
+      "backAlt": "{name} coloris {color} avec dos antidérapant en caoutchouc",
+      "specsTitle": "Matériau et caractéristiques",
+      "specs": [
+        {
+          "label": "Velours",
+          "value": "100 % polyamide"
+        },
+        {
+          "label": "Utilisation",
+          "value": "Intérieur (entrée, hall, cuisine, porche couvert)"
+        },
+        {
+          "label": "Dossier",
+          "value": "Caoutchouc antidérapant"
+        },
+        {
+          "label": "Absorption de l’eau",
+          "value": "Excellente"
+        },
+        {
+          "label": "Entretien",
+          "value": "Aspirer, tamponner les taches à l’eau tiède"
+        }
+      ],
+      "othersTitle": "Autres designs",
+      "breadcrumb": "{name}"
+    },
+    "designs": {
+      "hypnose": {
+        "description": "Des arcs ondulants qui semblent bouger quand on marche dessus. Un motif rétro hypnotique qui donne immédiatement du rythme à votre entrée."
+      },
+      "kubik": {
+        "description": "Demi-cercles, triangles et aplats de bleu, de rouge et de crème. Un rythme Bauhaus ludique pour les amateurs de formes nettes et de couleurs vives."
+      },
+      "tropicana": {
+        "description": "Feuillages luxuriants, fleurs exotiques et taches de léopard sur un doux ton pêche. Un air de vacances dès que vous ouvrez la porte."
+      },
+      "riviera": {
+        "description": "Des vagues fluides en bleu marine, sable et orange rouille. Calme et estival à la fois, comme une promenade au bord de la mer."
+      },
+      "myosotis": {
+        "description": "De délicates fleurs dans des cercles bleus et verts. Un motif classique revisité, qui s’accorde joliment au bois et à la pierre naturelle."
+      },
+      "terra": {
+        "description": "Des quarts de cercle terracotta, vieux rose et ivoire. Chaleureux, terrien et minimaliste : un tapis qui apaise une entrée animée."
+      },
+      "nouveau": {
+        "description": "Des fleurs Art nouveau aux longues feuilles bleues sur un fond tout en douceur. Élégant et ludique à la fois, avec un clin d’œil à 1900."
+      },
+      "toco": {
+        "description": "Toucans, hibiscus et imprimés jungle dans des tons profonds et chaleureux. Un design exubérant pour surprendre vos invités."
+      },
+      "indigo": {
+        "description": "Un paisley intemporel bleu indigo sur fond écru. Finement dessiné et polyvalent, du hall classique à l’entrée contemporaine."
+      },
+      "chevron": {
+        "description": "Un zigzag audacieux orange, rouge, bleu et crème. Une pure énergie années 70 qui donne un coup de peps à votre entrée."
+      },
+      "argyle": {
+        "description": "Des losanges rose, jaune, orange et bordeaux, comme un pull douillet pour votre sol. Rétro, chaleureux et plein de couleurs."
+      },
+      "bloom": {
+        "description": "Des fleurs stylisées en quarts de cercle framboise et corail sur fond aubergine. Graphique et romantique à la fois."
+      },
+      "safari": {
+        "description": "Un imprimé girafe caramel et chocolat. Naturel, chaleureux et un brin ludique, sans jamais être criard."
+      },
+      "jaguar": {
+        "description": "Des jaguars cachés parmi les feuillages olive, mousse et ocre. En regardant bien, on découvre toujours un nouveau détail."
+      },
+      "coral": {
+        "description": "Des formes organiques bordeaux sur fond crème. Un motif bicolore tout simple, mais plein de caractère."
+      },
+      "disco": {
+        "description": "Arcs-en-ciel, losanges et arches dans un kaléidoscope de tons pastel. Un tapis festif qui vous accueille chaque jour avec le sourire."
+      },
+      "marina": {
+        "description": "Des coquillages aux tons doux de sable et de corail. Une ambiance bord de mer apaisante, toute l’année."
+      },
+      "sirena": {
+        "description": "Des écailles vert profond, vert menthe et crème. Un motif graphique avec une touche de magie."
+      },
+      "diabolo": {
+        "description": "Des formes de sablier bordeaux, pêche et rose. Net, rythmé et étonnamment doux en couleurs."
+      },
+      "zebra": {
+        "description": "Un imprimé zèbre lilas, rose et chocolat. Motif animal, couleurs douces : audacieux et tendre à la fois."
+      }
+    },
+    "colors": {
+      "framboos": "Framboise",
+      "olijf": "Olive",
+      "blauw-rood": "Bleu & rouge",
+      "perzik": "Pêche",
+      "marine": "Marine & orange",
+      "nachtblauw": "Bleu nuit",
+      "terracotta": "Terracotta",
+      "korenbloem": "Bleuet",
+      "tropisch": "Tropical",
+      "indigo": "Indigo",
+      "oranje-blauw": "Orange & bleu",
+      "zonsondergang": "Coucher de soleil",
+      "karamel": "Caramel",
+      "jungle": "Vert jungle",
+      "bordeaux": "Bordeaux",
+      "pastel": "Pastel",
+      "zand": "Sable",
+      "groen": "Vert",
+      "oudroze": "Vieux rose",
+      "blush": "Blush"
+    },
+    "instagram": {
+      "badge": "Exemples de publications, visibles uniquement dans l’environnement de test",
+      "likes": "{count, number} J’aime",
+      "posts": [
+        {
+          "name": "lotte.thuis",
+          "place": "Gand",
+          "alt": "Un chat couché sur un paillasson design coloré devant la porte-fenêtre",
+          "caption": "Il a trouvé sa place 🐾 Nouveau paillasson, même chat.",
+          "likes": 1248,
+          "comment": {
+            "name": "sarah.interieur",
+            "text": "Ces couleurs !! Vous l’avez trouvé où ?"
+          }
+        },
+        {
+          "name": "huisje.aan.zee",
+          "place": "Knokke",
+          "alt": "Gros plan d’un paillasson design à motif jungle",
+          "caption": "La jungle à la porte d’entrée 🌿 Enfin un tapis assorti à notre intérieur.",
+          "likes": 864,
+          "comment": {
+            "name": "wonen.met.ellen",
+            "text": "Quelle bonne idée, j’en veux un aussi !"
+          }
+        },
+        {
+          "name": "atelier.noor",
+          "place": "Anvers",
+          "alt": "Gros plan d’un paillasson design à motif terracotta",
+          "caption": "Fait sur mesure pour notre entrée étroite. Il s’adapte parfaitement.",
+          "likes": 2031,
+          "comment": {
+            "name": "jonas.bouwt",
+            "text": "Vraiment superbe 👌"
+          }
+        },
+        {
+          "name": "casa.verde.be",
+          "place": "Louvain",
+          "alt": "Gros plan d’un paillasson design à motif floral framboise",
+          "caption": "De la couleur à la porte ❤️",
+          "likes": 573,
+          "comment": {
+            "name": "mieke.home",
+            "text": "Quelle taille ?"
+          }
+        }
+      ]
+    }
+  },
+  "DesignMatsUi": {
+    "steps": {
+      "color": "Choisissez votre couleur",
+      "size": "Indiquez vos dimensions",
+      "border": "Bordure en caoutchouc",
+      "colorWithValue": "Choisissez votre couleur : {color}"
+    },
+    "standardSize": "{depth} × {width} cm",
+    "customSize": "Dimensions personnalisées",
+    "width": "Largeur (cm)",
+    "depth": "Profondeur (cm)",
+    "limits": "Entre {min} et {max} cm.",
+    "measureLink": "Comment mesurer ?",
+    "borderYes": "Avec bordure en caoutchouc",
+    "borderNo": "Sans bordure",
+    "borderHint": "Une bordure en caoutchouc tout autour maintient le tapis encore mieux en place.",
+    "previewLabel": "Aperçu de votre tapis",
+    "previewWidth": "{width} cm",
+    "previewDepth": "{depth} cm",
+    "sampleCta": "{free, select, true {Échantillon gratuit de ce design} other {Échantillon de ce design}}",
+    "colorAria": "Coloris {color}",
+    "orderDesign": "Paillasson design : {name} – {color}",
+    "measure": {
+      "title": "Comment mesurer mon tapis ?",
+      "steps": [
+        "Mesurez la largeur : de gauche à droite, parallèlement à la porte.",
+        "Mesurez la profondeur : de la porte vers l’intérieur.",
+        "Le tapis se place dans une niche ? Retirez 1 à 2 cm des deux mesures pour qu’il se pose et s’enlève facilement.",
+        "Le tapis se place juste devant la porte ? Vérifiez que la porte s’ouvre librement au-dessus du tapis."
+      ],
+      "close": "Fermer"
+    },
+    "samples": {
+      "pick": "Choisissez {max} designs ou couleurs maximum",
+      "picked": "{count} sur {max} choisis",
+      "limitReached": "Vous avez atteint le maximum de {max} échantillons.",
+      "name": "Nom",
+      "street": "Rue et numéro",
+      "postalCode": "Code postal",
+      "city": "Commune",
+      "country": "Pays",
+      "email": "E-mail",
+      "submit": "{free, select, true {Demander des échantillons gratuits} other {Demander des échantillons}}",
+      "sending": "Envoi en cours…",
+      "success": "Merci ! Nous vous envoyons vos échantillons au plus vite.",
+      "error": "L’envoi n’a pas abouti. Réessayez ou écrivez-nous à info@carpetz.be.",
+      "noneSelected": "Choisissez d’abord au moins un échantillon.",
+      "subject": "Échantillons paillassons design",
+      "message": "Je souhaite recevoir {free, select, true {des échantillons gratuits} other {des échantillons}} de : {items}. Adresse de livraison : {address}.",
+      "selectAria": "Échantillon de {name} coloris {color}"
+    },
+    "summary": {
+      "title": "Votre paillasson design",
+      "matType": "Qualité",
+      "unitPrice": "Prix du paillasson"
     }
   }
 }

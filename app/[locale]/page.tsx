@@ -1,18 +1,11 @@
-import { LogomatGuarantees } from '@/components/logomat-guarantees'
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { unstable_setRequestLocale } from 'next-intl/server'
 import {
   SwatchBook,
   AlarmClock,
   Ruler,
-  Truck,
   Recycle,
-  Building2,
-  Hotel,
-  Store,
-  Presentation,
-  PartyPopper,
-  Briefcase,
   ArrowRight,
 } from 'lucide-react'
 import { Link } from '@/navigation'
@@ -25,8 +18,12 @@ import { Cta } from '@/components/cta'
 import { LocalBusinessJsonLd } from '@/components/local-business-jsonld'
 import { AmbientVideo } from '@/components/ambient-video'
 import { EventRoll } from '@/components/event-roll'
+import { DeliveryRoute } from '@/components/delivery-route'
 import { RevealItem } from '@/components/reveal-item'
 import { ReviewsCarousel, type Review } from '@/components/reviews-carousel'
+import { DesignCard } from '@/components/design-mats/collection-grid'
+import { useCollectionLabels, useDesignCards } from '@/components/design-mats/card-data'
+import { DESIGN_MATS } from '@/lib/design-mats'
 
 type TitleText = { title: string; text: string }
 
@@ -39,7 +36,15 @@ const USP_ICONS = [SwatchBook, Ruler, AlarmClock, Recycle]
 const REVIEWS_ARE_REAL = false
 const SHOW_REVIEWS = REVIEWS_ARE_REAL || process.env.VERCEL_ENV !== 'production'
 
-const APPLICATION_ICONS = [Store, Hotel, Presentation, PartyPopper, Building2, Briefcase]
+/** Foto (realisatie) per toepassing, in dezelfde volgorde als `Home.applications.items`. */
+const APPLICATION_IMAGES = [
+  '/images/retail-bakkerij-rond-tapijt.webp',
+  '/images/hotel-gang-art-deco-tapijt.webp',
+  '/images/beurstapijt-stand-terracotta-blauw.webp',
+  '/images/event-loper-40-jaar.webp',
+  '/images/showroom-auto-presentatiemat.webp',
+  '/images/kantoor-vergaderzaal-geprint-tapijt.webp',
+]
 /** Doelpagina per toepassing, in dezelfde volgorde als `Home.applications.items`
  * (retail, hotels, beurzen, events, showrooms, kantoren). */
 const APPLICATION_LINKS = [
@@ -57,7 +62,10 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
   const common = useTranslations('Common')
 
   const usps = t.raw('why.usps') as TitleText[]
-  const applications = t.raw('applications.items') as TitleText[]
+  const designMats = useTranslations('DesignMats')
+  const designTeaser = useDesignCards(DESIGN_MATS.filter((d) => d.featured).slice(0, 3))
+  const designLabels = useCollectionLabels()
+  const applications = t.raw('applications.items') as (TitleText & { imageAlt: string })[]
   const reviewItems = t.raw('reviews.items') as Review[]
 
   return (
@@ -97,10 +105,6 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
-            </div>
-            <div className="lg:col-span-2">
-              <h3 className="text-lg font-semibold">{t('logomats.whyTitle')}</h3>
-              <LogomatGuarantees />
             </div>
           </div>
         </section>
@@ -183,15 +187,16 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
               </h2>
               <p className="mt-5 text-base leading-relaxed text-muted-foreground text-pretty">{t('why.text')}</p>
             </div>
-            {/* Kaartjes schuiven één voor één binnen; elk icoon heeft een eigen beweging die om beurten speelt
-                (kleurwaaier waaiert open, lat meet, wekker rinkelt, recycle draait — zie globals.css) */}
+            {/* Kaartjes schuiven één voor één binnen; daarna springt het rondje met een gouden "ping" op en doet
+                het icoon zijn eigen beweging (kleurwaaier waaiert, lat meet, wekker rinkelt, recycle draait).
+                Daarna spelen ze om beurten; bij aanwijzen met de muis speelt het icoon meteen. Zie globals.css. */}
             <ul className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {usps.map((usp, i) => {
                 const Icon = USP_ICONS[i] ?? SwatchBook
                 return (
-                  <RevealItem key={usp.title} delay={i * 120} className="h-full">
+                  <RevealItem key={usp.title} delay={i * 90} className="h-full">
                     <div className="group flex h-full flex-col items-center rounded-sm border border-border bg-card p-6 text-center transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-lg">
-                      <span className="inline-flex size-14 items-center justify-center rounded-full bg-accent/15 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
+                      <span className="usp-badge relative inline-flex size-14 items-center justify-center rounded-full bg-accent/15 text-accent transition-colors duration-300 group-hover:bg-accent group-hover:text-accent-foreground">
                         <Icon className={`usp-icon usp-icon-${i} size-6`} />
                       </span>
                       <h3 className="mt-5 text-base font-semibold">{usp.title}</h3>
@@ -220,25 +225,56 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
             </div>
             <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {applications.map((app, i) => {
-                const Icon = APPLICATION_ICONS[i] ?? Store
                 return (
                   <Link
                     key={app.title}
                     href={APPLICATION_LINKS[i] ?? '/contact'}
-                    className="group block rounded-sm border border-border bg-card p-6 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="group block overflow-hidden rounded-sm border border-border bg-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <span className="inline-flex size-11 items-center justify-center rounded-sm bg-primary text-primary-foreground">
-                      <Icon className="size-5" />
-                    </span>
-                    <h3 className="mt-5 flex items-center gap-2 text-base font-semibold">
-                      {app.title}
-                      <ArrowRight className="size-4 text-accent transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{app.text}</p>
+                    {/* Realisatie als foto bovenaan het kaartje */}
+                    <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
+                      <Image
+                        src={APPLICATION_IMAGES[i] ?? APPLICATION_IMAGES[0]}
+                        alt={app.imageAlt}
+                        fill
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="p-6">
+                      <h3 className="flex items-center gap-2 text-base font-semibold">
+                        {app.title}
+                        <ArrowRight className="size-4 text-accent transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{app.text}</p>
+                    </div>
                   </Link>
                 )
               })}
             </div>
+          </div>
+        </section>
+
+        {/* Ook voor thuis: design deurmatten */}
+        <section className="border-t border-border">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">{designMats('homeTeaser.eyebrow')}</p>
+                <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl">{designMats('homeTeaser.title')}</h2>
+                <p className="mt-4 text-base leading-relaxed text-muted-foreground text-pretty">{designMats('homeTeaser.text')}</p>
+              </div>
+              <Cta href="/design-deurmatten" variant="outline" className="shrink-0">
+                {designMats('homeTeaser.cta')}
+              </Cta>
+            </div>
+            <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
+              {designTeaser.map((d) => (
+                <li key={d.slug}>
+                  <DesignCard design={d} labels={designLabels} />
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
@@ -258,19 +294,8 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
         {/* Snelle levering */}
         <section className="border-t border-border bg-secondary/40">
           <div className="mx-auto max-w-4xl px-6 py-20 text-center lg:px-8">
-            {/* Rijdende vrachtwagen over een "weg" (animatie in globals.css; staat stil bij minder beweging) */}
-            <div aria-hidden="true" className="delivery-road relative mx-auto h-16 w-full max-w-2xl overflow-hidden">
-              <div className="absolute inset-x-0 bottom-1 border-t-2 border-dashed border-foreground/20" />
-              <div className="delivery-truck absolute bottom-3 flex items-center">
-                <span className="mr-1.5 flex flex-col gap-1.5">
-                  <span className="block h-0.5 w-5 rounded-full bg-accent/50" />
-                  <span className="ml-2 block h-0.5 w-3 rounded-full bg-accent/40" />
-                </span>
-                <span className="delivery-truck-bounce inline-flex size-12 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-                  <Truck className="size-6" />
-                </span>
-              </div>
-            </div>
+            {/* Route tekent zich van werkplaats naar deur (speelt één keer; zie components/delivery-route.tsx) */}
+            <DeliveryRoute />
             <h2 className="mt-6 font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl">
               {t('delivery.title')}
             </h2>

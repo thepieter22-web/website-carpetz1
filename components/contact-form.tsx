@@ -1,10 +1,12 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useMessages, useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Loader2, Paperclip, X } from 'lucide-react'
 import { usePriceFormatter } from '@/lib/format'
+import { clearQuoteAttachments, loadQuoteAttachments, saveQuoteAttachments, type QuoteAttachment } from '@/lib/quote-attachments'
 
 const PRODUCT_KEYS = ['logomats', 'printedCarpet', 'eventCarpet', 'redCarpet', 'other'] as const
 type ProductKey = (typeof PRODUCT_KEYS)[number]
@@ -38,6 +40,17 @@ export function ContactForm() {
   // Moment waarop het formulier verscheen (bots versturen meteen).
   const startedAt = useRef(Date.now())
   const searchParams = useSearchParams()
+  // Beelden uit de loper- of standontwerper (enkel bij een aanvraag vanuit een ontwerper).
+  const [attachments, setAttachments] = useState<QuoteAttachment[]>([])
+  useEffect(() => {
+    if (searchParams.get('ontwerp')) setAttachments(loadQuoteAttachments())
+  }, [searchParams])
+
+  const removeAttachment = (index: number) => {
+    const next = attachments.filter((_, i) => i !== index)
+    setAttachments(next)
+    saveQuoteAttachments(next)
+  }
 
   const productLabel = (key: ProductKey) => t(`products.${key}`)
   const prefilledProduct = productLabel(mapProductSlug(searchParams.get('product')))
@@ -67,7 +80,12 @@ export function ContactForm() {
     if (diameter) sentence += t('prefill.diameter', { diameter })
     else if (length && width) sentence += t('prefill.size', { length, width })
     if (price && Number.isFinite(Number(price))) sentence += t('prefill.price', { price: formatPrice(Number(price)) })
-    return sentence + t('prefill.closing')
+    sentence += t('prefill.closing')
+    // Ontwerp uit de 3D-loperontwerper (components/runner-designer).
+    const design = searchParams.get('ontwerp')
+    if (design) sentence += t('prefill.design', { design: design.slice(0, 300) })
+    if (searchParams.get('logo')) sentence += t('prefill.logoFollows')
+    return sentence
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -83,8 +101,15 @@ export function ContactForm() {
           locale,
           page: window.location.pathname + window.location.search,
           startedAt: startedAt.current,
+          attachments: attachments.map((a) => ({
+            kind: a.kind,
+            filename: a.filename,
+            contentType: a.contentType,
+            content: a.dataUrl.split(',')[1] ?? '',
+          })),
         }),
       })
+      if (response.ok) clearQuoteAttachments()
       setStatus(response.ok ? 'success' : 'error')
     } catch {
       setStatus('error')
@@ -183,6 +208,37 @@ export function ContactForm() {
           defaultValue={buildPrefilledMessage()}
         />
       </div>
+
+      {attachments.length > 0 && (
+        <div className="rounded-sm border border-border bg-card p-4">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Paperclip className="size-4 text-accent" />
+            {t('attachmentsTitle')}
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('attachmentsHint')}</p>
+          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {attachments.map((a, i) => (
+              <li key={`${a.kind}-${a.filename}`} className="relative overflow-hidden rounded-sm border border-border bg-background">
+                <div className="relative aspect-[4/3] bg-[#F4EFE6]">
+                  <Image src={a.dataUrl} alt={t(`attachmentKinds.${a.kind}`)} fill unoptimized sizes="(min-width: 640px) 12rem, 45vw" className="object-contain" />
+                </div>
+                <p className="truncate px-2 py-1.5 text-xs">
+                  <span className="font-medium">{t(`attachmentKinds.${a.kind}`)}</span>
+                  <span className="block truncate text-muted-foreground">{a.filename}</span>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => removeAttachment(i)}
+                  aria-label={t('removeAttachment', { name: a.filename })}
+                  className="absolute right-1 top-1 inline-flex size-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm hover:bg-background pointer-coarse:size-12"
+                >
+                  <X className="size-4" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {status === 'error' && (
         <div role="alert" className="flex items-start gap-3 rounded-sm border border-brand-red/40 bg-brand-red/10 p-4 text-sm">

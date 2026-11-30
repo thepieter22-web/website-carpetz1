@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { ChevronDown, Menu, X } from 'lucide-react'
 import { Link, usePathname } from '@/navigation'
@@ -14,6 +15,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   // Pad zonder taalprefix, bv. "/logomat".
   const pathname = usePathname()
+  // Paden met een variabele (bv. /design-deurmatten/[slug]) hebben hun parameters nodig voor de taalwissel.
+  const params = useParams()
+  const switchHref = (pathname.includes('[') ? { pathname, params } : pathname) as React.ComponentProps<typeof Link>['href']
 
   // Welk submenu (href van het hoofditem) open staat.
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null)
@@ -22,6 +26,7 @@ export function SiteHeader() {
   const navItems: NavItem[] = [
     { href: '/', label: t('home') },
     { href: '/logomat#configurator', label: t('logomatten') },
+    { href: '/design-deurmatten', label: t('designMats') },
     {
       href: '/geprint-tapijt',
       label: t('geprintTapijt'),
@@ -61,7 +66,7 @@ export function SiteHeader() {
         <span key={l} className="flex items-center gap-2">
           {i > 0 && <span aria-hidden="true">|</span>}
           <Link
-            href={pathname}
+            href={switchHref}
             locale={l}
             hrefLang={l}
             aria-current={locale === l ? 'true' : undefined}
@@ -78,15 +83,16 @@ export function SiteHeader() {
   )
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/95 lg:bg-background/85 lg:backdrop-blur-md">
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/95 xl:bg-background/85 xl:backdrop-blur-md">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-6 py-4 lg:px-8">
         <Link href="/" className="flex items-center gap-2" aria-label={t('homeAria')}>
           <span className="font-serif text-2xl font-semibold tracking-tight text-foreground">Carpetz</span>
           <span className="mt-2 block size-1.5 rounded-full bg-accent" aria-hidden="true" />
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label={t('mainNav')}>
-          {navItems.map((item) => {
+        <nav className="hidden items-center gap-6 xl:flex" aria-label={t('mainNav')}>
+          {/* Home zit al achter het logo; enkel in het mobiele menu als apart item */}
+          {navItems.filter((item) => item.href !== '/').map((item) => {
             const active = isActive(item.href)
             if (item.children) {
               return (
@@ -99,7 +105,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     className={cn(
-                      'relative text-sm font-medium tracking-wide transition-colors hover:text-foreground',
+                      'relative whitespace-nowrap text-sm font-medium tracking-wide transition-colors hover:text-foreground',
                       active ? 'text-foreground' : 'text-muted-foreground',
                     )}
                   >
@@ -148,7 +154,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'relative text-sm font-medium tracking-wide transition-colors hover:text-foreground',
+                  'relative whitespace-nowrap text-sm font-medium tracking-wide transition-colors hover:text-foreground',
                   active ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >
@@ -159,16 +165,16 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-4 xl:flex">
           {languageSwitch}
-          <Cta href="/contact" variant="accent">
+          <Cta href="/contact" variant="accent" className="whitespace-nowrap">
             {t('offerte')}
           </Cta>
         </div>
 
         <button
           type="button"
-          className="inline-flex size-12 items-center justify-center rounded-sm text-foreground lg:hidden"
+          className="inline-flex size-12 items-center justify-center rounded-sm text-foreground xl:hidden"
           onClick={() => setOpen((v) => !v)}
           aria-label={open ? t('closeMenu') : t('openMenu')}
           aria-expanded={open}
@@ -178,7 +184,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border/70 bg-background lg:hidden">
+        <div className="border-t border-border/70 bg-background xl:hidden">
           <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-6 py-4" aria-label={t('mobileNav')}>
             {navItems.map((item) => (
               <div key={item.href}>

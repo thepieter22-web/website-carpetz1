@@ -1,50 +1,39 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
+import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Brush, Calculator, LayoutGrid, Presentation, Sparkles } from 'lucide-react'
 import { Cta } from '@/components/cta'
 import { PrintedCarpetSimulator } from '@/components/printed-carpet-simulator'
-import { usePriceFormatter } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { RUNNER_PRICE_PER_M2 } from '@/lib/event-pricing'
+import { RunnerDesigner } from '@/components/runner-designer'
+import { StandDesigner } from '@/components/stand-designer'
+import { contactHref } from '@/components/price-tool-parts'
 
 /**
  * Prijscalculator (/prijs-berekenen). Hergebruikt enkel bestaande prijslogica:
  * - geprint tapijt: PrintedCarpetSimulator,
- * - event loper: vaste richtprijs per m² (RUNNER_PRICE_PER_M2).
+ * - event loper: RunnerDesigner (maat, ontwerp en 3D-voorvertoning; richtprijs RUNNER_PRICE_PER_M2),
+ * - beurstapijt: StandDesigner (standmaat, ontwerp, banen van 1,98 m en 3D-stand; prijs op aanvraag).
  * Logomatten staan hier bewust niet: die hebben hun eigen configurator met prijs op /logomat.
  * Productkeuze voorinvullen met ?product=geprint-tapijt|loper|eventvloer|beurstapijt.
  */
 export const PRICE_PRODUCTS = ['geprint-tapijt', 'loper', 'eventvloer', 'beurstapijt'] as const
 export type PriceProduct = (typeof PRICE_PRODUCTS)[number]
 
-const PRODUCT_ICONS: Record<PriceProduct, typeof Calculator> = {
-  'geprint-tapijt': Brush,
-  loper: Sparkles,
-  eventvloer: LayoutGrid,
-  beurstapijt: Presentation,
+/** Sfeerfoto per product: vult het hele tabblad, iets transparant zodat de naam leesbaar blijft. */
+const PRODUCT_IMAGES: Record<PriceProduct, { src: string; position: string }> = {
+  'geprint-tapijt': { src: '/images/geprint-tapijt.webp', position: 'object-center' },
+  loper: { src: '/images/event-loper-40-jaar.webp', position: 'object-[50%_75%]' },
+  // TODO: vervangen door een echte eventvloerfoto zodra die er is.
+  eventvloer: { src: '/images/showroom-auto-presentatiemat.webp', position: 'object-center' },
+  beurstapijt: { src: '/images/beurstapijt-bosvloer-stand.webp', position: 'object-center' },
 }
+
 
 const isProduct = (value: string | null): value is PriceProduct =>
   !!value && (PRICE_PRODUCTS as readonly string[]).includes(value)
-
-/** Contactformulier voorinvullen (zie components/contact-form.tsx). */
-function contactHref(params: Record<string, string | number>) {
-  const query = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]))
-  return { pathname: '/contact', query }
-}
-
-const inputClass =
-  'min-h-12 w-full rounded-sm border border-border bg-background px-3 text-sm pointer-coarse:text-base focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
-
-function choiceClass(active: boolean) {
-  return cn(
-    'min-h-12 rounded-sm border px-4 py-2.5 text-sm font-medium transition-all',
-    active ? 'border-accent bg-accent/10 text-foreground' : 'border-border hover:border-accent/50',
-  )
-}
 
 export function PriceTool() {
   const t = useTranslations('PriceTool')
@@ -64,8 +53,8 @@ export function PriceTool() {
     <div>
       <div role="tablist" aria-label={t('productLabel')} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {PRICE_PRODUCTS.map((id) => {
-          const Icon = PRODUCT_ICONS[id]
           const active = product === id
+          const image = PRODUCT_IMAGES[id]
           return (
             <button
               key={id}
@@ -74,12 +63,27 @@ export function PriceTool() {
               aria-selected={active}
               onClick={() => choose(id)}
               className={cn(
-                'flex min-h-14 items-center gap-2.5 rounded-sm border px-3 py-3 text-left text-sm font-semibold transition-all',
-                active ? 'border-accent bg-accent text-accent-foreground' : 'border-border bg-card hover:border-accent/60',
+                'group relative flex aspect-[4/3] items-end overflow-hidden rounded-sm border bg-card text-left transition-all sm:aspect-[16/10]',
+                active ? 'border-accent ring-2 ring-accent' : 'border-border hover:border-accent/60',
               )}
             >
-              <Icon className="size-5 shrink-0" />
-              {t(`products.${id}`)}
+              <Image
+                src={image.src}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 25vw, 50vw"
+                className={cn(
+                  'object-cover transition-all duration-300',
+                  image.position,
+                  active ? 'opacity-80' : 'opacity-45 group-hover:scale-105 group-hover:opacity-65',
+                )}
+              />
+              {/* Lichte overgang onderaan zodat de naam altijd goed leesbaar is. */}
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-card via-card/80 to-transparent" />
+              <span className="relative flex w-full items-center gap-2 px-3 pb-3 font-serif text-base font-semibold leading-tight sm:px-4 sm:pb-4 sm:text-xl">
+                {active && <span aria-hidden="true" className="h-5 w-1 shrink-0 rounded-full bg-accent" />}
+                {t(`products.${id}`)}
+              </span>
             </button>
           )
         })}
@@ -87,104 +91,11 @@ export function PriceTool() {
 
       <div role="tabpanel" className="mt-8">
         {product === 'geprint-tapijt' && <PrintedCarpetSimulator />}
-        {product === 'loper' && <RunnerPrice />}
-        {(product === 'eventvloer' || product === 'beurstapijt') && (
+        {product === 'loper' && <RunnerDesigner />}
+        {product === 'beurstapijt' && <StandDesigner />}
+        {product === 'eventvloer' && (
           <OnRequest product={product} onShowPrinted={() => choose('geprint-tapijt')} />
         )}
-      </div>
-    </div>
-  )
-}
-
-/** Samenvatting rechts: regels + indicatieve prijs + offerteknop. */
-function ResultCard({
-  rows,
-  totalLabel,
-  total,
-  note,
-  quoteHref,
-  extra,
-}: {
-  rows: { label: string; value: string }[]
-  totalLabel: string
-  total: string
-  note: string
-  quoteHref: React.ComponentProps<typeof Cta>['href']
-  extra?: React.ReactNode
-}) {
-  const t = useTranslations('PriceTool')
-  return (
-    <div className="rounded-sm border border-border bg-card p-6 lg:sticky lg:top-24">
-      <dl className="space-y-2 text-sm">
-        {rows.map((row) => (
-          <div key={row.label} className="flex justify-between gap-4 text-muted-foreground">
-            <dt>{row.label}</dt>
-            <dd className="text-right font-medium text-foreground">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-4 flex items-end justify-between gap-4 border-t border-border pt-4">
-        <span className="font-semibold">{totalLabel}</span>
-        <span className="text-2xl font-bold text-accent">{total}</span>
-      </div>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{note}</p>
-      <div className="mt-6 flex flex-col gap-3">
-        {extra}
-        <Cta href={quoteHref} variant={extra ? 'outline' : 'accent'} className="w-full">
-          {t('quoteWithData')}
-        </Cta>
-      </div>
-    </div>
-  )
-}
-
-// TODO: richtprijs event loper (€ 17,50/m²) nog laten bevestigen; staat in lib/event-pricing.ts.
-function RunnerPrice() {
-  const t = useTranslations('PriceTool.runner')
-  const price = usePriceFormatter()
-  const [length, setLength] = useState(5)
-  const [width, setWidth] = useState(1)
-
-  const valid = (n: number) => Number.isFinite(n) && n > 0
-  const area = valid(length) && valid(width) ? length * width : 0
-  const total = useMemo(() => area * RUNNER_PRICE_PER_M2, [area])
-
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
-      <div className="order-2 min-w-0 lg:order-1">
-        <div className="grid grid-cols-2 gap-3 sm:max-w-md">
-          {([
-            ['length', length, setLength],
-            ['width', width, setWidth],
-          ] as const).map(([key, value, set]) => (
-            <label key={key} className="text-sm">
-              <span className="mb-1 block text-sm font-semibold uppercase tracking-widest text-accent">{t(key)}</span>
-              <input
-                type="number"
-                inputMode="decimal"
-                min={0.5}
-                step={0.5}
-                value={value}
-                onChange={(e) => set(Number(e.target.value))}
-                className={inputClass}
-              />
-            </label>
-          ))}
-        </div>
-        <p className="mt-4 max-w-md text-sm text-muted-foreground">{t('hint')}</p>
-      </div>
-      <div className="order-1 lg:order-2">
-        <ResultCard
-          rows={[
-            { label: t('dimensions'), value: `${length} m × ${width} m` },
-            { label: t('area'), value: `${area.toLocaleString(undefined, { maximumFractionDigits: 2 })} m²` },
-            { label: t('perM2'), value: price(RUNNER_PRICE_PER_M2) },
-          ]}
-          totalLabel={t('total')}
-          total={price(total)}
-          note={t('note')}
-          quoteHref={contactHref({ product: 'loper', lengte: length, breedte: width, prijsindicatie: total.toFixed(2) })}
-        />
       </div>
     </div>
   )

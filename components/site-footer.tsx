@@ -10,6 +10,7 @@ export function SiteFooter() {
 
   const productLinks = [
     { href: '/logomat#configurator', label: t('logomats') },
+    { href: '/design-deurmatten', label: t('designMats') },
     { href: '/geprint-tapijt', label: t('printedCarpet') },
     { href: '/event-tapijt', label: t('eventCarpet') },
     { href: '/prijs-berekenen', label: t('priceCalculator') },

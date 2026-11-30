@@ -30,10 +30,12 @@ interface PriceCalculatorProps {
   config: MatConfig;
   onOrder: () => void;
   /** Anker-id, bv. voor de mobiele "naar overzicht"-knop. */
-  id?: string;
+  id?: string
+  /** Andere opschriften (bv. voor design deurmatten); standaard die van de logomat. */
+  labels?: { title?: string; matType?: string; unitPrice?: string };
 }
 
-export function PriceCalculator({ config, onOrder, id }: PriceCalculatorProps) {
+export function PriceCalculator({ config, onOrder, id, labels }: PriceCalculatorProps) {
   const t = useTranslations("PriceCalculator");
   const tAll = useTranslations();
   const formatPrice = usePriceFormatter();
@@ -52,13 +54,13 @@ export function PriceCalculator({ config, onOrder, id }: PriceCalculatorProps) {
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-lg text-[#3B2A1A]">
   <Calculator className="w-5 h-5 text-[#C69C4D]" />
-  {t("title")}
+  {labels?.title ?? t("title")}
 </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-muted-foreground">{t("matType")}</span>
+            <span className="text-muted-foreground">{labels?.matType ?? t("matType")}</span>
                                   <span className="font-medium">
   {tAll(`MatTypes.${subtype}.title`)}
 </span>
@@ -94,7 +96,7 @@ export function PriceCalculator({ config, onOrder, id }: PriceCalculatorProps) {
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">{t("unitPrice")}</span>
+            <span className="text-muted-foreground">{labels?.unitPrice ?? t("unitPrice")}</span>
             <span className="font-medium">{formatPrice(pricing.unitPrice)}</span>
           </div>
           <div className="flex justify-between text-sm">
