@@ -2571,6 +2571,7 @@
     },
     "styles": {
       "all": "Alles",
+      "pattern": "Patronen",
       "graphic": "Grafisch",
       "botanical": "Botanisch",
       "retro": "Retro",
@@ -2589,7 +2590,8 @@
       "inclVat": "incl. btw",
       "new": "Nieuw",
       "showColor": "Toon {name} in {color}",
-      "count": "{count, plural, one {# design} other {# designs}}"
+      "count": "{count, plural, one {# design} other {# designs}}",
+      "anySize": "Elke maat"
     },
     "how": {
       "title": "Zo werkt het",
@@ -2804,6 +2806,42 @@
       },
       "zebra": {
         "description": "Een zebraprint in lila, roze en chocolade. Dierlijk patroon, zachte kleuren: stoer en lief tegelijk."
+      },
+      "arlequin": {
+        "description": "Grote harlekijnruiten in twee tinten: tijdloos, speels en meteen herkenbaar. Het motief loopt door op elke maat, van een kleine deurmat tot een lange loper."
+      },
+      "rombo": {
+        "description": "Ruiten met een fijn lijnenspel ertussen, zoals een klassieke argyle-trui. Verfijnd en warm, en in elke maat te maken."
+      },
+      "lido": {
+        "description": "Brede en smalle strepen in een rustig ritme, met een knipoog naar strandstoelen en zomerse luifels. Strak en vrolijk tegelijk."
+      },
+      "fiore": {
+        "description": "Overlappende cirkels die samen een zacht bloemmotief vormen. Een rustig, grafisch patroon dat in elke inkom past."
+      },
+      "damier": {
+        "description": "Een dambord in drie kleuren, met een frisse, eigentijdse uitstraling. Het motief blijft even groot, welke maat je ook kiest."
+      },
+      "mulino": {
+        "description": "Driehoeken die als kleine windmolentjes rond elkaar draaien. Een levendig grafisch patroon met veel ritme."
+      },
+      "ikat": {
+        "description": "Ruiten in ruiten, geïnspireerd op geweven ikat-stoffen. Een rijk patroon met diepte, dat ook op grote oppervlakken mooi blijft."
+      },
+      "oliva": {
+        "description": "Rijen ovale motieven in contrasterende kleuren, met een vleugje sixties. Speels, maar netjes geordend."
+      },
+      "onda": {
+        "description": "Golvende lijnen die je inkom beweging geven. Het patroon loopt in de lengte, dus ook ideaal voor een lange gang."
+      },
+      "cesta": {
+        "description": "Een vlechtmotief dat doet denken aan geweven manden. Ambachtelijk en grafisch, met een fijne omlijning."
+      },
+      "cubo": {
+        "description": "Kubussen in drie tinten die een 3D-effect geven. Een klassiek optisch patroon dat in elke maat indruk maakt."
+      },
+      "confetti": {
+        "description": "Stippen in twee kleuren en verschillende groottes, als confetti op de vloer. Vrolijk en ongedwongen."
       }
     },
     "colors": {
@@ -2826,7 +2864,27 @@
       "zand": "Zand",
       "groen": "Groen",
       "oudroze": "Oudroze",
-      "blush": "Blush"
+      "blush": "Blush",
+      "bordeaux-roze": "Bordeaux & roze",
+      "chocolade": "Chocolade",
+      "aubergine-zalm": "Aubergine & zalm",
+      "koraal": "Koraal",
+      "marine-goud": "Marine & goud",
+      "chocolade-roze": "Chocolade & roze",
+      "groen-roze": "Groen & roze",
+      "framboos-oranje": "Framboos & oranje",
+      "marine-geel": "Marine & geel",
+      "petrol": "Petrol",
+      "olijf-oranje": "Olijf & oranje",
+      "roze-blauw": "Roze & blauw",
+      "oranje-bruin": "Oranje & bruin",
+      "blauw": "Blauw",
+      "karamel-paars": "Karamel & paars",
+      "geel-blauw": "Geel & blauw",
+      "rood-antraciet": "Rood & antraciet",
+      "lila-bruin": "Lila & bruin",
+      "lila": "Lila",
+      "oranje": "Oranje"
     },
     "instagram": {
       "badge": "Voorbeeldposts, enkel zichtbaar in de testomgeving",
@@ -2884,7 +2942,8 @@
       "color": "Kies je kleur",
       "size": "Geef je maat door",
       "border": "Rubberen rand",
-      "colorWithValue": "Kies je kleur: {color}"
+      "colorWithValue": "Kies je kleur: {color}",
+      "pattern": "Grootte van het patroon"
     },
     "standardSize": "{depth} × {width} cm",
     "customSize": "Eigen maat",
@@ -2895,7 +2954,6 @@
     "borderYes": "Met rubberen rand",
     "borderNo": "Zonder rand",
     "borderHint": "Een rubberen rand rondom houdt de mat extra mooi op haar plaats.",
-    "previewLabel": "Voorvertoning van je mat",
     "previewWidth": "{width} cm",
     "previewDepth": "{depth} cm",
     "sampleCta": "{free, select, true {Gratis staal van dit design} other {Staal van dit design}}",
@@ -2934,6 +2992,14 @@
       "title": "Jouw design deurmat",
       "matType": "Kwaliteit",
       "unitPrice": "Prijs deurmat"
-    }
+    },
+    "repeatLabel": "{axis, select, y {Hoogte} other {Breedte}} van 1 herhaling (cm)",
+    "repeatHelp": "Eén herhaling is het motief dat telkens terugkomt, bijvoorbeeld één ruit of één golf. Kies een kleiner getal voor een fijner patroon met meer herhalingen, of een groter getal voor een groter, opvallender motief. Het patroon start altijd in het midden van je mat en loopt van daaruit door tot aan de randen. Kies je een andere maat, dan blijft het motief even groot: je ziet er gewoon meer of minder van. De voorvertoning hieronder toont meteen het resultaat.",
+    "repeatLimits": "Tussen {min, number} en {max, number} cm. Standaard: {default, number} cm.",
+    "repeatReset": "Terug naar standaard ({default, number} cm)",
+    "orderDesignPattern": "Design deurmat: {name} – {color}, herhaling {repeat, number} cm",
+    "liveView": "Jouw mat",
+    "repeatIntro": "Kies hoe groot het motief op je mat komt.",
+    "repeatMore": "Wat is een herhaling?"
   }
 }

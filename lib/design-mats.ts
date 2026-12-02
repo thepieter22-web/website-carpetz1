@@ -5,8 +5,15 @@
  */
 import { calculatePrice, ORDER_LIMITS, PRICING, type MatConfig } from '@/lib/mat-config'
 
-export type DesignMatStyle = 'graphic' | 'botanical' | 'retro' | 'minimal' | 'playful'
-export const DESIGN_MAT_STYLES: DesignMatStyle[] = ['graphic', 'botanical', 'retro', 'minimal', 'playful']
+/** 'pattern' = patroonmat: een herhalend motief dat op elke maat doorloopt (eigen filter in de collectie). */
+export type DesignMatStyle = 'pattern' | 'graphic' | 'botanical' | 'retro' | 'minimal' | 'playful'
+export const DESIGN_MAT_STYLES: DesignMatStyle[] = ['pattern', 'graphic', 'botanical', 'retro', 'minimal', 'playful']
+
+/**
+ * Print: één vast beeld, vergroot tot de gekozen maat.
+ * Patroon: het motief herhaalt (zelfde grootte op elke maat), dus ook grote of uitzonderlijke maten.
+ */
+export type DesignMatKind = 'print' | 'pattern'
 
 export type DesignMatColor = {
   /** Sleutel van de kleurnaam in DesignMats.colors. */
@@ -17,14 +24,15 @@ export type DesignMatColor = {
   image: string
   /** Close-up van de print: ook de bron voor de live voorvertoning. */
   detail: string
-  /** Omgeslagen hoek met de rubberen rug. */
-  back: string
+  /** Omgeslagen hoek met de rubberen rug (nog niet voor elke kleur beschikbaar). */
+  back?: string
 }
 
 export type DesignMat = {
   slug: string
   /** Merknaam van het design (niet vertalen). */
   name: string
+  kind: DesignMatKind
   style: DesignMatStyle
   colors: DesignMatColor[]
   /** Extra sfeerbeelden (naast de foto's per kleur). Leeg = de productfoto's volstaan. */
@@ -34,12 +42,19 @@ export type DesignMat = {
 }
 
 const IMG = '/images/design-deurmatten/design-deurmat-'
+const PATTERN_IMG = '/images/design-deurmatten/patroon-deurmat-'
 const color = (slug: string, id: string, hex: string): DesignMatColor => ({
   id,
   hex,
   image: `${IMG}${slug}-${id}.webp`,
   detail: `${IMG}${slug}-${id}-detail.webp`,
   back: `${IMG}${slug}-${id}-rug.webp`,
+})
+const patternColor = (slug: string, id: string, hex: string): DesignMatColor => ({
+  id,
+  hex,
+  image: `${PATTERN_IMG}${slug}-${id}.webp`,
+  detail: `${PATTERN_IMG}${slug}-${id}-detail.webp`,
 })
 const design = (
   slug: string,
@@ -50,11 +65,23 @@ const design = (
 ): DesignMat => ({
   slug,
   name,
+  kind: 'print',
   style,
   colors: colors.map(([id, hex]) => color(slug, id, hex)),
   moodImages: [],
   featured: flags.featured ?? false,
   isNew: flags.isNew ?? false,
+})
+
+const pattern = (slug: string, name: string, colors: [string, string][], flags: { featured?: boolean } = {}): DesignMat => ({
+  slug,
+  name,
+  kind: 'pattern',
+  style: 'pattern',
+  colors: colors.map(([id, hex]) => patternColor(slug, id, hex)),
+  moodImages: [],
+  featured: flags.featured ?? false,
+  isNew: true,
 })
 
 /** Volgorde = "Uitgelicht". */
@@ -79,7 +106,27 @@ export const DESIGN_MATS: DesignMat[] = [
   design('sirena', 'Sirena', 'graphic', [['groen', '#1f4a2e']]),
   design('diabolo', 'Diabolo', 'minimal', [['oudroze', '#8c1d3a']]),
   design('zebra', 'Zebra', 'playful', [['blush', '#b07ab5']]),
+  // Patroonmatten: elke maat, het motief loopt door.
+  pattern('arlequin', 'Arlequin', [['bordeaux-roze', '#8b1a2e'], ['chocolade', '#5a2e1c'], ['aubergine-zalm', '#4a1f2a']], { featured: true }),
+  pattern('rombo', 'Rombo', [['bordeaux-roze', '#7a1428'], ['koraal', '#e8705f'], ['marine-goud', '#1f2f7a']]),
+  pattern('lido', 'Lido', [['chocolade-roze', '#4a2418'], ['groen-roze', '#2e9a2e']]),
+  pattern('fiore', 'Fiore', [['oudroze', '#8a4a44'], ['koraal', '#7d1d2c'], ['bordeaux-roze', '#f0c8c8']]),
+  pattern('damier', 'Damier', [['framboos-oranje', '#8a1438'], ['groen-roze', '#f08cc0'], ['karamel', '#b5705a']], { featured: true }),
+  pattern('mulino', 'Mulino', [['koraal', '#c0392b'], ['bordeaux-roze', '#8a1a2a'], ['chocolade', '#3e2530']]),
+  pattern('ikat', 'Ikat', [['marine-geel', '#1f2f6e'], ['petrol', '#1a6a80']]),
+  pattern('oliva', 'Oliva', [['olijf-oranje', '#6b7a2a'], ['roze-blauw', '#d86aa8'], ['oranje-bruin', '#d06020']]),
+  pattern('onda', 'Onda', [['bordeaux-roze', '#8a1a2a'], ['blauw', '#1f2f7a'], ['terracotta', '#b5542a']], { featured: true }),
+  pattern('cesta', 'Cesta', [['karamel-paars', '#a0602a'], ['geel-blauw', '#3a78d0'], ['roze-blauw', '#2e4a6e']]),
+  pattern('cubo', 'Cubo', [['koraal', '#e8705f'], ['rood-antraciet', '#b5432a'], ['lila-bruin', '#c8b0c8']]),
+  pattern('confetti', 'Confetti', [['lila', '#b8a0e0'], ['oranje', '#c0501a'], ['perzik', '#e8a878']]),
 ]
+
+/**
+ * Patroonmatten: hoe breed de mat op de productfoto in werkelijkheid is (cm). Bepaalt hoe groot het
+ * motief op de mat staat; op elke andere maat blijft het motief even groot en herhaalt het.
+ * AANNAME: de foto toont een mat van 60 cm breed; aanpassen als het motief groter/kleiner gedrukt wordt.
+ */
+export const PATTERN_PHOTO_WIDTH_CM = 60
 
 export function getDesignMat(slug: string) {
   return DESIGN_MATS.find((d) => d.slug === slug)

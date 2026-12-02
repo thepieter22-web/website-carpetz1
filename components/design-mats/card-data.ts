@@ -17,6 +17,7 @@ export function useDesignCards(designs: DesignMat[] = DESIGN_MATS): DesignCardDa
     style: d.style,
     styleLabel: t(`styles.${d.style}`),
     isNew: d.isNew,
+    anySize: d.kind === 'pattern',
     order: DESIGN_MATS.indexOf(d),
     fromPrice,
     colors: d.colors.map((c) => ({ id: c.id, label: colors[c.id] ?? c.id, hex: c.hex, image: c.image, detail: c.detail })),
@@ -37,6 +38,7 @@ export function useCollectionLabels(): CollectionLabels {
     from: t('grid.from', { price: price(designMatFromPrice()) }),
     inclVat: t('grid.inclVat'),
     newBadge: t('grid.new'),
+    anySizeBadge: t('grid.anySize'),
     // Sjabloon: {name} en {color} vult de kaart zelf in.
     showColor: t('grid.showColor', { name: '{name}', color: '{color}' }),
   }

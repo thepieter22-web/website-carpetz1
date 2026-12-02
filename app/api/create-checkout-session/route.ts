@@ -13,6 +13,7 @@ import {
   type ViesResult,
 } from "@/lib/vat";
 import { checkVies } from "@/lib/vies";
+import { DESIGN_MAT_PRINT_TILES } from "@/lib/design-mat-crops";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -101,6 +102,8 @@ export async function POST(request: Request) {
         if (!content) return "";
         const font = str(item?.font).slice(0, 30);
         const colorCode = str(item?.colorCode).slice(0, 10);
+        // Design deurmatten sturen enkel een omschrijving mee (geen lettertype of kleur).
+        if (!font && (!colorCode || colorCode === "-")) return content;
         return `«${content}» ${font}${item?.bold === true ? " vet" : ""}, kleur ${colorCode}`;
       })
       .filter(Boolean)
@@ -117,6 +120,12 @@ export async function POST(request: Request) {
       });
       previewUrl = blob.url;
     }
+
+    // Patroonmat: enkel een gekend design en een redelijke herhaling (cm) bewaren voor het drukbestand.
+    const printDesign =
+      typeof body.printSpec?.design === "string" && DESIGN_MAT_PRINT_TILES[body.printSpec.design] ? body.printSpec.design : "";
+    const printRepeat = Number(body.printSpec?.repeat);
+    const printOk = Boolean(printDesign) && Number.isFinite(printRepeat) && printRepeat >= 1 && printRepeat <= 100;
 
     const logoImage = body.logoImage || "";
     let logoUrl = "";
@@ -150,6 +159,8 @@ export async function POST(request: Request) {
           locale,
           previewUrl: previewUrl || "",
           logoUrl: logoUrl || "",
+          printDesign: printOk ? printDesign : "",
+          printRepeat: printOk ? String(printRepeat) : "",
 
           subtotal: totals.productExclVat.toFixed(2),
           vat: totals.vat.toFixed(2),

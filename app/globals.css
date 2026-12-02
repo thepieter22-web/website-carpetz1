@@ -637,7 +637,76 @@
   }
 }
 
+/* Design deurmat: de mat valt als rol schuin naast de titel, rolt naar beneden uit en wiebelt
+   daarna zacht na (components/design-mats/design-configurator.tsx). */
+.mat-peek {
+  rotate: 14deg;
+  animation:
+    mat-peek-in 500ms cubic-bezier(0.23, 1, 0.32, 1) 100ms backwards,
+    mat-peek-sway 7s ease-in-out 2s infinite;
+}
+
+@keyframes mat-peek-in {
+  from {
+    translate: 0 -30%;
+    opacity: 0;
+  }
+}
+
+/* Het vlak van de mat komt van boven naar onder tevoorschijn, gelijk met de rol. */
+.mat-unroll-sheet {
+  animation: mat-unroll-sheet 1300ms cubic-bezier(0.5, 0, 0.2, 1) 550ms backwards;
+}
+
+@keyframes mat-unroll-sheet {
+  /* Beide stappen expliciet: van/naar "none" interpoleert niet (het vlak zou in één keer verschijnen). */
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* De rol: een cilinder met de rubberen rug, die dunner wordt naarmate de mat uitrolt. */
+.mat-unroll-roll {
+  top: 100%;
+  height: 0;
+  opacity: 0;
+  translate: 0 -50%;
+  border-radius: 6px;
+  background: linear-gradient(to bottom, #151413 0%, #4a4642 30%, #6b6660 45%, #2b2926 70%, #0f0e0d 100%);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.3);
+  animation: mat-unroll-roll 1300ms cubic-bezier(0.5, 0, 0.2, 1) 550ms backwards;
+}
+
+@keyframes mat-unroll-roll {
+  from {
+    top: 0%;
+    height: 20%;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    height: 3%;
+    opacity: 0;
+  }
+}
+
+@keyframes mat-peek-sway {
+  50% {
+    rotate: 10deg;
+    translate: -4px 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mat-peek,
+  .mat-unroll-sheet,
+  .mat-unroll-roll,
   .review-word,
   .review-out,
   .review-mark,

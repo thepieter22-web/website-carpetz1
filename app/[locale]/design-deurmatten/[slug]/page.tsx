@@ -100,7 +100,8 @@ export default function DesignMatPage({ params: { locale, slug } }: Props) {
           </div>
         </div>
 
-        <section>
+        {/* overflow-x-clip (geen hidden): de mat in de hoek mag over de rand, de voorvertoning blijft sticky. */}
+        <section className="overflow-x-clip">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
             <DesignConfigurator
               design={design}

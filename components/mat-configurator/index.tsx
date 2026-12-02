@@ -239,6 +239,8 @@ export function MatConfigurator() {
     if (config.logo.dataUrl) {
       saveOrderAsset("matLogo", config.logo.dataUrl)
     }
+    // Geen patroonmat: geen drukbestand van een eerder bekeken design meesturen.
+    saveOrderAsset("matPrint", "")
 
     // Eigen teksten (inhoud, lettertype, kleur) voor de productie en de proefdruk.
     saveOrderAsset(

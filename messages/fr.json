@@ -2571,6 +2571,7 @@
     },
     "styles": {
       "all": "Tous",
+      "pattern": "Motifs",
       "graphic": "Graphique",
       "botanical": "Botanique",
       "retro": "Rétro",
@@ -2589,7 +2590,8 @@
       "inclVat": "TVA comprise",
       "new": "Nouveau",
       "showColor": "Afficher {name} en {color}",
-      "count": "{count, plural, one {# design} other {# designs}}"
+      "count": "{count, plural, one {# design} other {# designs}}",
+      "anySize": "Toutes dimensions"
     },
     "how": {
       "title": "Comment ça marche",
@@ -2804,6 +2806,42 @@
       },
       "zebra": {
         "description": "Un imprimé zèbre lilas, rose et chocolat. Motif animal, couleurs douces : audacieux et tendre à la fois."
+      },
+      "arlequin": {
+        "description": "De grands losanges arlequin en deux tons : intemporels, ludiques et immédiatement reconnaissables. Le motif se prolonge dans toutes les dimensions, du petit paillasson au long tapis de couloir."
+      },
+      "rombo": {
+        "description": "Des losanges reliés par un fin jeu de lignes, comme un pull argyle classique. Raffiné et chaleureux, et réalisable dans toutes les dimensions."
+      },
+      "lido": {
+        "description": "Des rayures larges et fines dans un rythme paisible, avec un clin d’œil aux transats et aux auvents d’été. Net et joyeux à la fois."
+      },
+      "fiore": {
+        "description": "Des cercles qui se chevauchent pour former un doux motif floral. Un motif graphique et apaisant qui s’accorde à toutes les entrées."
+      },
+      "damier": {
+        "description": "Un damier en trois couleurs, au look frais et actuel. Le motif garde la même taille, quelles que soient les dimensions choisies."
+      },
+      "mulino": {
+        "description": "Des triangles qui tournent comme de petits moulins à vent. Un motif graphique vivant et plein de rythme."
+      },
+      "ikat": {
+        "description": "Des losanges imbriqués, inspirés des tissus ikat tissés. Un motif riche et profond, qui reste beau même sur de grandes surfaces."
+      },
+      "oliva": {
+        "description": "Des rangées de motifs ovales aux couleurs contrastées, avec une touche sixties. Ludique, mais bien ordonné."
+      },
+      "onda": {
+        "description": "Des lignes ondulées qui donnent du mouvement à votre entrée. Le motif suit la longueur : idéal aussi pour un long couloir."
+      },
+      "cesta": {
+        "description": "Un motif tressé qui rappelle la vannerie. Artisanal et graphique, souligné d’un fin contour."
+      },
+      "cubo": {
+        "description": "Des cubes en trois tons qui créent un effet 3D. Un motif optique classique qui fait son effet dans toutes les dimensions."
+      },
+      "confetti": {
+        "description": "Des pois en deux couleurs et de tailles variées, comme des confettis au sol. Joyeux et décontracté."
       }
     },
     "colors": {
@@ -2826,7 +2864,27 @@
       "zand": "Sable",
       "groen": "Vert",
       "oudroze": "Vieux rose",
-      "blush": "Blush"
+      "blush": "Blush",
+      "bordeaux-roze": "Bordeaux & rose",
+      "chocolade": "Chocolat",
+      "aubergine-zalm": "Aubergine & saumon",
+      "koraal": "Corail",
+      "marine-goud": "Marine & or",
+      "chocolade-roze": "Chocolat & rose",
+      "groen-roze": "Vert & rose",
+      "framboos-oranje": "Framboise & orange",
+      "marine-geel": "Marine & jaune",
+      "petrol": "Bleu pétrole",
+      "olijf-oranje": "Olive & orange",
+      "roze-blauw": "Rose & bleu",
+      "oranje-bruin": "Orange & brun",
+      "blauw": "Bleu",
+      "karamel-paars": "Caramel & violet",
+      "geel-blauw": "Jaune & bleu",
+      "rood-antraciet": "Rouge & anthracite",
+      "lila-bruin": "Lilas & brun",
+      "lila": "Lilas",
+      "oranje": "Orange"
     },
     "instagram": {
       "badge": "Exemples de publications, visibles uniquement dans l’environnement de test",
@@ -2884,7 +2942,8 @@
       "color": "Choisissez votre couleur",
       "size": "Indiquez vos dimensions",
       "border": "Bordure en caoutchouc",
-      "colorWithValue": "Choisissez votre couleur : {color}"
+      "colorWithValue": "Choisissez votre couleur : {color}",
+      "pattern": "Taille du motif"
     },
     "standardSize": "{depth} × {width} cm",
     "customSize": "Dimensions personnalisées",
@@ -2895,7 +2954,6 @@
     "borderYes": "Avec bordure en caoutchouc",
     "borderNo": "Sans bordure",
     "borderHint": "Une bordure en caoutchouc tout autour maintient le tapis encore mieux en place.",
-    "previewLabel": "Aperçu de votre tapis",
     "previewWidth": "{width} cm",
     "previewDepth": "{depth} cm",
     "sampleCta": "{free, select, true {Échantillon gratuit de ce design} other {Échantillon de ce design}}",
@@ -2934,6 +2992,14 @@
       "title": "Votre paillasson design",
       "matType": "Qualité",
       "unitPrice": "Prix du paillasson"
-    }
+    },
+    "repeatLabel": "{axis, select, y {Hauteur} other {Largeur}} d’une répétition (cm)",
+    "repeatHelp": "Une répétition est le motif qui revient à chaque fois, par exemple un losange ou une vague. Choisissez un chiffre plus petit pour un motif plus fin avec davantage de répétitions, ou un chiffre plus grand pour un motif plus grand et plus marqué. Le motif part toujours du centre de votre tapis et se prolonge jusqu’aux bords. Si vous choisissez d’autres dimensions, le motif garde la même taille : vous en voyez simplement plus ou moins. L’aperçu ci-dessous vous montre immédiatement le résultat.",
+    "repeatLimits": "Entre {min, number} et {max, number} cm. Par défaut : {default, number} cm.",
+    "repeatReset": "Revenir à la taille par défaut ({default, number} cm)",
+    "orderDesignPattern": "Paillasson design : {name} – {color}, répétition {repeat, number} cm",
+    "liveView": "Votre tapis",
+    "repeatIntro": "Choisissez la taille du motif sur votre tapis.",
+    "repeatMore": "Qu’est-ce qu’une répétition ?"
   }
 }

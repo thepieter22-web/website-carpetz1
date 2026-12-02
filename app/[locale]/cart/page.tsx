@@ -213,6 +213,14 @@ export default function CartPage({
         body: JSON.stringify({
           previewImage: readOrderAsset("matPreview"),
           logoImage: readOrderAsset("matLogo"),
+          // Patroonmat: design + herhaling voor het interne drukbestand (de server controleert alles).
+          printSpec: (() => {
+            try {
+              return JSON.parse(readOrderAsset("matPrint") || "null");
+            } catch {
+              return null;
+            }
+          })(),
           // Eigen teksten op de mat (inhoud, lettertype, kleur) voor de productie.
           customTexts: (() => {
             try {

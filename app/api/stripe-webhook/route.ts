@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { locales, defaultLocale, type Locale } from "@/i18n";
+import { SITE_URL } from "@/routing";
 import { BILLIT_VENTILATION_INTRA_COMMUNITY, isCountryCode } from "@/lib/vat";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -178,6 +179,7 @@ export async function POST(request: Request) {
           <p><strong>Taal klant:</strong> ${locale.toUpperCase()}</p>
           <p><strong>Preview:</strong></p>
           <p><a href="${data.previewUrl}">Bekijk ontwerp</a></p>
+          ${data.printDesign ? `<p><strong>Drukbestand (patroonmat):</strong> ${esc(data.printDesign)}, herhaling ${esc(data.printRepeat)} cm — <a href="${SITE_URL}/api/drukbestand?${new URLSearchParams({ d: data.printDesign, w: String(data.width), h: String(data.height), r: String(data.printRepeat), o: String(data.orderNumber) }).toString()}">Open en download het drukbestand</a></p>` : ""}
           <p><strong>Klant:</strong> ${esc(data.customerType === "zakelijk" ? "Zakelijk" : "Particulier")}</p>
           ${data.company ? `<p><strong>Bedrijf:</strong> ${esc(data.company)} — btw ${esc(data.vatNumber)}</p>` : ""}
           <p><strong>Naam:</strong> ${esc(`${data.firstName ?? ""} ${data.lastName ?? ""}`)}</p>

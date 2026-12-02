@@ -13,6 +13,8 @@ export type DesignCardData = {
   style: DesignMatStyle
   styleLabel: string
   isNew: boolean
+  /** Patroonmat: in elke maat te bestellen. */
+  anySize: boolean
   /** Positie in de collectie (= volgorde "Uitgelicht"). */
   order: number
   /** Laagste prijs incl. btw, voor het sorteren. */
@@ -29,6 +31,7 @@ export type CollectionLabels = {
   from: string
   inclVat: string
   newBadge: string
+  anySizeBadge: string
   /** Sjabloon met {name} en {color}. */
   showColor: string
 }
@@ -61,10 +64,15 @@ export function DesignCard({ design, labels }: { design: DesignCardData; labels:
             sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, 50vw"
             className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           />
-          {design.isNew && (
-            <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
-              {labels.newBadge}
-            </span>
+          {(design.isNew || design.anySize) && (
+            <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
+              {design.isNew && (
+                <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">{labels.newBadge}</span>
+              )}
+              {design.anySize && (
+                <span className="rounded-full bg-foreground/85 px-2.5 py-1 text-xs font-semibold text-background">{labels.anySizeBadge}</span>
+              )}
+            </div>
           )}
         </div>
         <div className="px-3 pt-3 sm:px-4 sm:pt-4">

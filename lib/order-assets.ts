@@ -8,7 +8,8 @@
  */
 const memory = new Map<string, string>()
 
-export type OrderAssetKey = "matPreview" | "matLogo" | "matTexts"
+/** matPrint: patroonmat (design + herhaling) voor het interne drukbestand; leeg bij andere matten. */
+export type OrderAssetKey = "matPreview" | "matLogo" | "matTexts" | "matPrint"
 
 export function saveOrderAsset(key: OrderAssetKey, value: string) {
   memory.set(key, value)
