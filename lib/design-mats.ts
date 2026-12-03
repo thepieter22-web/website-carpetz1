@@ -4,6 +4,7 @@
  * messages/*.json onder `DesignMats.designs` en `DesignMats.colors` (zoals MatTypes bij de logomatten).
  */
 import { calculatePrice, ORDER_LIMITS, PRICING, type MatConfig, type Backing, type Placement } from '@/lib/mat-config'
+import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_FLATS } from '@/lib/design-mat-crops'
 
 /** 'pattern' = patroonmat: een herhalend motief dat op elke maat doorloopt (eigen filter in de collectie). */
 export type DesignMatStyle = 'pattern' | 'graphic' | 'botanical' | 'retro' | 'minimal' | 'playful'
@@ -86,6 +87,12 @@ const pattern = (slug: string, name: string, colors: [string, string][], flags: 
 
 /** Volgorde = "Uitgelicht". */
 export const DESIGN_MATS: DesignMat[] = [
+  // Neutrale patroonmatten bovenaan: rustige tinten (elke maat, het motief loopt door).
+  pattern('luna', 'Luna', [['antraciet', '#454040'], ['taupe', '#8f857e']], { featured: true }),
+  pattern('losanga', 'Losanga', [['terracotta', '#93614d'], ['zand', '#a1825b']], { featured: true }),
+  pattern('quadro', 'Quadro', [['salie', '#51574a'], ['terracotta', '#977057']], { featured: true }),
+  pattern('arco', 'Arco', [['grijsblauw', '#5c666d'], ['salie', '#595e52'], ['chocolade', '#5d3f30']], { featured: true }),
+  pattern('freccia', 'Freccia', [['geel-groen', '#43543f']], { featured: true }),
   design('hypnose', 'Hypnose', 'retro', [['framboos', '#8b2942'], ['olijf', '#5c6b2e']], { featured: true, isNew: true }),
   design('kubik', 'Kubik', 'graphic', [['blauw-rood', '#1e3a5f']], { featured: true }),
   design('tropicana', 'Tropicana', 'botanical', [['perzik', '#f2b49a']], { featured: true }),
@@ -180,4 +187,21 @@ export function designMatFromPrice() {
   const { width, depth } = DESIGN_MAT_SIZES[0]
   const { unitPrice } = calculatePrice(designMatConfig(width, depth, false))
   return Math.round(unitPrice * (1 + PRICING.vat) * 100) / 100
+}
+
+/**
+ * Bron voor het drukbestand van een design deurmat zonder patroon ("<slug>-<kleur>"):
+ * het originele ontwerp als dat er is, anders de productfoto (enkel het deel met de mat).
+ * Net als de voorvertoning: de afbeelding vult de mat zonder te vervormen (overschot valt weg).
+ */
+export function designMatPrintSource(key: string): { src: string; crop: [number, number, number, number] | null; original: boolean } | null {
+  for (const mat of DESIGN_MATS) {
+    if (mat.kind === 'pattern') continue
+    const c = mat.colors.find((col) => `${mat.slug}-${col.id}` === key)
+    if (!c) continue
+    const flat = DESIGN_MAT_PRINT_FLATS[key]
+    if (flat) return { src: `/images/design-deurmatten/druk/${flat}`, crop: null, original: true }
+    return { src: c.image, crop: DESIGN_MAT_CROPS[key] ?? null, original: false }
+  }
+  return null
 }

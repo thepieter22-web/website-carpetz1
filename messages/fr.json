@@ -2891,6 +2891,21 @@
       },
       "confetti": {
         "description": "Des pois en deux couleurs et de tailles variées, comme des confettis au sol. Joyeux et décontracté."
+      },
+      "luna": {
+        "description": "Des demi-lunes dans un rythme ludique, claires sur un fond plus foncé. Moderne et sobre, et réalisable dans toutes les dimensions."
+      },
+      "losanga": {
+        "description": "Un motif classique de losanges en deux tons chauds. Intemporel et apaisant ; le motif garde la même taille, quelles que soient les dimensions."
+      },
+      "quadro": {
+        "description": "Des carrés dans des carrés, dans de douces teintes naturelles. Sobre et architectural, et réalisable dans toutes les dimensions."
+      },
+      "arco": {
+        "description": "Des quarts de cercle qui forment ensemble des arcs et des étoiles, en trois tons sourds. Rétro et apaisant, et réalisable dans toutes les dimensions."
+      },
+      "freccia": {
+        "description": "Des zigzags ocre, vert et écru qui vous accompagnent vers l’intérieur. Graphique et joyeux, et réalisable dans toutes les dimensions."
       }
     },
     "colors": {
@@ -2933,7 +2948,12 @@
       "rood-antraciet": "Rouge & anthracite",
       "lila-bruin": "Lilas & brun",
       "lila": "Lilas",
-      "oranje": "Orange"
+      "oranje": "Orange",
+      "antraciet": "Anthracite & sable",
+      "salie": "Sauge",
+      "grijsblauw": "Bleu-gris",
+      "geel-groen": "Ocre & vert",
+      "taupe": "Taupe & écru"
     },
     "instagram": {
       "badge": "Exemples de publications, visibles uniquement dans l’environnement de test",

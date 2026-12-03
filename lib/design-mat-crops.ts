@@ -60,6 +60,17 @@ export const DESIGN_MAT_CROPS: Record<string, [number, number, number, number]> 
   'confetti-lila': [203, 54, 594, 893],
   'confetti-oranje': [204, 54, 593, 893],
   'confetti-perzik': [203, 54, 595, 893],
+  // Neutrale patroonmatten (2026-12-03)
+  'luna-antraciet': [204, 54, 592, 893],
+  'luna-taupe': [204, 54, 592, 893],
+  'losanga-terracotta': [202, 54, 596, 893],
+  'losanga-zand': [203, 54, 594, 893],
+  'freccia-geel-groen': [204, 54, 593, 893],
+  'quadro-terracotta': [205, 54, 591, 893],
+  'quadro-salie': [205, 54, 590, 893],
+  'arco-grijsblauw': [203, 54, 594, 893],
+  'arco-salie': [204, 54, 593, 893],
+  'arco-chocolade': [204, 54, 593, 893],
 }
 
 /**
@@ -102,6 +113,17 @@ export const DESIGN_MAT_REPEATS: Record<string, [number, number, number, number,
   'confetti-lila': [217, 68, 210, 632, 210],
   'confetti-oranje': [218, 68, 210, 420, 210],
   'confetti-perzik': [217, 68, 210, 421, 210],
+  // Neutrale patroonmatten (2026-12-03)
+  'luna-antraciet': [218, 68, 178, 181, 178],
+  'luna-taupe': [218, 68, 180, 181, 180],
+  'losanga-terracotta': [216, 68, 80, 79, 80],
+  'losanga-zand': [217, 68, 75, 75, 75],
+  'freccia-geel-groen': [218, 68, 75, 151, 75],
+  'quadro-terracotta': [219, 68, 120, 120, 120],
+  'quadro-salie': [219, 68, 119, 120, 119],
+  'arco-grijsblauw': [217, 68, 113, 113, 113],
+  'arco-salie': [218, 68, 113, 113, 113],
+  'arco-chocolade': [218, 68, 113, 113, 113],
 }
 
 /** Patronen waarvan de herhaling in de hoogte gemeten wordt (dwarse strepen). */
@@ -148,4 +170,45 @@ export const DESIGN_MAT_PRINT_TILES: Record<string, [number, number, number, num
   'arlequin-aubergine-zalm': [725, 1007, 362.5, 1002, 1506],
   'arlequin-chocolade': [725, 1007, 362.5, 1002, 1506],
   'arlequin-bordeaux-roze': [725, 1007, 362.5, 1002, 1506],
+  // Neutrale patroonmatten: tegel afgeleid uit de productrender (alle herhalingen gemiddeld, vlakke kleuren).
+  'luna-antraciet': [1536, 1568, 1536, 5223, 7845],
+  'luna-taupe': [1536, 1544, 1536, 5161, 7730],
+  'losanga-terracotta': [1536, 1520, 1536, 11735, 17444],
+  'losanga-zand': [1536, 1536, 1536, 12440, 18616],
+  'freccia-geel-groen': [1536, 3080, 1536, 12344, 18489],
+  'quadro-terracotta': [1536, 1536, 1536, 7686, 11570],
+  'quadro-salie': [1536, 1544, 1536, 7757, 11654],
+  'arco-grijsblauw': [1536, 1528, 1536, 8200, 12246],
+  'arco-salie': [1536, 1536, 1536, 8232, 12305],
+  'arco-chocolade': [1536, 1536, 1536, 8232, 12305],
 }
+
+/**
+ * Design deurmatten zonder patroon: ontwerpbestanden voor de drukker (public/images/design-deurmatten/druk/,
+ * 4× vergroot en opgekuist uit de aangeleverde bestanden) en een lichte versie voor de voorvertoning
+ * (druk/voorbeeld/design-<slug>-<kleur>.webp). Het ontwerp vult de mat zonder te vervormen, in de voorvertoning
+ * én in het drukbestand, zodat de klant ziet wat er gedrukt wordt.
+ * Zolang een design hier niet staat, gebruiken beide de productfoto (drukbestand met waarschuwing: te lage resolutie).
+ */
+export const DESIGN_MAT_PRINT_FLATS: Record<string, string> = {
+  'argyle-zonsondergang': 'design-argyle-zonsondergang.png',
+  'bloom-framboos': 'design-bloom-framboos.png',
+  'chevron-oranje-blauw': 'design-chevron-oranje-blauw.png',
+  'coral-bordeaux': 'design-coral-bordeaux.png',
+  'disco-pastel': 'design-disco-pastel.png',
+  'hypnose-framboos': 'design-hypnose-framboos.png',
+  'hypnose-olijf': 'design-hypnose-olijf.png',
+  'indigo-indigo': 'design-indigo-indigo.png',
+  'jaguar-jungle': 'design-jaguar-jungle.png',
+  'kubik-blauw-rood': 'design-kubik-blauw-rood.png',
+  'marina-zand': 'design-marina-zand.jpg',
+  'myosotis-nachtblauw': 'design-myosotis-nachtblauw.jpg',
+  'nouveau-korenbloem': 'design-nouveau-korenbloem.jpg',
+  'riviera-marine': 'design-riviera-marine.png',
+  'safari-karamel': 'design-safari-karamel.png',
+  'terra-terracotta': 'design-terra-terracotta.jpg',
+  'toco-tropisch': 'design-toco-tropisch.jpg',
+  'tropicana-perzik': 'design-tropicana-perzik.jpg',
+}
+export const designFlatPreview = (key: string) =>
+  DESIGN_MAT_PRINT_FLATS[key] ? `/images/design-deurmatten/druk/voorbeeld/design-${key}.webp` : null

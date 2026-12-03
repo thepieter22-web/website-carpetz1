@@ -2891,6 +2891,21 @@
       },
       "confetti": {
         "description": "Stippen in twee kleuren en verschillende groottes, als confetti op de vloer. Vrolijk en ongedwongen."
+      },
+      "luna": {
+        "description": "Halve manen in een speels ritme, licht op een donkere ondergrond. Modern en rustig, en in elke maat te maken."
+      },
+      "losanga": {
+        "description": "Een klassiek ruitjespatroon in twee warme tinten. Tijdloos en rustig, en het motief blijft even groot op elke maat."
+      },
+      "quadro": {
+        "description": "Vierkanten in vierkanten, in zachte natuurtinten. Rustig en architecturaal, en in elke maat te maken."
+      },
+      "arco": {
+        "description": "Kwartcirkels die samen bogen en sterren vormen, in drie gedempte tinten. Retro met een rustige uitstraling, in elke maat te maken."
+      },
+      "freccia": {
+        "description": "Zigzaglijnen in oker, groen en ecru die je mee naar binnen nemen. Grafisch en vrolijk, en in elke maat te maken."
       }
     },
     "colors": {
@@ -2933,7 +2948,12 @@
       "rood-antraciet": "Rood & antraciet",
       "lila-bruin": "Lila & bruin",
       "lila": "Lila",
-      "oranje": "Oranje"
+      "oranje": "Oranje",
+      "antraciet": "Antraciet & zand",
+      "salie": "Salie",
+      "grijsblauw": "Grijsblauw",
+      "geel-groen": "Oker & groen",
+      "taupe": "Taupe & ecru"
     },
     "instagram": {
       "badge": "Voorbeeldposts, enkel zichtbaar in de testomgeving",

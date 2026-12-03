@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 import { SITE_URL } from "@/routing";
+import { designMatPrintSource } from "@/lib/design-mats";
 import { BILLIT_VENTILATION_INTRA_COMMUNITY, isCountryCode } from "@/lib/vat";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -65,6 +66,16 @@ export async function POST(request: Request) {
       const locale: Locale = locales.includes(data.locale as Locale) ? (data.locale as Locale) : defaultLocale;
       const tCheckout = await getTranslations({ locale, namespace: "Checkout" });
       const t = await getTranslations({ locale, namespace: "OrderEmail" });
+
+      // Intern: link naar het drukbestand (patroonmat met herhaling, of design deurmat op de bestelde maat).
+      const printParams = (extra: Record<string, string>) =>
+        new URLSearchParams({ d: String(data.printDesign), w: String(data.width), h: String(data.height), ...extra, o: String(data.orderNumber) }).toString();
+      const printSource = data.printDesign && !data.printRepeat ? designMatPrintSource(String(data.printDesign)) : null;
+      const printLine = !data.printDesign
+        ? ""
+        : data.printRepeat
+          ? `<p><strong>Drukbestand (patroonmat):</strong> ${esc(data.printDesign)}, herhaling ${esc(data.printRepeat)} cm — <a href="${SITE_URL}/api/drukbestand?${printParams({ r: String(data.printRepeat) })}">Open en download het drukbestand</a></p>`
+          : `<p><strong>Drukbestand (design deurmat):</strong> ${esc(data.printDesign)} — <a href="${SITE_URL}/api/drukbestand?${printParams({})}">Open en download het drukbestand</a>${printSource && !printSource.original ? " <em>(nog geen origineel ontwerpbestand: gemaakt van de productfoto, te lage resolutie om te drukken)</em>" : ""}</p>`;
       const site = `https://www.carpetz.be/${locale}`;
       // Design deurmat: geen proefdruk; maat zoals in de configurator (diepte × breedte).
       const isDesign = data.productKind === "design";
@@ -186,7 +197,7 @@ export async function POST(request: Request) {
           <p><strong>Taal klant:</strong> ${locale.toUpperCase()}</p>
           <p><strong>Preview:</strong></p>
           <p><a href="${data.previewUrl}">Bekijk ontwerp</a></p>
-          ${data.printDesign ? `<p><strong>Drukbestand (patroonmat):</strong> ${esc(data.printDesign)}, herhaling ${esc(data.printRepeat)} cm — <a href="${SITE_URL}/api/drukbestand?${new URLSearchParams({ d: data.printDesign, w: String(data.width), h: String(data.height), r: String(data.printRepeat), o: String(data.orderNumber) }).toString()}">Open en download het drukbestand</a></p>` : ""}
+          ${printLine}
           <p><strong>Klant:</strong> ${esc(data.customerType === "zakelijk" ? "Zakelijk" : "Particulier")}</p>
           ${data.company ? `<p><strong>Bedrijf:</strong> ${esc(data.company)} — btw ${esc(data.vatNumber)}</p>` : ""}
           <p><strong>Naam:</strong> ${esc(`${data.firstName ?? ""} ${data.lastName ?? ""}`)}</p>

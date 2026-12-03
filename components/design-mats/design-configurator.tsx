@@ -14,7 +14,7 @@ import { MatArViewer } from '@/components/mat-configurator/mat-ar-viewer'
 import { PRICING, type Backing, type Placement } from '@/lib/mat-config'
 import { usePriceFormatter } from '@/lib/format'
 import { MeasureDialog } from './measure-dialog'
-import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_TILES, DESIGN_MAT_REPEATS, PATTERN_REPEAT_VERTICAL } from '@/lib/design-mat-crops'
+import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_TILES, DESIGN_MAT_REPEATS, PATTERN_REPEAT_VERTICAL, designFlatPreview } from '@/lib/design-mat-crops'
 import { drawRubberBorder } from '@/lib/rubber-border'
 import {
   DESIGN_MAT_LIMITS,
@@ -40,6 +40,55 @@ const REPEAT_CM = { min: 2, max: 80 } as const
 const half = (n: number) => Math.round(n * 2) / 2
 /** Minimale tekenresolutie (lange zijde), voor de bestelling en de 3D-weergave. */
 const MIN_LONG_SIDE_PX = 900
+
+/**
+ * Tapijttextuur over het vlakke ontwerp: fijne vezelruis (± 1 mm) en grotere, zachte vlekken in de pool.
+ * Eén keer gemaakt (vaste "random"), zodat de voorvertoning bij elke aanpassing identiek blijft.
+ */
+const PILE_FINE_CM = 0.1
+const PILE_CLOUD_CM = 1.6
+let pileTextures: { fine: HTMLCanvasElement; cloud: HTMLCanvasElement } | null = null
+function getPileTextures() {
+  if (pileTextures) return pileTextures
+  let seed = 1234567
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+  const noise = (size: number, spread: number) => {
+    const c = document.createElement('canvas')
+    c.width = c.height = size
+    const g = c.getContext('2d')
+    if (g) {
+      const img = g.createImageData(size, size)
+      for (let i = 0; i < size * size; i++) {
+        const v = 128 + (rnd() - 0.5) * spread
+        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v
+        img.data[i * 4 + 3] = 255
+      }
+      g.putImageData(img, 0, 0)
+    }
+    return c
+  }
+  pileTextures = { fine: noise(256, 150), cloud: noise(48, 90) }
+  return pileTextures
+}
+
+/** Tapijtlook over een vlak ontwerp: vezels en zachte vlekken in de pool (enkel in de voorvertoning, niet in het drukbestand). */
+function applyPile(ctx: CanvasRenderingContext2D, W: number, H: number, res: number) {
+  const { fine, cloud } = getPileTextures()
+  ctx.save()
+  ctx.globalCompositeOperation = 'soft-light'
+  for (const [tex, cm, alpha] of [
+    [cloud, PILE_CLOUD_CM, 0.35],
+    [fine, PILE_FINE_CM, 0.55],
+  ] as const) {
+    const p = ctx.createPattern(tex, 'repeat')
+    if (!p) continue
+    p.setTransform(new DOMMatrix().scale(res * cm))
+    ctx.globalAlpha = alpha
+    ctx.fillStyle = p
+    ctx.fillRect(0, 0, W, H)
+  }
+  ctx.restore()
+}
 
 type Props = {
   design: DesignMat
@@ -112,11 +161,22 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   // Productfoto inladen voor de voorvertoning; enkel opnieuw bij een andere kleur.
   const crop = DESIGN_MAT_CROPS[`${design.slug}-${color.id}`]
   const repeat = isPattern ? DESIGN_MAT_REPEATS[`${design.slug}-${color.id}`] : undefined
+  // Patroonmatten: de voorvertoning gebruikt het vlakke, naadloze ontwerpbestand (identiek aan het drukbestand);
+  // een productfoto is nooit perfect regelmatig en gaf zichtbare naden tussen de herhalingen.
+  const printTile = isPattern ? DESIGN_MAT_PRINT_TILES[`${design.slug}-${color.id}`] : undefined
+  // Design deurmat met ontwerpbestand: ook de voorvertoning uit het ontwerp (= wat er gedrukt wordt).
+  const flatPreview = !isPattern ? designFlatPreview(`${design.slug}-${color.id}`) : null
+  const sourceSrc = printTile ? `/images/design-deurmatten/druk/patroon-${design.slug}-${color.id}.png` : (flatPreview ?? color.image)
 
   // Herhaling (zoals in de Carpetz druktool): standaard de grootte van het motief op de productfoto,
   // aan te passen binnen redelijke grenzen. Bij een andere kleur blijft de gekozen grootte behouden.
   const repeatAxis = PATTERN_REPEAT_VERTICAL.has(design.slug) ? 'y' : 'x'
-  const repeatDefault = repeat && crop ? half((repeat[4] * PATTERN_PHOTO_WIDTH_CM) / crop[2]) : 0
+  // Standaard: het ontwerpbestand zoals getekend (mat van PATTERN_PHOTO_WIDTH_CM breed); zonder ontwerpbestand de productfoto.
+  const repeatDefault = printTile
+    ? half((printTile[2] / printTile[3]) * PATTERN_PHOTO_WIDTH_CM)
+    : repeat && crop
+      ? half((repeat[4] * PATTERN_PHOTO_WIDTH_CM) / crop[2])
+      : 0
   const repeatMin = Math.max(REPEAT_CM.min, half(repeatDefault * REPEAT_SCALE.min))
   const repeatMax = Math.min(REPEAT_CM.max, half(repeatDefault * REPEAT_SCALE.max))
   const repeatParsed = Number(repeatInput.replace(',', '.'))
@@ -128,12 +188,12 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   useEffect(() => {
     let active = true
     const img = new window.Image()
-    img.onload = () => active && setLoaded({ src: color.image, img })
-    img.src = color.image
+    img.onload = () => active && setLoaded({ src: sourceSrc, img })
+    img.src = sourceSrc
     return () => {
       active = false
     }
-  }, [color.image])
+  }, [sourceSrc])
 
   useEffect(() => {
     const el = boxRef.current
@@ -165,7 +225,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   // Voorvertoning: dezelfde afbeelding als op de productfoto, vergroot tot de gekozen maat.
   useEffect(() => {
     const canvas = canvasRef.current
-    const print = loaded?.src === color.image ? loaded.img : null
+    const print = loaded?.src === sourceSrc ? loaded.img : null
     if (!canvas || !print || !boxWidth) return
     // Tekenresolutie los van de schermgrootte: ook een kleine mat gaat scherp mee met de bestelling.
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -183,7 +243,25 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
     const [sx, sy, sw, sh] = crop ?? [0, 0, print.naturalWidth, print.naturalHeight]
     ctx.clearRect(0, 0, W, H)
     ctx.imageSmoothingQuality = 'high'
-    if (repeat) {
+    if (printTile) {
+      // Patroon uit het ontwerpbestand: 1 motief = repeatCm cm, vanuit het midden van de mat (zoals het drukbestand).
+      const [, , motif, mw, mh] = printTile
+      const k = (res * repeatCm) / motif
+      const pattern = ctx.createPattern(print, 'repeat')
+      if (pattern) {
+        pattern.setTransform(new DOMMatrix().translate(W / 2 - (mw / 2) * k, H / 2 - (mh / 2) * k).scale(k))
+        ctx.fillStyle = pattern
+        ctx.fillRect(0, 0, W, H)
+      }
+      applyPile(ctx, W, H, res)
+    } else if (flatPreview) {
+      // Ontwerpbestand vult de mat zonder te vervormen, gecentreerd (zoals het drukbestand).
+      const s = Math.max(W / print.naturalWidth, H / print.naturalHeight)
+      const cw = W / s
+      const ch = H / s
+      ctx.drawImage(print, (print.naturalWidth - cw) / 2, (print.naturalHeight - ch) / 2, cw, ch, 0, 0, W, H)
+      applyPile(ctx, W, H, res)
+    } else if (repeat) {
       // Patroon: het motief behoudt zijn echte grootte en herhaalt over de hele mat, vanuit het midden
       // (op de maat van de foto komt zo precies de productfoto terug).
       const [rx, ry, rw, rh, motifPx] = repeat
@@ -213,7 +291,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
       ctx.drawImage(print, sx + (sw - cw) / 2, sy + (sh - ch) / 2, cw, ch, 0, 0, W, H)
     }
     if (rubberBorder) drawRubberBorder(ctx, W, H, BORDER_CM * res)
-  }, [loaded, color.image, crop, repeat, repeatCm, boxWidth, cssW, previewW, previewH, rubberBorder])
+  }, [loaded, sourceSrc, printTile, flatPreview, crop, repeat, repeatCm, boxWidth, cssW, previewW, previewH, rubberBorder])
 
   // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): alle keuzes uit de link herstellen.
   useEffect(() => {
@@ -253,7 +331,14 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
     )
     // Patroonmat: design en herhaling gaan mee, zodat de bestelmail (intern) naar het drukbestand linkt.
     const printKey = `${design.slug}-${color.id}`
-    saveOrderAsset('matPrint', isPattern && DESIGN_MAT_PRINT_TILES[printKey] ? JSON.stringify({ design: printKey, repeat: repeatCm }) : '')
+    saveOrderAsset(
+      'matPrint',
+      isPattern
+        ? DESIGN_MAT_PRINT_TILES[printKey]
+          ? JSON.stringify({ design: printKey, repeat: repeatCm })
+          : ''
+        : JSON.stringify({ design: printKey }),
+    )
     // Het design gaat als omschrijving mee tot in de kassa en de bestelmail.
     saveOrderAsset(
       'matTexts',

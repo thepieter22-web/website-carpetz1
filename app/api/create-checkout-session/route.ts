@@ -14,6 +14,7 @@ import {
 } from "@/lib/vat";
 import { checkVies } from "@/lib/vies";
 import { DESIGN_MAT_PRINT_TILES } from "@/lib/design-mat-crops";
+import { designMatPrintSource } from "@/lib/design-mats";
 import { locales, defaultLocale, type Locale } from "@/i18n";
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -122,11 +123,15 @@ export async function POST(request: Request) {
       previewUrl = blob.url;
     }
 
-    // Patroonmat: enkel een gekend design en een redelijke herhaling (cm) bewaren voor het drukbestand.
-    const printDesign =
-      typeof body.printSpec?.design === "string" && DESIGN_MAT_PRINT_TILES[body.printSpec.design] ? body.printSpec.design : "";
-    const printRepeat = Number(body.printSpec?.repeat);
-    const printOk = Boolean(printDesign) && Number.isFinite(printRepeat) && printRepeat >= 1 && printRepeat <= 100;
+    // Drukbestand (intern): patroonmat = gekend design + redelijke herhaling (cm); design deurmat = enkel een gekend design.
+    const printKey = typeof body.printSpec?.design === "string" ? body.printSpec.design : "";
+    const printRepeatRaw = Number(body.printSpec?.repeat);
+    const isPatternPrint = Boolean(DESIGN_MAT_PRINT_TILES[printKey]);
+    const printOk = isPatternPrint
+      ? Number.isFinite(printRepeatRaw) && printRepeatRaw >= 1 && printRepeatRaw <= 100
+      : Boolean(printKey && designMatPrintSource(printKey));
+    const printDesign = printOk ? printKey : "";
+    const printRepeat = isPatternPrint ? printRepeatRaw : NaN;
 
     const logoImage = body.logoImage || "";
     let logoUrl = "";
@@ -179,7 +184,7 @@ export async function POST(request: Request) {
           previewUrl: previewUrl || "",
           logoUrl: logoUrl || "",
           printDesign: printOk ? printDesign : "",
-          printRepeat: printOk ? String(printRepeat) : "",
+          printRepeat: printOk && isPatternPrint ? String(printRepeat) : "",
           // Bedankpagina, bevestigingsmail en factuur: design deurmat (geen proefdruk) of logomat.
           productKind: isDesign ? "design" : "logomat",
           productTitle: stripeProductName.slice(0, 120),
