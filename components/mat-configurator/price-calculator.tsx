@@ -1,6 +1,6 @@
 "use client";
 
-import { calculatePrice, type MatConfig, PRICING } from "@/lib/mat-config";
+import { calculatePrice, type MatConfig, PRICING, SHIPPING_EXCL_VAT } from "@/lib/mat-config";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -11,18 +11,21 @@ import { usePriceFormatter } from "@/lib/format";
 import { MatArViewer } from "./mat-ar-viewer";
 
 
-const SHIPPING = 15;
-const SHIPPING_VAT_RATE = 0.21;
+const SHIPPING = SHIPPING_EXCL_VAT;
 
-/** Prijsoverzicht zoals getoond in de configurator (ook gebruikt door de mobiele bestelbalk). */
+/**
+ * Prijsoverzicht zoals getoond in de configurator (ook gebruikt door de mobiele bestelbalk).
+ * Zelfde afronding als calculateOrderTotals (winkelwagen en Stripe), zodat het totaal tot op de cent klopt.
+ */
 export function getPriceSummary(config: MatConfig) {
   const pricing = calculatePrice(config);
-  const shippingVat = SHIPPING * SHIPPING_VAT_RATE;
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const totalVat = round(round(pricing.subtotal * PRICING.vat) + round(SHIPPING * PRICING.vat));
   return {
     pricing,
     shipping: SHIPPING,
-    finalTotal: pricing.total + SHIPPING + shippingVat,
-    totalVat: pricing.vat + shippingVat,
+    finalTotal: round(pricing.subtotal + SHIPPING + totalVat),
+    totalVat,
   };
 }
 
@@ -33,9 +36,13 @@ interface PriceCalculatorProps {
   id?: string
   /** Andere opschriften (bv. voor design deurmatten); standaard die van de logomat. */
   labels?: { title?: string; matType?: string; unitPrice?: string };
+  /** Extra klassen rond de 3D/AR-knop, bv. "lg:hidden" als die op groot scherm elders staat. */
+  arClassName?: string;
+  /** Extra klassen rond de bestelknop, bv. "lg:hidden" als die op groot scherm elders staat. */
+  orderClassName?: string;
 }
 
-export function PriceCalculator({ config, onOrder, id, labels }: PriceCalculatorProps) {
+export function PriceCalculator({ config, onOrder, id, labels, arClassName, orderClassName }: PriceCalculatorProps) {
   const t = useTranslations("PriceCalculator");
   const tAll = useTranslations();
   const formatPrice = usePriceFormatter();
@@ -82,6 +89,12 @@ export function PriceCalculator({ config, onOrder, id, labels }: PriceCalculator
     </span>
   </div>
 )}
+          {config.backing === "tpe" && (
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">{t("backing")}</span>
+              <span className="font-medium">{t("backingTpe")}</span>
+            </div>
+          )}
           {config.logoColors > 1 && (
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t("logoColors")}</span>
@@ -150,10 +163,12 @@ export function PriceCalculator({ config, onOrder, id, labels }: PriceCalculator
 
 <p className="text-xs leading-relaxed text-muted-foreground">{t("euBusinessNote")}</p>
 
-<MatArViewer config={config} />
+<div className={arClassName}>
+  <MatArViewer config={config} />
+</div>
 
 <Button
-  className="w-full min-h-11 text-base bg-[#C69C4D] hover:bg-[#B88D3C] text-white"
+  className={`w-full min-h-11 text-base bg-[#C69C4D] hover:bg-[#B88D3C] text-white ${orderClassName ?? ""}`}
   onClick={onOrder}
 >
   {t("order")}

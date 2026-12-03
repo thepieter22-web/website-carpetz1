@@ -116,6 +116,10 @@ export const PRICING = {
   rubberBorder: {
     percentage: 0,
   },
+  /** Meerprijs per mat voor een weekmakervrije TPE-onderzijde, excl. btw (= € 9,00 incl. 21% btw). */
+  backing: {
+    tpe: 7.44,
+  },
   logoColors: {
     included: 1,
     extraPerColor: 5.0,
@@ -135,6 +139,8 @@ export const PRICING = {
 
 export type MatType = "indoor" | "outdoor";
 export type Placement = "floor" | "frame";
+/** Onderzijde van de mat: standaard vinyl of weekmakervrij TPE (meerprijs, zie PRICING.backing). */
+export type Backing = "vinyl" | "tpe";
 export type Orientation = "landscape" | "portrait";
 
 export interface MatConfig {
@@ -144,6 +150,8 @@ export interface MatConfig {
   placement: Placement;
   orientation: Orientation;
   rubberBorder: boolean;
+  /** Onderzijde; ontbreekt = standaard vinyl. */
+  backing?: Backing;
   size: {
     width: number;
     height: number;
@@ -214,6 +222,7 @@ export function calculatePrice(config: MatConfig): {
   size,
   quantity,
   logoColors,
+  backing,
 } = config;
 
   const area = (size.width * size.height) / 10000;
@@ -229,6 +238,8 @@ let unitPrice = area * pricePerM2;
   unitPrice = Math.max(unitPrice, PRICING.minPrice);
 
   // Geen meerprijs voor rubberen rand
+
+  if (backing === "tpe") unitPrice += PRICING.backing.tpe;
 
   if (logoColors > PRICING.logoColors.included) {
     unitPrice +=
@@ -283,6 +294,7 @@ export interface OrderSpec {
   colorCode: string;
   rubberBorder: boolean;
   placement: Placement;
+  backing: Backing;
 }
 
 function toInt(value: unknown): number | null {
@@ -318,6 +330,7 @@ export function parseOrderSpec(input: Record<string, unknown>): OrderSpec | null
 
   const placement = input.placement === "frame" ? "frame" : "floor";
   const rubberBorder = input.rubberBorder === true || input.rubberBorder === "true";
+  const backing: Backing = input.backing === "tpe" ? "tpe" : "vinyl";
 
   return {
     type,
@@ -330,6 +343,7 @@ export function parseOrderSpec(input: Record<string, unknown>): OrderSpec | null
     colorCode,
     rubberBorder,
     placement,
+    backing,
   };
 }
 
@@ -343,6 +357,7 @@ export function calculateOrderTotals(spec: OrderSpec, vatRate: number = PRICING.
     placement: spec.placement,
     orientation: "landscape",
     rubberBorder: spec.rubberBorder,
+    backing: spec.backing,
     size: { width: spec.width, height: spec.height, isCustom: false },
     colorCode: spec.colorCode,
     logo: { file: null, dataUrl: null, position: { x: 0.5, y: 0.5 }, scale: 1, rotation: 0 },

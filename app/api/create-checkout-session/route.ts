@@ -25,6 +25,7 @@ export async function POST(request: Request) {
     // Taal van de klant (nl/fr): bepaalt Stripe-taal, terugkeer-URL's, e-mail en factuur.
     const locale: Locale = locales.includes(body?.locale) ? body.locale : defaultLocale;
     const t = await getTranslations({ locale, namespace: "Checkout" });
+    const tAll = await getTranslations({ locale });
 
     // Prijzen worden NOOIT uit de body gelezen: de server berekent alles
     // opnieuw op basis van de productspecificaties.
@@ -138,6 +139,24 @@ export async function POST(request: Request) {
       logoUrl = logoBlob.url;
     }
 
+    // Wat de klant op de betaalpagina van Stripe ziet: productnaam, korte omschrijving en de voorvertoning.
+    // Naam en kleur van een design deurmat komen uit de winkelwagen (enkel tekst, ingekort).
+    const isDesign = body?.summary?.kind === "design";
+    const designName = isDesign ? str(body.summary.name).slice(0, 40) : "";
+    const designColor = isDesign ? str(body.summary.color).slice(0, 40) : "";
+    const subtypeTitle = tAll(`MatTypes.${spec.type === "outdoor" ? spec.outdoorSubtype : spec.indoorSubtype}.title` as never);
+    const stripeProductName =
+      isDesign && designName
+        ? t("productNameDesign", { name: designName, color: designColor || "-" })
+        : t("productNameLogomat", { type: subtypeTitle });
+    const stripeDescription = [
+      isDesign ? `${spec.height} × ${spec.width} cm` : `${spec.width} × ${spec.height} cm`,
+      spec.rubberBorder ? t("descBorder") : t("descNoBorder"),
+      ...(spec.placement === "frame" ? [t("descRecess")] : []),
+      ...(spec.backing === "tpe" ? [t("descTpe")] : []),
+      ...(spec.quantity > 1 ? [t("descQuantity", { quantity: spec.quantity })] : []),
+    ].join(" · ");
+
     const today = new Date();
     const datePart =
       today.getFullYear().toString() +
@@ -161,6 +180,9 @@ export async function POST(request: Request) {
           logoUrl: logoUrl || "",
           printDesign: printOk ? printDesign : "",
           printRepeat: printOk ? String(printRepeat) : "",
+          // Bedankpagina, bevestigingsmail en factuur: design deurmat (geen proefdruk) of logomat.
+          productKind: isDesign ? "design" : "logomat",
+          productTitle: stripeProductName.slice(0, 120),
 
           subtotal: totals.productExclVat.toFixed(2),
           vat: totals.vat.toFixed(2),
@@ -195,6 +217,7 @@ export async function POST(request: Request) {
           customTexts,
           placement: spec.placement || "",
           rubberBorder: String(spec.rubberBorder ?? ""),
+          backing: spec.backing,
           unitPrice: totals.unitPrice.toFixed(2),
           total: totals.grandTotal.toFixed(2),
         },
@@ -205,13 +228,20 @@ export async function POST(request: Request) {
           price_data: {
             currency: "eur",
             product_data: {
-              name: t("productName"),
+              name: stripeProductName,
+              description: stripeDescription,
+              // Voorvertoning van de bestelde mat (publieke Blob-URL), naast de prijs.
+              ...(previewUrl ? { images: [previewUrl] } : {}),
             },
             unit_amount: Math.round(totals.grandTotal * 100),
           },
           quantity: 1,
         },
       ],
+
+      custom_text: {
+        submit: { message: t("submitNote") },
+      },
 
       success_url: `${request.headers.get("origin")}/${locale}/success?session_id={CHECKOUT_SESSION_ID}`,
 

@@ -1396,7 +1396,9 @@
     "delivery": "Livraison",
     "total": "Total TVA comprise",
     "order": "Passer la commande",
-    "euBusinessNote": "Entreprise aux Pays-Bas ? Avec un numéro de TVA valide, vous payez 0 % de TVA."
+    "euBusinessNote": "Entreprise aux Pays-Bas ? Avec un numéro de TVA valide, vous payez 0 % de TVA.",
+    "backing": "Dossier",
+    "backingTpe": "Sans PVC"
   },
   "ArViewer": {
     "button": "Voir en 3D & AR",
@@ -1442,17 +1444,18 @@
     "vat": "TVA ({percent} %)",
     "total": "Total",
     "perks": [
-      "✅ Épreuve numérique (BAT) incluse",
-      "✅ Production après votre validation",
-      "✅ Livraison en Belgique & aux Pays-Bas"
+      "Épreuve numérique (BAT) incluse",
+      "Production après votre validation",
+      "Livraison en Belgique & aux Pays-Bas"
     ],
     "checkout": "Passer au paiement",
     "checkoutError": "Une erreur s’est produite lors du paiement.",
     "errors": {
       "required": "Veuillez remplir ce champ.",
       "invalidEmail": "Veuillez saisir une adresse e-mail valide (p. ex. nom@entreprise.be).",
-      "invalidPhone": "Veuillez saisir un numéro de téléphone valide.",
-      "formIncomplete": "Veuillez remplir tous les champs obligatoires pour continuer."
+      "invalidPhone": "Veuillez saisir un numéro de téléphone valide, p. ex. 0470 12 34 56.",
+      "formIncomplete": "Veuillez remplir tous les champs obligatoires pour continuer.",
+      "invalidPostcode": "Veuillez saisir un code postal valide (Belgique : 4 chiffres, Pays-Bas : 1234 AB)."
     },
     "countries": {
       "BE": "Belgique",
@@ -1467,7 +1470,35 @@
       "invalid": "Ce numéro de TVA n’est pas valide selon VIES : la TVA de 21 % est appliquée.",
       "unavailable": "Le numéro de TVA ne peut pas être vérifié pour le moment (VIES indisponible) : la TVA de 21 % est appliquée."
     },
-    "vatExemptNote": "Exonération de TVA en vertu de l’article 39bis du Code de la TVA – livraison intracommunautaire"
+    "vatExemptNote": "Exonération de TVA en vertu de l’article 39bis du Code de la TVA – livraison intracommunautaire",
+    "yourMatDesign": "Votre paillasson design",
+    "previewAltDesign": "Aperçu de votre paillasson design",
+    "rubberBorder": "Bordure en caoutchouc",
+    "yes": "Oui",
+    "no": "Non",
+    "placement": "Pose",
+    "placementFloor": "Posé librement au sol",
+    "placementRecess": "Encastré",
+    "placementFrame": "Cadre encastré",
+    "backing": "Dossier",
+    "backingVinyl": "Vinyle",
+    "backingTpe": "Sans PVC",
+    "edit": "Modifier votre création",
+    "productPriceIncl": "Prix du tapis TVA comprise",
+    "shippingIncl": "Livraison TVA comprise",
+    "totalIncl": "Total TVA comprise",
+    "vatIncluded": "dont {amount} de TVA ({percent} %)",
+    "viewSummary": "Voir le récapitulatif",
+    "customNote": "Votre tapis est fabriqué sur mesure, spécialement pour vous : il ne peut donc être ni échangé ni retourné.",
+    "termsNote": "En poursuivant, vous acceptez nos <terms>conditions générales</terms>.",
+    "questions": "Des questions ? Appelez-nous : <tel>+32 488 23 65 81</tel>",
+    "phonePrefix": "Indicatif",
+    "address": {
+      "pickCity": "Choisissez votre localité :",
+      "unknownPostcode": "Nous ne trouvons pas ce code postal. Veuillez le vérifier.",
+      "found": "Adresse trouvée.",
+      "notFound": "Nous ne trouvons pas cette adresse. Veuillez vérifier la rue, le numéro et le code postal."
+    }
   },
   "Success": {
     "title": "Merci pour votre commande",
@@ -1482,7 +1513,14 @@
       "Livraison en Belgique & aux Pays-Bas"
     ],
     "questions": "Une question sur votre commande ?",
-    "contact": "Contactez-nous à info@carpetz.be"
+    "contact": "Contactez-nous à info@carpetz.be",
+    "designNext": "Nous nous mettons immédiatement au travail sur votre paillasson design. Vous recevez aussi une confirmation par e-mail.",
+    "designSteps": [
+      "Paiement reçu",
+      "Votre paillasson est fabriqué sur mesure",
+      "Livraison en Belgique & aux Pays-Bas"
+    ],
+    "previewAlt": "Votre tapis commandé"
   },
   "Legal": {
     "terms": {
@@ -1547,15 +1585,22 @@
   },
   "Checkout": {
     "invalidConfig": "Configuration de produit non valide",
-    "productName": "Tapis logo sur mesure",
     "invoiceLine": "Tapis logo sur mesure {width} x {height} cm",
     "shippingLine": "Frais de livraison",
     "missingFields": "Toutes les coordonnées obligatoires n’ont pas été complétées.",
-    "vatExemptNote": "Exonération de TVA en vertu de l’article 39bis du Code de la TVA – livraison intracommunautaire"
+    "vatExemptNote": "Exonération de TVA en vertu de l’article 39bis du Code de la TVA – livraison intracommunautaire",
+    "productNameDesign": "Paillasson design {name} – {color}",
+    "productNameLogomat": "Tapis logo {type}",
+    "descBorder": "avec bordure en caoutchouc",
+    "descNoBorder": "sans bordure",
+    "descRecess": "encastré",
+    "descTpe": "sans PVC",
+    "descQuantity": "{quantity} pièces",
+    "submitNote": "Votre tapis est fabriqué sur mesure, spécialement pour vous. Après votre paiement, vous recevez immédiatement une confirmation par e-mail.",
+    "invoiceLineDesign": "{title}, {size}"
   },
   "OrderEmail": {
     "subject": "Merci pour votre commande {orderNumber}",
-    "uspBar": "✓ Haute qualité à prix juste   |   ✓ Paiement sécurisé   |   ✓ Livraison fiable",
     "heading": "Merci pour votre commande !",
     "greeting": "Bonjour {name},",
     "greetingFallback": "Bonjour,",
@@ -1569,20 +1614,24 @@
     "designTitle": "Votre design / épreuve choisi(e) :",
     "designAlt": "Épreuve de votre tapis logo",
     "nextTitle": "Et maintenant ?",
-    "nextText": "Dans les prochains jours ouvrables, vous recevrez par e-mail une épreuve numérique définitive (BAT).",
-    "productionText": "La production de votre tapis ne démarre qu’après votre validation de cette épreuve.",
+    "nextText": "Dans les prochains jours ouvrables, nous vous envoyons par e-mail une épreuve numérique (BAT) de votre tapis.",
+    "productionText": "Dès que vous la validez, nous lançons la production.",
     "regards": "Bien cordialement,",
     "team": "L’équipe Carpetz",
     "website": "Site web",
     "customerService": "Service clientèle",
     "terms": "Conditions",
     "rights": "Tous droits réservés.",
-    "attachmentName": "epreuve-tapis-logo.png",
     "subtotalExcl": "Total hors TVA :",
     "vat": "TVA ({percent} %) :",
     "totalPaid": "Total payé :",
     "vatExemptNote": "Exonération de TVA en vertu de l’article 39bis du Code de la TVA – livraison intracommunautaire",
-    "vatNumber": "Numéro de TVA :"
+    "vatNumber": "Numéro de TVA :",
+    "matTypeDesign": "Paillasson design :",
+    "designTitleDesign": "Votre paillasson design :",
+    "designAltDesign": "Aperçu de votre paillasson design",
+    "nextTextDesign": "Nous fabriquons maintenant votre paillasson sur mesure, spécialement pour vous.",
+    "productionTextDesign": "Une question sur votre commande ? Écrivez-nous à info@carpetz.be."
   },
   "TextEditor": {
     "intro": "Ajoutez un nom, un slogan ou un message à votre tapis. Faites glisser le texte sur l’aperçu jusqu’à l’emplacement souhaité.",
@@ -2943,7 +2992,9 @@
       "size": "Indiquez vos dimensions",
       "border": "Bordure en caoutchouc",
       "colorWithValue": "Choisissez votre couleur : {color}",
-      "pattern": "Taille du motif"
+      "pattern": "Taille du motif",
+      "placement": "Pose",
+      "backing": "Dossier"
     },
     "standardSize": "{depth} × {width} cm",
     "customSize": "Dimensions personnalisées",
@@ -2956,7 +3007,6 @@
     "borderHint": "Une bordure en caoutchouc tout autour maintient le tapis encore mieux en place.",
     "previewWidth": "{width} cm",
     "previewDepth": "{depth} cm",
-    "sampleCta": "{free, select, true {Échantillon gratuit de ce design} other {Échantillon de ce design}}",
     "colorAria": "Coloris {color}",
     "orderDesign": "Paillasson design : {name} – {color}",
     "measure": {
@@ -2988,18 +3038,27 @@
       "message": "Je souhaite recevoir {free, select, true {des échantillons gratuits} other {des échantillons}} de : {items}. Adresse de livraison : {address}.",
       "selectAria": "Échantillon de {name} coloris {color}"
     },
-    "summary": {
-      "title": "Votre paillasson design",
-      "matType": "Qualité",
-      "unitPrice": "Prix du paillasson"
-    },
     "repeatLabel": "{axis, select, y {Hauteur} other {Largeur}} d’une répétition (cm)",
-    "repeatHelp": "Une répétition est le motif qui revient à chaque fois, par exemple un losange ou une vague. Choisissez un chiffre plus petit pour un motif plus fin avec davantage de répétitions, ou un chiffre plus grand pour un motif plus grand et plus marqué. Le motif part toujours du centre de votre tapis et se prolonge jusqu’aux bords. Si vous choisissez d’autres dimensions, le motif garde la même taille : vous en voyez simplement plus ou moins. L’aperçu ci-dessous vous montre immédiatement le résultat.",
-    "repeatLimits": "Entre {min, number} et {max, number} cm. Par défaut : {default, number} cm.",
-    "repeatReset": "Revenir à la taille par défaut ({default, number} cm)",
     "orderDesignPattern": "Paillasson design : {name} – {color}, répétition {repeat, number} cm",
     "liveView": "Votre tapis",
     "repeatIntro": "Choisissez la taille du motif sur votre tapis.",
-    "repeatMore": "Qu’est-ce qu’une répétition ?"
+    "price": {
+      "from": "À partir de {price}",
+      "fromNote": "TVA et livraison comprises · parcourez toutes les étapes pour voir votre prix total",
+      "total": "Prix total :",
+      "totalNote": "TVA et livraison comprises"
+    },
+    "finish": {
+      "floor": "Posé au sol",
+      "floorHint": "Il suffit de poser le tapis.",
+      "recess": "Encastré",
+      "recessHint": "Dans un encastrement ou entre deux murs : commandez 3 cm de plus que l’ouverture et recoupez le tapis sur place.",
+      "recessNoBorder": "Un tapis encastré est livré sans bordure en caoutchouc.",
+      "vinyl": "Vinyle",
+      "vinylHint": "Dossier antidérapant robuste, adapté à la plupart des sols.",
+      "tpe": "Sans PVC",
+      "tpeHint": "Sans plastifiants. Le meilleur choix sur un sol en vinyle, en PVC ou coulé, qui risquerait sinon de se décolorer."
+    },
+    "repeatValue": "{value, number} cm"
   }
 }

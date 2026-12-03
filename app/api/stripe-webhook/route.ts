@@ -66,6 +66,10 @@ export async function POST(request: Request) {
       const tCheckout = await getTranslations({ locale, namespace: "Checkout" });
       const t = await getTranslations({ locale, namespace: "OrderEmail" });
       const site = `https://www.carpetz.be/${locale}`;
+      // Design deurmat: geen proefdruk; maat zoals in de configurator (diepte × breedte).
+      const isDesign = data.productKind === "design";
+      const designTitle = String(data.productTitle ?? "");
+      const sizeText = isDesign ? `${data.height} × ${data.width} cm` : `${data.width} × ${data.height} cm`;
 
       // Btw-behandeling zoals bepaald (en via VIES gecontroleerd) bij de checkout.
       const isIntraCommunity = data.vatTreatment === "reverse_charge";
@@ -141,7 +145,10 @@ export async function POST(request: Request) {
         {
           Quantity: 1,
           UnitPriceExcl: productExcl,
-          Description: tCheckout("invoiceLine", { width: data.width, height: data.height }),
+          Description:
+            isDesign && designTitle
+              ? tCheckout("invoiceLineDesign", { title: designTitle, size: sizeText })
+              : tCheckout("invoiceLine", { width: data.width, height: data.height }),
           VATPercentage: vatPercent,
         },
         {
@@ -188,6 +195,9 @@ export async function POST(request: Request) {
           <p><strong>${data.company ? "Factuuradres" : "Leveringsadres"}:</strong> ${esc(data.street)}, ${esc(data.postalCode)} ${esc(data.city)}, ${esc(data.country)}</p>
           ${data.deliveryStreet ? `<p><strong>Leveringsadres:</strong> ${esc(data.deliveryStreet)}, ${esc(data.deliveryPostalCode)} ${esc(data.deliveryCity)}, ${esc(data.deliveryCountry)}</p>` : ""}
           <p><strong>Afmeting:</strong> ${data.width} × ${data.height} cm</p>
+          <p><strong>Rubberen rand:</strong> ${data.rubberBorder === "true" ? "ja" : "nee"}</p>
+          <p><strong>Plaatsing:</strong> ${data.placement === "frame" ? "in een uitsparing / tussen muren (klant snijdt zelf op maat)" : "los op de vloer"}</p>
+          <p><strong>Onderzijde:</strong> ${data.backing === "tpe" ? "weekmakervrij (TPE-backing, PVC-vrij)" : "standaard vinyl"}</p>
           <p><strong>Aantal:</strong> ${data.quantity}</p>
           ${data.customTexts ? `<p><strong>Eigen tekst:</strong> ${esc(data.customTexts)}</p>` : ""}
           <p><strong>Totaal excl. btw:</strong> €${(productExcl + shippingExcl).toFixed(2)}</p>
@@ -224,10 +234,12 @@ export async function POST(request: Request) {
                 <td align="center">
                   <table border="0" cellpadding="0" cellspacing="0" width="600" style="background-color: #ffffff; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
                     
-                    <!-- USP Header Bar -->
+                    <!-- Geanimeerd logo (achtergrond = kleur van de GIF) -->
                     <tr>
-                      <td style="background-color: #C69C4D; color: #ffffff; padding: 10px 20px; font-size: 11px; font-weight: bold; text-align: center;">
-                        ${t("uspBar").replace(/ {3}/g, " &nbsp;&nbsp;")}
+                      <td align="center" style="background-color: #f3f1ed; padding: 18px 20px;">
+                        <a href="${site}" style="text-decoration: none;">
+                          <img src="${SITE_URL}/images/email/carpetz-logo-animatie.gif" width="240" height="64" alt="Carpetz" style="display: block; width: 240px; height: 64px; border: 0;" />
+                        </a>
                       </td>
                     </tr>
 
@@ -256,8 +268,8 @@ export async function POST(request: Request) {
                             <td style="padding: 10px 0; font-size: 14px; font-weight: bold; color: #333333; text-align: right; width: 60%;">${data.orderNumber}</td>
                           </tr>
                           <tr>
-                            <td style="padding: 10px 0; font-size: 14px; color: #666666; border-top: 1px solid #f0f0f0;">${t("matType")}</td>
-                            <td style="padding: 10px 0; font-size: 14px; font-weight: bold; color: #333333; text-align: right; border-top: 1px solid #f0f0f0;">${t("customSize", { width: data.width, height: data.height })}</td>
+                            <td style="padding: 10px 0; font-size: 14px; color: #666666; border-top: 1px solid #f0f0f0;">${isDesign ? t("matTypeDesign") : t("matType")}</td>
+                            <td style="padding: 10px 0; font-size: 14px; font-weight: bold; color: #333333; text-align: right; border-top: 1px solid #f0f0f0;">${isDesign && designTitle ? `${esc(designTitle)}, ${sizeText}` : t("customSize", { width: data.width, height: data.height })}</td>
                           </tr>
                           <tr>
                             <td style="padding: 10px 0; font-size: 14px; color: #666666; border-top: 1px solid #f0f0f0;">${t("quantity")}</td>
@@ -290,22 +302,23 @@ export async function POST(request: Request) {
                         ${data.previewUrl ? `
                           <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 25px;">
                             <tr>
-                              <td style="font-size: 14px; font-weight: bold; padding-bottom: 8px; color: #333333;">${t("designTitle")}</td>
+                              <td style="font-size: 14px; font-weight: bold; padding-bottom: 8px; color: #333333;">${isDesign ? t("designTitleDesign") : t("designTitle")}</td>
                             </tr>
                             <tr>
                               <td align="center" style="background-color: #f0f0f0; border: 1px dashed #cccccc; border-radius: 6px; padding: 15px;">
-                                <img src="${data.previewUrl}" alt="${t("designAlt")}" style="max-width: 100%; height: auto; max-height: 220px; display: block; border-radius: 4px;" />
+                                <img src="${data.previewUrl}" alt="${isDesign ? t("designAltDesign") : t("designAlt")}" style="max-width: 100%; height: auto; max-height: 220px; display: block; border-radius: 4px;" />
                               </td>
                             </tr>
                           </table>
                         ` : ''}
 
                         <!-- Info Box over volgende stappen -->
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fcf8f0; border-left: 4px solid #C69C4D; border-radius: 0 4px 4px 0; margin-bottom: 25px;">
+                        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fcf8f0; border-left: 4px solid #C69C4D; border-radius: 0 4px 4px 0; margin: 30px 0;">
                           <tr>
-                            <td style="padding: 15px; font-size: 13px; line-height: 1.5; color: #555555;">
-                              <p style="margin: 0 0 8px 0;"><strong>✅ ${t("nextTitle")}</strong> ${t("nextText")}</p>
-                              <p style="margin: 0;"><strong>✅</strong> ${t("productionText")}</p>
+                            <td style="padding: 18px 20px; font-size: 14px; line-height: 1.6; color: #555555;">
+                              <p style="margin: 0 0 6px 0; font-weight: bold; color: #333333;">${t("nextTitle")}</p>
+                              <p style="margin: 0 0 6px 0;">${isDesign ? t("nextTextDesign") : t("nextText")}</p>
+                              <p style="margin: 0;">${isDesign ? t("productionTextDesign") : t("productionText")}</p>
                             </td>
                           </tr>
                         </table>
@@ -342,9 +355,6 @@ export async function POST(request: Request) {
           </body>
           </html>
         `,
-        attachments: imageBuffer
-          ? [{ filename: t("attachmentName"), content: imageBuffer }]
-          : [],
       });
 
       // Markeer als afgehandeld, zodat een herhaald event niets opnieuw verstuurt.

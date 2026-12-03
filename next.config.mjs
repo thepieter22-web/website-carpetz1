@@ -13,6 +13,8 @@ const nextConfig = {
     // Afbeeldingen automatisch verkleinen tot schermformaat en als AVIF/WebP leveren (grote winst op mobiel).
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Voorvertoning van de bestelde mat (Vercel Blob), o.a. op de bedankpagina.
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
   },
   async redirects() {
     // Franse pagina's kregen een Franse URL: oude adressen blijvend (301) doorsturen.

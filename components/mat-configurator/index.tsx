@@ -20,7 +20,7 @@ import { PriceCalculator } from "./price-calculator"
 import { MobileOrderBar } from "./mobile-order-bar"
 import { TextEditor } from "./text-editor"
 import { DEFAULT_FONT_ID, getMatFont } from "@/lib/mat-fonts"
-import { saveOrderAsset } from "@/lib/order-assets"
+import { readOrderAsset, saveOrderAsset } from "@/lib/order-assets"
 import { STANDARD_SIZES, type MatConfig, type MatText, MAT_COLORS, TEXT_LIMITS } from "@/lib/mat-config"
 import { SIGNATURE_COLORS } from "@/lib/signature-colors"
 import { useSearchParams } from "next/navigation"
@@ -110,6 +110,24 @@ export function MatConfigurator() {
       setLogoImage(null)
     }
   }, [config.logo.dataUrl])
+
+  // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): de bewaarde configuratie en het logo terugzetten.
+  useEffect(() => {
+    if (searchParams.get("wijzig") !== "1") return
+    try {
+      const saved = JSON.parse(readOrderAsset("matConfig") || "null")
+      if (!saved?.config) return
+      const dataUrl = readOrderAsset("matLogo") || null
+      const restored: MatConfig = { ...DEFAULT_CONFIG, ...saved.config, logo: { ...DEFAULT_CONFIG.logo, ...saved.config.logo, file: null, dataUrl } }
+      setConfig(restored)
+      setIndoorSubtype(restored.indoorSubtype)
+      setOutdoorSubtype(restored.outdoorSubtype)
+      setVisibleTypeBlock(restored.type)
+      if (saved.logoInfo) setLogoInfo(saved.logoInfo)
+      if (typeof saved.maxStep === "number") setMaxStepReached(saved.maxStep)
+      if (typeof saved.step === "number") setCurrentStep(saved.step)
+    } catch {}
+  }, [searchParams])
 
   useEffect(() => {
     const typeParam = searchParams.get("type")
@@ -241,6 +259,17 @@ export function MatConfigurator() {
     }
     // Geen patroonmat: geen drukbestand van een eerder bekeken design meesturen.
     saveOrderAsset("matPrint", "")
+    saveOrderAsset("matSummary", JSON.stringify({ kind: "logomat" }))
+    // Volledige configuratie (zonder het logobestand zelf), zodat "Wijzig je ontwerp" in de winkelwagen alles terugzet.
+    saveOrderAsset(
+      "matConfig",
+      JSON.stringify({
+        config: { ...config, logo: { ...config.logo, file: null, dataUrl: null } },
+        logoInfo,
+        step: currentStep,
+        maxStep: maxStepReached,
+      })
+    )
 
     // Eigen teksten (inhoud, lettertype, kleur) voor de productie en de proefdruk.
     saveOrderAsset(
@@ -272,7 +301,7 @@ export function MatConfigurator() {
     })
 
     router.push(`/cart?${params.toString()}`)
-  }, [config, router])
+  }, [config, router, logoInfo, currentStep, maxStepReached])
 
   const parseEuroAmount = (value: string): number | null => {
     if (!value) return null

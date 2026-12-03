@@ -3,17 +3,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { Link, useRouter } from '@/navigation'
+import { ArrowRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useRouter } from '@/navigation'
 import { cn } from '@/lib/utils'
 import { saveOrderAsset } from '@/lib/order-assets'
-import { PriceCalculator } from '@/components/mat-configurator/price-calculator'
 import { MobileOrderBar } from '@/components/mat-configurator/mobile-order-bar'
+import { getPriceSummary } from '@/components/mat-configurator/price-calculator'
+import { MatArViewer } from '@/components/mat-configurator/mat-ar-viewer'
+import { PRICING, type Backing, type Placement } from '@/lib/mat-config'
+import { usePriceFormatter } from '@/lib/format'
 import { MeasureDialog } from './measure-dialog'
 import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_TILES, DESIGN_MAT_REPEATS, PATTERN_REPEAT_VERTICAL } from '@/lib/design-mat-crops'
 import { drawRubberBorder } from '@/lib/rubber-border'
 import {
   DESIGN_MAT_LIMITS,
-  DESIGN_MAT_SAMPLES,
   DESIGN_MAT_SIZES,
   PATTERN_PHOTO_WIDTH_CM,
   designMatConfig,
@@ -22,9 +26,14 @@ import {
 
 /** Breedte van de rubberen rand (20 mm, zoals bij de logomat). */
 const BORDER_CM = 2
-/** Grootste voorgestelde maat (rechtop); bepaalt de schaal van de voorvertoning (vult het kader). */
-const REF_W = Math.max(...DESIGN_MAT_SIZES.map((s) => Math.min(s.width, s.depth)))
-const REF_H = Math.max(...DESIGN_MAT_SIZES.map((s) => Math.max(s.width, s.depth)))
+/**
+ * Schaal van de voorvertoning: 60 × 90 cm (rechtop) vult het kader net, zodat de kleinere maten groot genoeg
+ * in beeld komen. Grotere maten (80 × 120, eigen maat) worden verkleind tot ze passen (zie `fit`).
+ */
+const REF_W = 60
+const REF_H = 90
+/** Hoogte van de prijsbalk bovenaan het voorvertoningskader. */
+const PRICE_BAR_PX = 48
 /** Patroonmatten: hoeveel kleiner/groter dan standaard de klant de herhaling mag maken. */
 const REPEAT_SCALE = { min: 0.4, max: 2.5 } as const
 const REPEAT_CM = { min: 2, max: 80 } as const
@@ -52,6 +61,7 @@ const inputClass =
 
 export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   const t = useTranslations('DesignMatsUi')
+  const tPrice = useTranslations('PriceCalculator')
   const router = useRouter()
   const [colorIndex, setColorIndex] = useState(0)
   // Linkerkader: de live voorvertoning ('live') of een productfoto (index).
@@ -59,8 +69,15 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   const [sizeIndex, setSizeIndex] = useState<number | 'custom'>(0)
   const [custom, setCustom] = useState({ width: '100', depth: '60' })
   const [rubberBorder, setRubberBorder] = useState(false)
+  const [placement, setPlacement] = useState<Placement>('floor')
+  const [backing, setBacking] = useState<Backing>('vinyl')
   // Patroonmatten: breedte van 1 herhaling in cm, als tekst ('' = standaardgrootte van het design).
   const [repeatInput, setRepeatInput] = useState('')
+  // Stappen die de klant zelf gekozen heeft (ook een klik op de al geselecteerde keuze telt).
+  // Pas als alle stappen gekozen zijn, toont het kader de totaalprijs i.p.v. de vanaf-prijs.
+  const [chosen, setChosen] = useState({ color: false, size: false, border: false, placement: false, backing: false })
+  const choose = (step: keyof typeof chosen) => setChosen((c) => (c[step] ? c : { ...c, [step]: true }))
+  const formatPrice = usePriceFormatter()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const boxRef = useRef<HTMLDivElement | null>(null)
   const [box, setBox] = useState({ width: 0, height: 0 })
@@ -83,7 +100,14 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   if (sizeIndex === 'custom' && customValid) lastValid.current = { width: customWidth, depth: customDepth }
   const size = sizeIndex === 'custom' ? lastValid.current : DESIGN_MAT_SIZES[sizeIndex]
 
-  const config = useMemo(() => designMatConfig(size.width, size.depth, rubberBorder), [size.width, size.depth, rubberBorder])
+  const config = useMemo(
+    () => designMatConfig(size.width, size.depth, rubberBorder, placement, backing),
+    [size.width, size.depth, rubberBorder, placement, backing],
+  )
+  // Vanaf- en totaalprijs = de mat zoals ze nu gekozen is, incl. btw en verzending (zelfde bedrag als het prijsoverzicht).
+  const { finalTotal } = getPriceSummary(config)
+  const complete = Object.values(chosen).every(Boolean) && (sizeIndex !== 'custom' || customValid)
+  const tpeSurcharge = Math.round(PRICING.backing.tpe * (1 + PRICING.vat) * 100) / 100
 
   // Productfoto inladen voor de voorvertoning; enkel opnieuw bij een andere kleur.
   const crop = DESIGN_MAT_CROPS[`${design.slug}-${color.id}`]
@@ -126,7 +150,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
   // Alle maten op dezelfde schaal (px per cm), zodat de rubberen boord van 2 cm overal even breed
   // is en een grotere mat ook groter oogt. De grootste voorgestelde maat vult het kader.
   const fitW = Math.max(80, box.width - 56) // kader min. binnenmarge en het maatlabel opzij
-  const fitH = Math.max(80, box.height - 52) // idem, met het maatlabel onderaan
+  const fitH = Math.max(80, box.height - 52 - PRICE_BAR_PX) // idem, met het maatlabel onderaan en de prijs bovenaan
   const pxPerCm = Math.min(fitW / REF_W, fitH / REF_H)
   // Een grote eigen maat wordt verkleind tot ze past.
   const fit = Math.min(1, fitW / (previewW * pxPerCm), fitH / (previewH * pxPerCm))
@@ -191,10 +215,42 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
     if (rubberBorder) drawRubberBorder(ctx, W, H, BORDER_CM * res)
   }, [loaded, color.image, crop, repeat, repeatCm, boxWidth, cssW, previewW, previewH, rubberBorder])
 
+  // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): alle keuzes uit de link herstellen.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    if (q.get('wijzig') !== '1') return
+    const ci = design.colors.findIndex((c) => c.id === q.get('kleur'))
+    if (ci >= 0) setColorIndex(ci)
+    const w = Number(q.get('b'))
+    const d = Number(q.get('d'))
+    if (inRange(w) && inRange(d)) {
+      const si = DESIGN_MAT_SIZES.findIndex((s) => s.width === w && s.depth === d)
+      if (si >= 0) setSizeIndex(si)
+      else {
+        setCustom({ width: String(w), depth: String(d) })
+        setSizeIndex('custom')
+      }
+    }
+    const frame = q.get('plaatsing') === 'frame'
+    setPlacement(frame ? 'frame' : 'floor')
+    setRubberBorder(!frame && q.get('rand') === '1')
+    setBacking(q.get('onderzijde') === 'tpe' ? 'tpe' : 'vinyl')
+    if (q.get('herhaling')) setRepeatInput(q.get('herhaling') ?? '')
+    setChosen({ color: true, size: true, border: true, placement: true, backing: true })
+    // Enkel bij het openen van de pagina.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const handleOrder = useCallback(() => {
     const canvas = canvasRef.current
     if (canvas) saveOrderAsset('matPreview', canvas.toDataURL('image/png'))
     saveOrderAsset('matLogo', '')
+    saveOrderAsset('matConfig', '')
+    // Wat de winkelwagen toont (naam, kleur, patroon) en waarmee "Wijzig je ontwerp" alles terugzet.
+    saveOrderAsset(
+      'matSummary',
+      JSON.stringify({ kind: 'design', slug: design.slug, name: design.name, color: colorLabel, colorId: color.id, repeat: isPattern ? repeatCm : null }),
+    )
     // Patroonmat: design en herhaling gaan mee, zodat de bestelmail (intern) naar het drukbestand linkt.
     const printKey = `${design.slug}-${color.id}`
     saveOrderAsset('matPrint', isPattern && DESIGN_MAT_PRINT_TILES[printKey] ? JSON.stringify({ design: printKey, repeat: repeatCm }) : '')
@@ -223,6 +279,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
       colorCode: config.colorCode,
       placement: config.placement,
       rubberBorder: String(config.rubberBorder),
+      backing: config.backing ?? 'vinyl',
     })
     router.push(`/cart?${params.toString()}`)
   }, [config, design.name, design.slug, color.id, colorLabel, isPattern, repeatCm, router, t])
@@ -235,7 +292,30 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
           ref={boxRef}
           className="relative h-[26svh] min-h-44 overflow-hidden rounded-sm border border-border bg-secondary/40 sm:h-[24rem] lg:aspect-square lg:h-auto lg:max-h-[calc(100svh-13rem)]"
         >
-          <div className="absolute inset-0 flex items-center justify-center gap-2 p-3" aria-hidden={view !== 'live'}>
+          {/* Prijs bovenaan het kader: vanaf-prijs tot alle stappen gekozen zijn, daarna de totaalprijs. */}
+          <div
+            className="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-background/85 px-3 backdrop-blur-sm sm:px-4"
+            style={{ height: PRICE_BAR_PX }}
+            aria-live="polite"
+          >
+            {complete ? (
+              <>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-sm font-semibold">{t('price.total')}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground sm:text-xs">{t('price.totalNote')}</span>
+                </span>
+                <span className="shrink-0 text-lg font-bold text-primary sm:text-xl">{formatPrice(finalTotal)}</span>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-sm font-semibold">{t('price.from', { price: formatPrice(finalTotal) })}</span>
+                  <span className="block truncate text-[11px] text-muted-foreground sm:text-xs">{t('price.fromNote')}</span>
+                </span>
+              </>
+            )}
+          </div>
+          <div className="absolute inset-0 flex items-center justify-center gap-2 p-3" style={{ paddingTop: PRICE_BAR_PX }} aria-hidden={view !== 'live'}>
             <span className="text-xs font-medium text-muted-foreground [writing-mode:vertical-rl] rotate-180">
               {t('previewDepth', { depth: previewH })}
             </span>
@@ -294,6 +374,14 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
             </li>
           ))}
         </ul>
+        {/* Op groot scherm onder de voorvertoning; op smartphone/tablet zit 3D/AR in de bestelbalk en het prijsoverzicht. */}
+        <div className="mt-4 hidden space-y-3 lg:block">
+          <MatArViewer config={config} />
+          <Button className="min-h-11 w-full bg-[#C69C4D] text-base text-white hover:bg-[#B88D3C]" onClick={handleOrder}>
+            {tPrice('order')}
+            <ArrowRight className="ml-2 size-4" />
+          </Button>
+        </div>
       </div>
 
       {/* Info + configurator */}
@@ -340,6 +428,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
                   key={c.id}
                   type="button"
                   onClick={() => {
+                    choose('color')
                     setColorIndex(i)
                     setView((v) => (v === 'live' ? 'live' : 0))
                   }}
@@ -363,11 +452,17 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
             </legend>
             <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {DESIGN_MAT_SIZES.map((s, i) => (
-                <button key={i} type="button" onClick={() => setSizeIndex(i)} aria-pressed={sizeIndex === i} className={choice(sizeIndex === i)}>
+                <button key={i} type="button" onClick={() => {
+                    choose('size')
+                    setSizeIndex(i)
+                  }} aria-pressed={sizeIndex === i} className={choice(sizeIndex === i)}>
                   {t('standardSize', { depth: s.depth, width: s.width })}
                 </button>
               ))}
-              <button type="button" onClick={() => setSizeIndex('custom')} aria-pressed={sizeIndex === 'custom'} className={choice(sizeIndex === 'custom')}>
+              <button type="button" onClick={() => {
+                  choose('size')
+                  setSizeIndex('custom')
+                }} aria-pressed={sizeIndex === 'custom'} className={choice(sizeIndex === 'custom')}>
                 {t('customSize')}
               </button>
             </div>
@@ -408,50 +503,21 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
                 {t('steps.pattern')}
               </legend>
               <p className="mt-1 text-sm text-muted-foreground">{t('repeatIntro')}</p>
-              <label htmlFor="repeat-cm" className="mt-3 block text-sm font-medium">
+              <label htmlFor="repeat-cm" className="mt-3 flex items-baseline justify-between gap-3 text-sm font-medium">
                 {t('repeatLabel', { axis: repeatAxis })}
+                <span className="tabular-nums text-muted-foreground">{t('repeatValue', { value: repeatCm })}</span>
               </label>
-              <div className="mt-1 grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3">
-                <input
-                  id="repeat-cm"
-                  type="number"
-                  inputMode="decimal"
-                  min={repeatMin}
-                  max={repeatMax}
-                  step={0.5}
-                  value={repeatInput === '' ? String(repeatDefault) : repeatInput}
-                  onChange={(e) => setRepeatInput(e.target.value)}
-                  aria-invalid={!repeatValid}
-                  className={inputClass}
-                />
-                <input
-                  type="range"
-                  min={repeatMin}
-                  max={repeatMax}
-                  step={0.5}
-                  value={repeatCm}
-                  onChange={(e) => setRepeatInput(e.target.value)}
-                  aria-label={t('repeatLabel', { axis: repeatAxis })}
-                  className="h-12 w-full cursor-pointer accent-accent"
-                />
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-4">
-                <p className={cn('text-xs', repeatValid ? 'text-muted-foreground' : 'text-destructive')} role={repeatValid ? undefined : 'alert'}>
-                  {t('repeatLimits', { min: repeatMin, max: repeatMax, default: repeatDefault })}
-                </p>
-                {repeatInput !== '' && repeatCm !== repeatDefault && (
-                  <button type="button" onClick={() => setRepeatInput('')} className="min-h-12 text-xs font-medium text-accent underline underline-offset-4">
-                    {t('repeatReset', { default: repeatDefault })}
-                  </button>
-                )}
-              </div>
-              <details className="group mt-1 text-sm">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-1.5 font-medium text-accent [&::-webkit-details-marker]:hidden">
-                  <span className="transition-transform group-open:rotate-90" aria-hidden="true">›</span>
-                  {t('repeatMore')}
-                </summary>
-                <p className="pb-1 leading-relaxed text-muted-foreground text-pretty">{t('repeatHelp')}</p>
-              </details>
+              <input
+                id="repeat-cm"
+                type="range"
+                min={repeatMin}
+                max={repeatMax}
+                step={0.5}
+                value={repeatCm}
+                onChange={(e) => setRepeatInput(e.target.value)}
+                aria-valuetext={t('repeatValue', { value: repeatCm })}
+                className="h-12 w-full cursor-pointer accent-accent"
+              />
             </fieldset>
           )}
 
@@ -461,29 +527,104 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
               {t('steps.border')}
             </legend>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setRubberBorder(false)} aria-pressed={!rubberBorder} className={choice(!rubberBorder)}>
+              <button type="button" onClick={() => {
+                  choose('border')
+                  setRubberBorder(false)
+                }} aria-pressed={!rubberBorder} className={choice(!rubberBorder)}>
                 {t('borderNo')}
               </button>
-              <button type="button" onClick={() => setRubberBorder(true)} aria-pressed={rubberBorder} className={choice(rubberBorder)}>
+              <button
+                type="button"
+                onClick={() => {
+                  choose('border')
+                  setRubberBorder(true)
+                }}
+                disabled={placement === 'frame'}
+                aria-pressed={rubberBorder}
+                className={cn(choice(rubberBorder), 'disabled:cursor-not-allowed disabled:opacity-50')}
+              >
                 {t('borderYes')}
               </button>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">{t('borderHint')}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{placement === 'frame' ? t('finish.recessNoBorder') : t('borderHint')}</p>
           </fieldset>
 
-          <PriceCalculator
-            id="order-summary"
-            config={config}
-            onOrder={handleOrder}
-            labels={{ title: t("summary.title"), matType: t("summary.matType"), unitPrice: t("summary.unitPrice") }}
-          />
+          <fieldset>
+            <legend className="text-base font-semibold">
+              <span className="mr-2 text-accent">{isPattern && repeat ? 5 : 4}.</span>
+              {t('steps.placement')}
+            </legend>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  choose('placement')
+                  setPlacement('floor')
+                }}
+                aria-pressed={placement === 'floor'}
+                className={choice(placement === 'floor')}
+              >
+                {t('finish.floor')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  choose('placement')
+                  setPlacement('frame')
+                  // Ingebouwd: de klant snijdt de mat bij, dus zonder rubberen rand.
+                  setRubberBorder(false)
+                }}
+                aria-pressed={placement === 'frame'}
+                className={choice(placement === 'frame')}
+              >
+                {t('finish.recess')}
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">{placement === 'frame' ? t('finish.recessHint') : t('finish.floorHint')}</p>
+          </fieldset>
 
-          <Link
-            href={{ pathname: '/design-deurmatten', query: { staal: design.slug }, hash: 'stalen' }}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-sm border border-foreground/25 px-6 py-3 text-sm font-medium uppercase tracking-wide transition-colors hover:bg-foreground hover:text-background"
-          >
-            {t('sampleCta', { free: String(DESIGN_MAT_SAMPLES.free) })}
-          </Link>
+          <fieldset>
+            <legend className="text-base font-semibold">
+              <span className="mr-2 text-accent">{isPattern && repeat ? 6 : 5}.</span>
+              {t('steps.backing')}
+            </legend>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  choose('backing')
+                  setBacking('vinyl')
+                }}
+                aria-pressed={backing === 'vinyl'}
+                className={choice(backing === 'vinyl')}
+              >
+                {t('finish.vinyl')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  choose('backing')
+                  setBacking('tpe')
+                }}
+                aria-pressed={backing === 'tpe'}
+                className={choice(backing === 'tpe')}
+              >
+                {t('finish.tpe')} <span className="font-normal text-muted-foreground">+&nbsp;{formatPrice(tpeSurcharge)}</span>
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">{backing === 'tpe' ? t('finish.tpeHint') : t('finish.vinylHint')}</p>
+          </fieldset>
+
+          {/* Smartphone/tablet: 3D/AR en bestellen na de laatste stap (het prijsoverzicht staat in de winkelwagen).
+              Zodra dit blok in beeld komt, verdwijnt de vaste bestelbalk onderaan. */}
+          <div id="order-summary" className="space-y-3 lg:hidden">
+            <MatArViewer config={config} />
+            <Button className="min-h-11 w-full bg-[#C69C4D] text-base text-white hover:bg-[#B88D3C]" onClick={handleOrder}>
+              {tPrice('order')}
+              <ArrowRight className="ml-2 size-4" />
+            </Button>
+          </div>
+
         </div>
       </div>
 
@@ -491,3 +632,4 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
     </div>
   )
 }
+

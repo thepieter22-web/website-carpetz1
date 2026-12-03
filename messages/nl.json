@@ -1396,7 +1396,9 @@
     "delivery": "Levering",
     "total": "Totaal incl. btw",
     "order": "Bestelling plaatsen",
-    "euBusinessNote": "Bedrijf in Nederland? Met een geldig btw-nummer betaal je 0% btw."
+    "euBusinessNote": "Bedrijf in Nederland? Met een geldig btw-nummer betaal je 0% btw.",
+    "backing": "Onderzijde",
+    "backingTpe": "PVC-vrij"
   },
   "ArViewer": {
     "button": "Bekijk in 3D & AR",
@@ -1442,17 +1444,18 @@
     "vat": "Btw ({percent}%)",
     "total": "Totaal",
     "perks": [
-      "✅ Digitale proefdruk inbegrepen",
-      "✅ Productie na goedkeuring",
-      "✅ Levering in België & Nederland"
+      "Digitale proefdruk inbegrepen",
+      "Productie na goedkeuring",
+      "Levering in België & Nederland"
     ],
     "checkout": "Doorgaan naar afrekenen",
     "checkoutError": "Er ging iets mis bij het afrekenen.",
     "errors": {
       "required": "Vul dit veld in.",
       "invalidEmail": "Vul een geldig e-mailadres in (bv. naam@bedrijf.be).",
-      "invalidPhone": "Vul een geldig telefoonnummer in.",
-      "formIncomplete": "Vul alle verplichte velden in om verder te gaan."
+      "invalidPhone": "Vul een geldig telefoonnummer in, bv. 0470 12 34 56.",
+      "formIncomplete": "Vul alle verplichte velden in om verder te gaan.",
+      "invalidPostcode": "Vul een geldige postcode in (België: 4 cijfers, Nederland: 1234 AB)."
     },
     "countries": {
       "BE": "België",
@@ -1467,7 +1470,35 @@
       "invalid": "Dit btw-nummer is niet geldig volgens VIES: er wordt 21% btw aangerekend.",
       "unavailable": "Het btw-nummer kan nu niet gecontroleerd worden (VIES is onbereikbaar): er wordt 21% btw aangerekend."
     },
-    "vatExemptNote": "Vrijgesteld van btw op grond van art. 39bis WBTW – intracommunautaire levering"
+    "vatExemptNote": "Vrijgesteld van btw op grond van art. 39bis WBTW – intracommunautaire levering",
+    "yourMatDesign": "Jouw design deurmat",
+    "previewAltDesign": "Voorbeeld van je design deurmat",
+    "rubberBorder": "Rubberen rand",
+    "yes": "Ja",
+    "no": "Nee",
+    "placement": "Plaatsing",
+    "placementFloor": "Los op de vloer",
+    "placementRecess": "Ingebouwd",
+    "placementFrame": "Inbouwframe",
+    "backing": "Onderzijde",
+    "backingVinyl": "Vinyl",
+    "backingTpe": "PVC-vrij",
+    "edit": "Wijzig je ontwerp",
+    "productPriceIncl": "Prijs mat incl. btw",
+    "shippingIncl": "Verzending incl. btw",
+    "totalIncl": "Totaal incl. btw",
+    "vatIncluded": "waarvan {amount} btw ({percent}%)",
+    "viewSummary": "Bekijk overzicht",
+    "customNote": "Je mat wordt speciaal voor jou op maat gemaakt en kan daarom niet geruild of teruggestuurd worden.",
+    "termsNote": "Door verder te gaan, ga je akkoord met onze <terms>algemene voorwaarden</terms>.",
+    "questions": "Vragen? Bel ons: <tel>+32 488 23 65 81</tel>",
+    "phonePrefix": "Landcode",
+    "address": {
+      "pickCity": "Kies je gemeente:",
+      "unknownPostcode": "Deze postcode vinden we niet terug. Kijk ze even na.",
+      "found": "Adres gevonden.",
+      "notFound": "We vinden dit adres niet terug. Kijk straat, huisnummer en postcode even na."
+    }
   },
   "Success": {
     "title": "Bedankt voor je bestelling",
@@ -1482,7 +1513,14 @@
       "Levering in België & Nederland"
     ],
     "questions": "Heb je vragen over je bestelling?",
-    "contact": "Contacteer ons via info@carpetz.be"
+    "contact": "Contacteer ons via info@carpetz.be",
+    "designNext": "We gaan meteen aan de slag met je design deurmat. Je ontvangt ook een bevestiging per e-mail.",
+    "designSteps": [
+      "Betaling ontvangen",
+      "Je deurmat wordt op maat gemaakt",
+      "Levering in België & Nederland"
+    ],
+    "previewAlt": "Jouw bestelde mat"
   },
   "Legal": {
     "terms": {
@@ -1547,15 +1585,22 @@
   },
   "Checkout": {
     "invalidConfig": "Ongeldige productconfiguratie",
-    "productName": "Logomat op maat",
     "invoiceLine": "Logomat op maat {width} x {height} cm",
     "shippingLine": "Leveringskost",
     "missingFields": "Niet alle verplichte klantgegevens zijn ingevuld.",
-    "vatExemptNote": "Vrijgesteld van btw op grond van art. 39bis WBTW – intracommunautaire levering"
+    "vatExemptNote": "Vrijgesteld van btw op grond van art. 39bis WBTW – intracommunautaire levering",
+    "productNameDesign": "Design deurmat {name} – {color}",
+    "productNameLogomat": "Logomat {type}",
+    "descBorder": "met rubberen rand",
+    "descNoBorder": "zonder rand",
+    "descRecess": "ingebouwd",
+    "descTpe": "PVC-vrij",
+    "descQuantity": "{quantity} stuks",
+    "submitNote": "Je mat wordt speciaal voor jou op maat gemaakt. Na je betaling ontvang je meteen een bevestiging per e-mail.",
+    "invoiceLineDesign": "{title}, {size}"
   },
   "OrderEmail": {
     "subject": "Bedankt voor je bestelling {orderNumber}",
-    "uspBar": "✓ Hoge kwaliteit voor een scherpe prijs   |   ✓ Veilig betalen   |   ✓ Betrouwbare levering",
     "heading": "Bedankt voor je bestelling!",
     "greeting": "Beste {name},",
     "greetingFallback": "Beste klant,",
@@ -1569,20 +1614,24 @@
     "designTitle": "Jouw gekozen ontwerp / proefdruk:",
     "designAlt": "Proefdruk van je logomat",
     "nextTitle": "Wat gebeurt er nu?",
-    "nextText": "Binnen enkele werkdagen ontvang je van ons een definitieve digitale proefdruk per e-mail.",
-    "productionText": "De fysieke productie van je mat start pas nadat jij deze proefdruk hebt goedgekeurd.",
+    "nextText": "Binnen enkele werkdagen sturen we je per e-mail een digitale proefdruk van je mat.",
+    "productionText": "Zodra jij die goedkeurt, starten we de productie.",
     "regards": "Met vriendelijke groet,",
     "team": "Team Carpetz",
     "website": "Website",
     "customerService": "Klantenservice",
     "terms": "Voorwaarden",
     "rights": "Alle rechten voorbehouden.",
-    "attachmentName": "proefdruk-logomat.png",
     "subtotalExcl": "Totaal excl. btw:",
     "vat": "Btw ({percent}%):",
     "totalPaid": "Totaal betaald:",
     "vatExemptNote": "Vrijgesteld van btw op grond van art. 39bis WBTW – intracommunautaire levering",
-    "vatNumber": "Btw-nummer:"
+    "vatNumber": "Btw-nummer:",
+    "matTypeDesign": "Design deurmat:",
+    "designTitleDesign": "Jouw design deurmat:",
+    "designAltDesign": "Voorbeeld van je design deurmat",
+    "nextTextDesign": "We maken je deurmat nu speciaal voor jou op maat.",
+    "productionTextDesign": "Een vraag over je bestelling? Mail ons gerust via info@carpetz.be."
   },
   "TextEditor": {
     "intro": "Voeg een naam, slogan of boodschap toe aan je mat. Sleep de tekst op het voorbeeld naar de plek die jij wilt.",
@@ -2943,7 +2992,9 @@
       "size": "Geef je maat door",
       "border": "Rubberen rand",
       "colorWithValue": "Kies je kleur: {color}",
-      "pattern": "Grootte van het patroon"
+      "pattern": "Grootte van het patroon",
+      "placement": "Plaatsing",
+      "backing": "Onderzijde"
     },
     "standardSize": "{depth} × {width} cm",
     "customSize": "Eigen maat",
@@ -2956,7 +3007,6 @@
     "borderHint": "Een rubberen rand rondom houdt de mat extra mooi op haar plaats.",
     "previewWidth": "{width} cm",
     "previewDepth": "{depth} cm",
-    "sampleCta": "{free, select, true {Gratis staal van dit design} other {Staal van dit design}}",
     "colorAria": "Kleur {color}",
     "orderDesign": "Design deurmat: {name} – {color}",
     "measure": {
@@ -2988,18 +3038,27 @@
       "message": "Graag ontvang ik {free, select, true {gratis stalen} other {stalen}} van: {items}. Verzendadres: {address}.",
       "selectAria": "Staal van {name} in {color}"
     },
-    "summary": {
-      "title": "Jouw design deurmat",
-      "matType": "Kwaliteit",
-      "unitPrice": "Prijs deurmat"
-    },
     "repeatLabel": "{axis, select, y {Hoogte} other {Breedte}} van 1 herhaling (cm)",
-    "repeatHelp": "Eén herhaling is het motief dat telkens terugkomt, bijvoorbeeld één ruit of één golf. Kies een kleiner getal voor een fijner patroon met meer herhalingen, of een groter getal voor een groter, opvallender motief. Het patroon start altijd in het midden van je mat en loopt van daaruit door tot aan de randen. Kies je een andere maat, dan blijft het motief even groot: je ziet er gewoon meer of minder van. De voorvertoning hieronder toont meteen het resultaat.",
-    "repeatLimits": "Tussen {min, number} en {max, number} cm. Standaard: {default, number} cm.",
-    "repeatReset": "Terug naar standaard ({default, number} cm)",
     "orderDesignPattern": "Design deurmat: {name} – {color}, herhaling {repeat, number} cm",
     "liveView": "Jouw mat",
     "repeatIntro": "Kies hoe groot het motief op je mat komt.",
-    "repeatMore": "Wat is een herhaling?"
+    "price": {
+      "from": "Vanaf {price}",
+      "fromNote": "incl. btw & verzending · doorloop alle stappen voor je totaalprijs",
+      "total": "Totaalprijs:",
+      "totalNote": "Incl. btw & verzending"
+    },
+    "finish": {
+      "floor": "Los op de vloer",
+      "floorHint": "Leg de mat neer en klaar.",
+      "recess": "Ingebouwd",
+      "recessHint": "In een uitsparing of tussen muren: bestel 3 cm groter dan de opening en snijd de mat ter plaatse passend.",
+      "recessNoBorder": "Een ingebouwde mat leveren we zonder rubberen rand.",
+      "vinyl": "Vinyl",
+      "vinylHint": "Stevige antislip onderkant, geschikt voor de meeste vloeren.",
+      "tpe": "PVC-vrij",
+      "tpeHint": "Zonder weekmakers. De beste keuze op een vinyl-, pvc- of gietvloer, die anders kan verkleuren."
+    },
+    "repeatValue": "{value, number} cm"
   }
 }

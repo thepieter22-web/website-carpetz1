@@ -3,7 +3,7 @@
  * Hier staan enkel eigenschappen en foto's; alle teksten (beschrijving, kleurnamen) staan in
  * messages/*.json onder `DesignMats.designs` en `DesignMats.colors` (zoals MatTypes bij de logomatten).
  */
-import { calculatePrice, ORDER_LIMITS, PRICING, type MatConfig } from '@/lib/mat-config'
+import { calculatePrice, ORDER_LIMITS, PRICING, type MatConfig, type Backing, type Placement } from '@/lib/mat-config'
 
 /** 'pattern' = patroonmat: een herhalend motief dat op elke maat doorloopt (eigen filter in de collectie). */
 export type DesignMatStyle = 'pattern' | 'graphic' | 'botanical' | 'retro' | 'minimal' | 'playful'
@@ -150,12 +150,19 @@ export const DESIGN_MAT_LIMITS = ORDER_LIMITS.size
 export const DESIGN_MAT_SAMPLES = { max: 3, free: true } as const
 
 /** MatConfig voor de bestaande prijsberekening, het prijsoverzicht en de 3D/AR-weergave. */
-export function designMatConfig(width: number, depth: number, rubberBorder: boolean): MatConfig {
+export function designMatConfig(
+  width: number,
+  depth: number,
+  rubberBorder: boolean,
+  placement: Placement = 'floor',
+  backing: Backing = 'vinyl',
+): MatConfig {
   return {
     type: 'indoor',
     indoorSubtype: DESIGN_MAT_SUBTYPE,
     outdoorSubtype: 'grip',
-    placement: 'floor',
+    placement,
+    backing,
     // Altijd rechtop, zoals op de productfoto (de voorvertoning en de 3D-weergave volgen dit).
     orientation: 'portrait',
     rubberBorder,

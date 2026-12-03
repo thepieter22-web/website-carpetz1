@@ -116,6 +116,7 @@ export const PATTERN_REPEAT_VERTICAL = new Set(['lido'])
 export const DESIGN_MAT_PRINT_TILES: Record<string, [number, number, number, number, number]> = {
   'confetti-oranje': [705, 1410, 352.5, 1002, 1506],
   'confetti-lila': [705, 705, 352.5, 1002, 1506],
+  'confetti-perzik': [705, 1410, 352.5, 1002, 1506],
   'cubo-lila-bruin': [523, 302, 523, 1002, 1506],
   'cubo-rood-antraciet': [523, 302, 523, 1002, 1506],
   'cubo-koraal': [523, 302, 523, 1002, 1506],
