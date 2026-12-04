@@ -1,7 +1,7 @@
 import Stripe from "stripe";
-import Image from "next/image";
 import { getTranslations, unstable_setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
+import { UnrollPreview } from "@/components/design-mats/unroll-preview";
 import { SiteFooter } from "@/components/site-footer";
 
 // Leest het bestelnummer uit de URL: altijd per bezoek opbouwen, nooit vooraf.
@@ -59,22 +59,10 @@ export default async function SuccessPage({
             <p className="mt-4 font-medium text-[#C69C4D]">{t("orderNumber", { number: orderNumber })}</p>
             <p className="mt-2 text-muted-foreground">{isDesign ? t("designNext") : t("proofComing")}</p>
 
-            {/* De bestelde mat rolt uit (zelfde animatie als op de designpagina). */}
+            {/* De bestelde mat rolt uit (zelfde animatie als op de designpagina), zodra de foto geladen is. */}
             {previewUrl && (
               <div className="mt-8 flex justify-center pb-2">
-                <div className="mat-peek relative w-36 sm:w-44">
-                  <div className="mat-unroll-sheet relative overflow-hidden rounded-[4px] shadow-xl">
-                    <Image
-                      src={previewUrl}
-                      alt={t("previewAlt")}
-                      width={400}
-                      height={600}
-                      sizes="(min-width: 640px) 176px, 144px"
-                      className="block h-auto w-full"
-                    />
-                  </div>
-                  <div className="mat-unroll-roll absolute -inset-x-[3%]" />
-                </div>
+                <UnrollPreview src={previewUrl} alt={t("previewAlt")} />
               </div>
             )}
 

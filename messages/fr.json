@@ -164,7 +164,40 @@
     "title": "Tapis logo, tapis imprimé & tapis événementiel sur mesure",
     "description": "Carpetz conçoit et fabrique des tapis sur mesure qui mettent votre marque en avant, au sens propre. Des tapis logo et tapis imprimés aux tapis rouges sur mesure pour votre prochain salon ou événement — avec une livraison rapide en Belgique et aux Pays-Bas.",
     "cta1": "Créez votre tapis logo",
-    "cta2": "Calculez votre tapis imprimé"
+    "cta2": "Calculez votre tapis imprimé",
+    "carouselLabel": "Ce que Carpetz fabrique",
+    "pause": "Mettre le carrousel en pause",
+    "play": "Lancer le carrousel",
+    "goTo": "Aller à : {name}",
+    "tabs": {
+      "intro": "Sur mesure",
+      "logomats": "Tapis logo",
+      "designMats": "Paillassons design",
+      "event": "Tapis événementiel"
+    },
+    "logomats": {
+      "eyebrow": "Tapis logo",
+      "title": "Votre logo à l’entrée, dès le premier pas",
+      "description": "Créez votre tapis logo en ligne en quelques minutes : choisissez la taille, la couleur et la matière et voyez immédiatement le résultat. Vous recevez une épreuve numérique (BAT) gratuite avant la production.",
+      "cta": "Créez votre tapis logo",
+      "cta2": "Découvrir les tapis logo",
+      "stepColor": "Choisissez votre couleur",
+      "stepLogo": "Importez votre logo"
+    },
+    "designMats": {
+      "eyebrow": "Paillassons design",
+      "title": "Des paillassons au motif qui attire le regard",
+      "description": "Choisissez un motif et une couleur, définissez la taille et commandez directement. Fabriqués en 100 % polyamide avec un dessous antidérapant, livraison gratuite en Belgique et aux Pays-Bas.",
+      "cta": "Voir la collection",
+      "matAlt": "Paillasson design {name}, coloris {color}"
+    },
+    "event": {
+      "eyebrow": "Tapis événementiel",
+      "title": "Une entrée que personne n’oublie",
+      "description": "Tapis rouges, tapis imprimés et sols événementiels complets sur mesure, avec votre logo ou votre message. Livrés rapidement pour votre salon, gala ou fête.",
+      "cta": "Découvrir les tapis événementiels",
+      "cta2": "Demander un devis"
+    }
   },
   "UspTicker": {
     "label": "Pourquoi nos clients choisissent Carpetz",
@@ -1485,6 +1518,8 @@
     "backingTpe": "Sans PVC",
     "edit": "Modifier votre création",
     "productPriceIncl": "Prix du tapis TVA comprise",
+    "shippingFree": "Livraison",
+    "free": "Gratuite",
     "shippingIncl": "Livraison TVA comprise",
     "totalIncl": "Total TVA comprise",
     "vatIncluded": "dont {amount} de TVA ({percent} %)",
@@ -2664,7 +2699,7 @@
       "points": [
         "100 % polyamide avec un imprimé net et grand teint",
         "Excellente absorption de l’eau : retient les pas mouillés et la saleté",
-        "Dos antidérapant en caoutchouc",
+        "Dessous antidérapant au choix : vinyle ou sans PVC",
         "Tapis d’intérieur, pour le hall, l’entrée, la cuisine ou la porte arrière",
         "Entretien : aspirer, tamponner les taches à l’eau tiède"
       ],
@@ -2747,7 +2782,7 @@
       "paragraphs": [
         "Le paillasson est la première chose que voient vos visiteurs, et la dernière à laquelle on pense soi-même. Pourtant, un paillasson design fait immédiatement la différence dans votre hall ou votre entrée. Nos paillassons imprimés associent un design affirmé à l’efficacité d’un vrai tapis anti-salissures pour la maison : ils retiennent la saleté et les pas mouillés avant qu’ils n’entrent plus loin dans la maison.",
         "Chaque tapis est fabriqué à vos mesures exactes. Un paillasson sur mesure s’intègre parfaitement dans une niche, devant une large porte d’entrée ou à la porte arrière qui donne sur le jardin. Vous indiquez la largeur et la profondeur au centimètre près, nous imprimons et finissons le tapis et le livrons chez vous, en Belgique et aux Pays-Bas.",
-        "Le velours est composé de 100 % polyamide. Ce matériau absorbe très bien l’humidité et garde un imprimé net et grand teint, même après de nombreux passages. Un dos antidérapant en caoutchouc maintient le tapis en place sur le carrelage, le stratifié ou le parquet. C’est un tapis d’intérieur : idéal comme tapis d’entrée, sous un porche couvert, dans la cuisine ou près de la porte arrière.",
+        "Le velours est composé de 100 % polyamide. Ce matériau absorbe très bien l’humidité et garde un imprimé net et grand teint, même après de nombreux passages. Un dessous antidérapant (vinyle ou sans PVC, au choix) maintient le tapis en place sur le carrelage, le stratifié ou le parquet. C’est un tapis d’intérieur : idéal comme tapis d’entrée, sous un porche couvert, dans la cuisine ou près de la porte arrière.",
         "La collection va des motifs graphiques et rétro aux designs botaniques, minimalistes et ludiques. Vous hésitez entre deux couleurs ? Commandez d’abord des échantillons gratuits et posez-les dans votre propre entrée. Vous verrez tout de suite quel tapis d’entrée s’accorde le mieux à votre sol et à votre intérieur.",
         "Vous cherchez plutôt un tapis avec votre propre logo ou design, par exemple pour votre commerce ou votre bureau ? Créez-le vous-même dans notre configurateur de tapis logo. Pour la maison, choisissez simplement un design de la collection, indiquez vos dimensions et laissez-nous faire le reste."
       ]
@@ -2768,7 +2803,7 @@
       "styleLabel": "Style",
       "productAlt": "Paillasson design {name} coloris {color}",
       "detailAlt": "Gros plan de l’imprimé {name} coloris {color}",
-      "backAlt": "{name} coloris {color} avec dos antidérapant en caoutchouc",
+      "backAlt": "{name} coloris {color} avec dessous antidérapant",
       "specsTitle": "Matériau et caractéristiques",
       "specs": [
         {
@@ -2781,7 +2816,7 @@
         },
         {
           "label": "Dossier",
-          "value": "Caoutchouc antidérapant"
+          "value": "Vinyle ou sans PVC (au choix), antidérapant"
         },
         {
           "label": "Absorption de l’eau",
@@ -3064,9 +3099,9 @@
     "repeatIntro": "Choisissez la taille du motif sur votre tapis.",
     "price": {
       "from": "À partir de {price}",
-      "fromNote": "TVA et livraison comprises · parcourez toutes les étapes pour voir votre prix total",
+      "fromNote": "TVA comprise · livraison gratuite · parcourez toutes les étapes pour voir votre prix total",
       "total": "Prix total :",
-      "totalNote": "TVA et livraison comprises"
+      "totalNote": "TVA comprise · livraison gratuite"
     },
     "finish": {
       "floor": "Posé au sol",

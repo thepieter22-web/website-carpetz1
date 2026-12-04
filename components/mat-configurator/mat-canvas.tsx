@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
+import { drawCarpetPile, loadCarpetTufts } from "@/lib/carpet-texture";
+import { drawRubberBorder } from "@/lib/rubber-border";
 import { useTranslations } from "next-intl";
 import { MAT_COLORS, type MatConfig, type MatText } from "@/lib/mat-config";
 import { PRINTGRASS_COLORS } from "@/lib/printgrass-colors";
@@ -928,7 +930,13 @@ export function MatCanvas({
     };
   }, [fontKeys]);
 
-   useEffect(() => {
+  // Pooltextuur (gedeeld met de design deurmatten).
+  const [tufts, setTufts] = useState<HTMLImageElement | null>(null);
+  useEffect(() => {
+    loadCarpetTufts().then(setTufts);
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
     const activeTextures = isPrintGrass ? PRINTGRASS_TEXTURES : STANDARD_TEXTURES;
 
@@ -1014,8 +1022,8 @@ export function MatCanvas({
     const printArea = toPrintArea(layout);
 
     const baseColor = muteHex(selectedMatColor);
-    const topColor = lightenHex(baseColor, 0.14);
-    const bottomColor = darkenHex(baseColor, 0.20);
+    const topColor = isPrintGrass ? lightenHex(baseColor, 0.14) : lightenHex(baseColor, 0.04);
+    const bottomColor = isPrintGrass ? darkenHex(baseColor, 0.2) : darkenHex(baseColor, 0.07);
 
     if (!isFramePlacement) {
       ctx.save();
@@ -1129,37 +1137,10 @@ export function MatCanvas({
     }
 
     if (config.rubberBorder) {
-      const rubberGradient = ctx.createLinearGradient(0, outerY, 0, outerY + outerH);
-      rubberGradient.addColorStop(0, "#2a2a2a");
-      rubberGradient.addColorStop(0.5, "#161616");
-      rubberGradient.addColorStop(1, "#101010");
-
+      // Zelfde rubberen boord als bij de design deurmatten (afgeschuinde rand, korrel, schaduw van de pool).
       ctx.save();
-      straightRectPath(ctx, outerX, outerY, outerW, outerH);
-      ctx.fillStyle = rubberGradient;
-      ctx.fill();
-
-      if (textures.noise) {
-        const noisePattern = createScaledPattern(ctx, textures.noise, 0.25);
-        if (noisePattern) {
-          ctx.globalAlpha = 0.05;
-          ctx.fillStyle = noisePattern;
-          ctx.fill();
-          ctx.globalAlpha = 1;
-        }
-      }
-
-      ctx.strokeStyle = "rgba(255,255,255,0.04)";
-      ctx.lineWidth = 1;
-      straightRectPath(
-        ctx,
-        outerX + 0.5,
-        outerY + 0.5,
-        outerW - 1,
-        outerH - 1
-      );
-      ctx.stroke();
-
+      ctx.translate(outerX, outerY);
+      drawRubberBorder(ctx, outerW, outerH, layout.borderPx);
       ctx.restore();
     }
 
@@ -1181,7 +1162,7 @@ export function MatCanvas({
     ctx.fillStyle = sideLight;
     ctx.fillRect(innerX, innerY, innerW, innerH);
 
-        if (textures.base) {
+    if (isPrintGrass && textures.base) {
       const scale = isPrintGrass ? 0.5 : 0.35;
       const pattern = createScaledPattern(ctx, textures.base, scale);
       if (pattern) {
@@ -1194,7 +1175,7 @@ export function MatCanvas({
       }
     }
 
-    if (textures.soft) {
+    if (isPrintGrass && textures.soft) {
       const scale = isPrintGrass ? 0.6 : 0.42;
       const pattern = createScaledPattern(ctx, textures.soft, scale);
       if (pattern) {
@@ -1207,7 +1188,7 @@ export function MatCanvas({
       }
     }
 
-    if (textures.noise) {
+    if (isPrintGrass && textures.noise) {
       const pattern = createScaledPattern(ctx, textures.noise, 0.18);
       if (pattern) {
         ctx.globalAlpha = 0.03;
@@ -1271,6 +1252,11 @@ export function MatCanvas({
       ctx.globalAlpha = 0.96;
       ctx.drawImage(printedText, -box.width / 2, -box.height / 2, box.width, box.height);
       ctx.restore();
+    }
+
+    // Echte pool (plukjes + geborstelde wolken) over mat, logo en tekst: zoals een bedrukte mat er in het echt uitziet.
+    if (!isPrintGrass) {
+      drawCarpetPile(ctx, innerX, innerY, innerW, innerH, outerW / displayWidth, tufts);
     }
 
     ctx.restore();
@@ -1352,6 +1338,8 @@ export function MatCanvas({
     isFramePlacement,
     toPrintArea,
     getLogoBox,
+    tufts,
+    isPrintGrass,
   ]);
 
   useEffect(() => {

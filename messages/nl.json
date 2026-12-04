@@ -164,7 +164,40 @@
     "title": "Logomatten, geprint tapijt & event tapijt op maat",
     "description": "Carpetz ontwerpt en produceert tapijt op maat dat je merk letterlijk op de kaart zet. Van logomatten op maat en geprint tapijt tot rode lopers op maat voor je volgende beurs of event — met snelle levering in België en Nederland.",
     "cta1": "Ontwerp je logomat",
-    "cta2": "Bereken je geprint tapijt"
+    "cta2": "Bereken je geprint tapijt",
+    "carouselLabel": "Wat Carpetz maakt",
+    "pause": "Carrousel pauzeren",
+    "play": "Carrousel afspelen",
+    "goTo": "Ga naar: {name}",
+    "tabs": {
+      "intro": "Op maat",
+      "logomats": "Logomatten",
+      "designMats": "Design deurmatten",
+      "event": "Event tapijt"
+    },
+    "logomats": {
+      "eyebrow": "Logomatten",
+      "title": "Je logo aan de deur, vanaf de eerste stap",
+      "description": "Ontwerp je logomat online in een paar minuten: kies maat, kleur en materiaal en zie meteen het resultaat. Je ontvangt een gratis proefdruk voor we produceren.",
+      "cta": "Ontwerp je logomat",
+      "cta2": "Ontdek de logomatten",
+      "stepColor": "Kies je kleur",
+      "stepLogo": "Upload je logo"
+    },
+    "designMats": {
+      "eyebrow": "Design deurmatten",
+      "title": "Deurmatten met een print die opvalt",
+      "description": "Kies een patroon en kleur, bepaal de maat en bestel meteen. Gemaakt in 100% polyamide met een antislip onderzijde, gratis verzending in België & Nederland.",
+      "cta": "Bekijk de collectie",
+      "matAlt": "Design deurmat {name} in {color}"
+    },
+    "event": {
+      "eyebrow": "Event tapijt",
+      "title": "Een entree die niemand vergeet",
+      "description": "Rode lopers, geprinte lopers en volledige eventvloeren op maat, met je logo of boodschap. Snel geleverd voor je beurs, gala of feest.",
+      "cta": "Ontdek event tapijt",
+      "cta2": "Vraag een offerte"
+    }
   },
   "UspTicker": {
     "label": "Waarom klanten voor Carpetz kiezen",
@@ -1485,6 +1518,8 @@
     "backingTpe": "PVC-vrij",
     "edit": "Wijzig je ontwerp",
     "productPriceIncl": "Prijs mat incl. btw",
+    "shippingFree": "Verzending",
+    "free": "Gratis",
     "shippingIncl": "Verzending incl. btw",
     "totalIncl": "Totaal incl. btw",
     "vatIncluded": "waarvan {amount} btw ({percent}%)",
@@ -2664,7 +2699,7 @@
       "points": [
         "100% polyamide met een scherpe, kleurvaste print",
         "Uitstekende waterabsorptie: vangt natte voetstappen en vuil op",
-        "Antislip rubberen rug",
+        "Antislip onderzijde naar keuze: vinyl of PVC-vrij",
         "Binnenmat, geschikt voor hal, inkom, keuken of achterdeur",
         "Onderhoud: stofzuigen, vlekken deppen met lauw water"
       ],
@@ -2747,7 +2782,7 @@
       "paragraphs": [
         "Een deurmat is het eerste wat je bezoekers zien, en het laatste waar je zelf aan denkt. Toch maakt een design deurmat meteen het verschil in je hal of inkom. Onze deurmatten met print combineren een uitgesproken ontwerp met de werking van een echte schoonloopmat voor thuis: ze vangen vuil en natte voetstappen op voordat die verder het huis in gaan.",
         "Elke mat wordt gemaakt op jouw exacte maat. Een deurmat op maat past perfect in een nis, voor een brede voordeur of aan de achterdeur naar de tuin. Je geeft de breedte en de diepte door tot op de centimeter, wij printen en werken de mat af en leveren ze bij je thuis in België en Nederland.",
-        "De pool bestaat uit 100% polyamide. Dat materiaal neemt vocht uitstekend op en houdt de print scherp en kleurvast, ook na veel stappen. Een antislip rubberen rug houdt de mat op haar plaats op tegels, laminaat of parket. Het is een binnenmat: ideaal als inloopmat in de inkom, in een overdekt portaal, in de keuken of bij de achterdeur.",
+        "De pool bestaat uit 100% polyamide. Dat materiaal neemt vocht uitstekend op en houdt de print scherp en kleurvast, ook na veel stappen. Een antislip onderzijde (vinyl of PVC-vrij, naar keuze) houdt de mat op haar plaats op tegels, laminaat of parket. Het is een binnenmat: ideaal als inloopmat in de inkom, in een overdekt portaal, in de keuken of bij de achterdeur.",
         "De collectie gaat van grafische en retro patronen tot botanische, minimalistische en speelse designs. Twijfel je tussen twee kleuren? Bestel dan eerst gratis stalen en leg ze in je eigen inkom. Zo zie je meteen welke mat voor de inkom het best bij je vloer en interieur past.",
         "Zoek je liever een mat met je eigen logo of ontwerp, bijvoorbeeld voor je zaak of kantoor? Dan ontwerp je die zelf in onze logomat-configurator. Voor thuis kies je gewoon een design uit de collectie, geef je je maat door en laat je de rest aan ons over."
       ]
@@ -2768,7 +2803,7 @@
       "styleLabel": "Stijl",
       "productAlt": "{name} design deurmat in {color}",
       "detailAlt": "Close-up van de print {name} in {color}",
-      "backAlt": "{name} in {color} met antislip rubberen rug",
+      "backAlt": "{name} in {color} met antislip onderzijde",
       "specsTitle": "Materiaal en eigenschappen",
       "specs": [
         {
@@ -2780,8 +2815,8 @@
           "value": "Binnen (inkom, hal, keuken, overdekt portaal)"
         },
         {
-          "label": "Rug",
-          "value": "Antislip rubber"
+          "label": "Onderzijde",
+          "value": "Vinyl of PVC-vrij (naar keuze), antislip"
         },
         {
           "label": "Waterabsorptie",
@@ -3064,9 +3099,9 @@
     "repeatIntro": "Kies hoe groot het motief op je mat komt.",
     "price": {
       "from": "Vanaf {price}",
-      "fromNote": "incl. btw & verzending · doorloop alle stappen voor je totaalprijs",
+      "fromNote": "incl. btw · gratis verzending · doorloop alle stappen voor je totaalprijs",
       "total": "Totaalprijs:",
-      "totalNote": "Incl. btw & verzending"
+      "totalNote": "Incl. btw · gratis verzending"
     },
     "finish": {
       "floor": "Los op de vloer",

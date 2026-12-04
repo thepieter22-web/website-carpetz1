@@ -861,3 +861,51 @@
     hyphens: auto;
   }
 }
+/* Hero-carrousel (components/hero-carousel.tsx): trage zoom op de actieve achtergrondfoto. */
+.hero-zoom {
+  animation: hero-zoom 9s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Printanimatie in de hero (components/carpet-printer.tsx): de printerbrug staat stil, de matten schuiven
+   er doorlopend door. Twee banden (blanco achter de brug, geprint ervoor) lopen exact gelijk; een volledige
+   reeks (2 matten) is de helft van de band, dus de lus is naadloos. */
+.pr-belt {
+  animation: pr-belt 7s linear infinite;
+}
+.pr-carriage {
+  animation: pr-carriage 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes pr-belt {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pr-carriage {
+  from {
+    left: 9%;
+  }
+  to {
+    left: 76%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pr-belt,
+  .pr-carriage {
+    animation: none;
+  }
+}

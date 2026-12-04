@@ -16,6 +16,7 @@ import { usePriceFormatter } from '@/lib/format'
 import { MeasureDialog } from './measure-dialog'
 import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_TILES, DESIGN_MAT_REPEATS, PATTERN_REPEAT_VERTICAL, designFlatPreview } from '@/lib/design-mat-crops'
 import { drawRubberBorder } from '@/lib/rubber-border'
+import { drawCarpetPile, loadCarpetTufts } from '@/lib/carpet-texture'
 import {
   DESIGN_MAT_LIMITS,
   DESIGN_MAT_SIZES,
@@ -40,55 +41,6 @@ const REPEAT_CM = { min: 2, max: 80 } as const
 const half = (n: number) => Math.round(n * 2) / 2
 /** Minimale tekenresolutie (lange zijde), voor de bestelling en de 3D-weergave. */
 const MIN_LONG_SIDE_PX = 900
-
-/**
- * Tapijttextuur over het vlakke ontwerp: fijne vezelruis (± 1 mm) en grotere, zachte vlekken in de pool.
- * Eén keer gemaakt (vaste "random"), zodat de voorvertoning bij elke aanpassing identiek blijft.
- */
-const PILE_FINE_CM = 0.1
-const PILE_CLOUD_CM = 1.6
-let pileTextures: { fine: HTMLCanvasElement; cloud: HTMLCanvasElement } | null = null
-function getPileTextures() {
-  if (pileTextures) return pileTextures
-  let seed = 1234567
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const noise = (size: number, spread: number) => {
-    const c = document.createElement('canvas')
-    c.width = c.height = size
-    const g = c.getContext('2d')
-    if (g) {
-      const img = g.createImageData(size, size)
-      for (let i = 0; i < size * size; i++) {
-        const v = 128 + (rnd() - 0.5) * spread
-        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v
-        img.data[i * 4 + 3] = 255
-      }
-      g.putImageData(img, 0, 0)
-    }
-    return c
-  }
-  pileTextures = { fine: noise(256, 150), cloud: noise(48, 90) }
-  return pileTextures
-}
-
-/** Tapijtlook over een vlak ontwerp: vezels en zachte vlekken in de pool (enkel in de voorvertoning, niet in het drukbestand). */
-function applyPile(ctx: CanvasRenderingContext2D, W: number, H: number, res: number) {
-  const { fine, cloud } = getPileTextures()
-  ctx.save()
-  ctx.globalCompositeOperation = 'soft-light'
-  for (const [tex, cm, alpha] of [
-    [cloud, PILE_CLOUD_CM, 0.35],
-    [fine, PILE_FINE_CM, 0.55],
-  ] as const) {
-    const p = ctx.createPattern(tex, 'repeat')
-    if (!p) continue
-    p.setTransform(new DOMMatrix().scale(res * cm))
-    ctx.globalAlpha = alpha
-    ctx.fillStyle = p
-    ctx.fillRect(0, 0, W, H)
-  }
-  ctx.restore()
-}
 
 type Props = {
   design: DesignMat
@@ -222,6 +174,12 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
     setView('live')
   }, [size.width, size.depth, repeatCm, rubberBorder])
 
+  // Pooltextuur (voorvertoning): één keer geladen, daarna gedeeld.
+  const [tufts, setTufts] = useState<HTMLImageElement | null>(null)
+  useEffect(() => {
+    loadCarpetTufts().then(setTufts)
+  }, [])
+
   // Voorvertoning: dezelfde afbeelding als op de productfoto, vergroot tot de gekozen maat.
   useEffect(() => {
     const canvas = canvasRef.current
@@ -253,14 +211,14 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
         ctx.fillStyle = pattern
         ctx.fillRect(0, 0, W, H)
       }
-      applyPile(ctx, W, H, res)
+      drawCarpetPile(ctx, 0, 0, W, H, res, tufts)
     } else if (flatPreview) {
       // Ontwerpbestand vult de mat zonder te vervormen, gecentreerd (zoals het drukbestand).
       const s = Math.max(W / print.naturalWidth, H / print.naturalHeight)
       const cw = W / s
       const ch = H / s
       ctx.drawImage(print, (print.naturalWidth - cw) / 2, (print.naturalHeight - ch) / 2, cw, ch, 0, 0, W, H)
-      applyPile(ctx, W, H, res)
+      drawCarpetPile(ctx, 0, 0, W, H, res, tufts)
     } else if (repeat) {
       // Patroon: het motief behoudt zijn echte grootte en herhaalt over de hele mat, vanuit het midden
       // (op de maat van de foto komt zo precies de productfoto terug).
@@ -291,7 +249,7 @@ export function DesignConfigurator({ design, colorLabels, alts, info }: Props) {
       ctx.drawImage(print, sx + (sw - cw) / 2, sy + (sh - ch) / 2, cw, ch, 0, 0, W, H)
     }
     if (rubberBorder) drawRubberBorder(ctx, W, H, BORDER_CM * res)
-  }, [loaded, sourceSrc, printTile, flatPreview, crop, repeat, repeatCm, boxWidth, cssW, previewW, previewH, rubberBorder])
+  }, [loaded, sourceSrc, printTile, flatPreview, crop, repeat, repeatCm, boxWidth, cssW, previewW, previewH, rubberBorder, tufts])
 
   // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): alle keuzes uit de link herstellen.
   useEffect(() => {

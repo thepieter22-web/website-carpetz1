@@ -3,7 +3,7 @@
  * Hier staan enkel eigenschappen en foto's; alle teksten (beschrijving, kleurnamen) staan in
  * messages/*.json onder `DesignMats.designs` en `DesignMats.colors` (zoals MatTypes bij de logomatten).
  */
-import { calculatePrice, ORDER_LIMITS, PRICING, type MatConfig, type Backing, type Placement } from '@/lib/mat-config'
+import { calculatePrice, ORDER_LIMITS, PRICING, SHIPPING_EXCL_VAT, type MatConfig, type Backing, type Placement } from '@/lib/mat-config'
 import { DESIGN_MAT_CROPS, DESIGN_MAT_PRINT_FLATS } from '@/lib/design-mat-crops'
 
 /** 'pattern' = patroonmat: een herhalend motief dat op elke maat doorloopt (eigen filter in de collectie). */
@@ -182,11 +182,17 @@ export function designMatConfig(
   }
 }
 
-/** "Vanaf"-prijs incl. btw: de kleinste voorgestelde maat, zelfde berekening als de logomat. */
+/**
+ * "Vanaf"-prijs incl. btw: de kleinste voorgestelde maat.
+ * Design deurmatten worden "gratis" verzonden: de verzendkost zit in de prijs die de klant ziet
+ * (zelfde afronding als het totaal in de winkelwagen en bij de checkout).
+ */
 export function designMatFromPrice() {
   const { width, depth } = DESIGN_MAT_SIZES[0]
-  const { unitPrice } = calculatePrice(designMatConfig(width, depth, false))
-  return Math.round(unitPrice * (1 + PRICING.vat) * 100) / 100
+  const { subtotal } = calculatePrice(designMatConfig(width, depth, false))
+  const round = (n: number) => Math.round(n * 100) / 100
+  const vat = round(round(subtotal * PRICING.vat) + round(SHIPPING_EXCL_VAT * PRICING.vat))
+  return round(subtotal + SHIPPING_EXCL_VAT + vat)
 }
 
 /**

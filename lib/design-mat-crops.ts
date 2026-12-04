@@ -170,9 +170,11 @@ export const DESIGN_MAT_PRINT_TILES: Record<string, [number, number, number, num
   'arlequin-aubergine-zalm': [725, 1007, 362.5, 1002, 1506],
   'arlequin-chocolade': [725, 1007, 362.5, 1002, 1506],
   'arlequin-bordeaux-roze': [725, 1007, 362.5, 1002, 1506],
-  // Neutrale patroonmatten: tegel afgeleid uit de productrender (alle herhalingen gemiddeld, vlakke kleuren).
-  'luna-antraciet': [1536, 1568, 1536, 5223, 7845],
-  'luna-taupe': [1536, 1544, 1536, 5161, 7730],
+  // Luna: zuivere vectortegel, opgemeten uit het originele ontwerp (halve cirkels; scherp op elke grootte).
+  'luna-antraciet': [1536, 1533, 1536, 5118, 7677],
+  'luna-taupe': [1536, 1533, 1536, 5118, 7677],
+  // Overige neutrale patroonmatten: tegel afgeleid uit de productrender (alle herhalingen gemiddeld, vlakke kleuren).
+  // Minder scherp (± 190 px per herhaling, vergroot): vervangen zodra het originele ontwerp er is.
   'losanga-terracotta': [1536, 1520, 1536, 11735, 17444],
   'losanga-zand': [1536, 1536, 1536, 12440, 18616],
   'freccia-geel-groen': [1536, 3080, 1536, 12344, 18489],

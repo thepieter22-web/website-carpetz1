@@ -52,12 +52,12 @@ function sideGradient(ctx: CanvasRenderingContext2D, side: 'top' | 'right' | 'bo
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const
-/** Afschuining: bovenkant en links vangen licht, onderkant en rechts liggen in de schaduw. */
+/** Afschuining: licht van voren (zoals op een productfoto), links en boven iets sterker. */
 const BEVEL_LIGHT: Record<(typeof SIDES)[number], string> = {
-  top: 'rgba(255,255,255,0.13)',
-  left: 'rgba(255,255,255,0.08)',
-  right: 'rgba(0,0,0,0.22)',
-  bottom: 'rgba(0,0,0,0.32)',
+  top: 'rgba(255,255,255,0.14)',
+  left: 'rgba(255,255,255,0.14)',
+  right: 'rgba(255,255,255,0.06)',
+  bottom: 'rgba(255,255,255,0.09)',
 }
 
 /** @param b breedte van de boord in canvaspixels */
@@ -69,7 +69,7 @@ export function drawRubberBorder(ctx: CanvasRenderingContext2D, W: number, H: nu
   ring.rect(b, b, W - 2 * b, H - 2 * b)
   ctx.clip(ring, 'evenodd')
 
-  ctx.fillStyle = '#2b2b2a'
+  ctx.fillStyle = '#36373a'
   ctx.fillRect(0, 0, W, H)
   const grain = ctx.createPattern(rubberGrain(), 'repeat')
   if (grain) {
@@ -95,7 +95,7 @@ export function drawRubberBorder(ctx: CanvasRenderingContext2D, W: number, H: nu
   const shadow = b * 0.3
   for (const side of SIDES) {
     const g = sideGradient(ctx, side, W, H, b, -shadow)
-    g.addColorStop(0, 'rgba(0,0,0,0.42)')
+    g.addColorStop(0, 'rgba(0,0,0,0.34)')
     g.addColorStop(1, 'rgba(0,0,0,0)')
     ctx.fillStyle = g
     ctx.fill(sidePath(side, W, H, b))
