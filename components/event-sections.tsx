@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, Sparkles, type LucideIcon } from 'lucide-reac
 import { Link } from '@/navigation'
 import { cn } from '@/lib/utils'
 import { RevealItem } from '@/components/reveal-item'
+import { AnimatedSteps, type StepOverlay } from '@/components/animated-steps'
 
 export type TitleText = { title: string; text: string }
 
@@ -89,15 +90,28 @@ export function StepsSection({
   steps,
   images,
   reveal = false,
+  overlays,
   className,
 }: {
   title: string
   steps: (TitleText & { imageAlt?: string })[]
   images?: string[]
   reveal?: boolean
+  /** Geanimeerde versie: tijdlijn, stappen om de beurt uitgelicht, en per stap een kleine animatie op de foto. */
+  overlays?: (StepOverlay | undefined)[]
   className?: string
 }) {
   const Item = reveal ? RevealItem : 'li'
+  if (overlays) {
+    return (
+      <section className={cn('border-t border-border', className)}>
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <h2 className="font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl">{title}</h2>
+          <AnimatedSteps steps={steps} images={images} overlays={overlays} />
+        </div>
+      </section>
+    )
+  }
   return (
     <section className={cn('border-t border-border', className)}>
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">

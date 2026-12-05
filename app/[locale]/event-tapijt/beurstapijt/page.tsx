@@ -252,7 +252,7 @@ export default function BeurstapijtPage({ params: { locale } }: Props) {
           title={t('stepsTitle')}
           steps={t.raw('steps') as (TitleText & { imageAlt: string })[]}
           images={STEP_IMAGES}
-          reveal
+          overlays={['plan', 'design', 'proof', 'delivery']}
         />
 
         <div className="mx-auto flex max-w-7xl justify-center px-4 pb-16 sm:px-6 lg:px-8">

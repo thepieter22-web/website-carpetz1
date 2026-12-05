@@ -12,10 +12,10 @@ import { Breadcrumbs } from '@/components/breadcrumbs'
 import { Faq } from '@/components/faq'
 import { FireSafetyBadge } from '@/components/fire-safety-badge'
 import { Cta } from '@/components/cta'
-import { AmbientVideo } from '@/components/ambient-video'
 import { ProductBar } from '@/components/product-bar'
 import { FeatureGrid, StepsSection, type TitleText } from '@/components/event-sections'
 import { PRINTED_HERO_IMAGE, SectorCards } from '@/components/printed-sector'
+import { CarpetRollPrinter } from '@/components/carpet-roll-printer'
 import { pageMetadata } from '@/lib/seo'
 
 type Props = { params: { locale: string } }
@@ -77,14 +77,8 @@ export default function GeprintTapijtPage({ params: { locale } }: Props) {
                 </Cta>
               </div>
             </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-sm">
-              <AmbientVideo
-                src="/videos/geprint-tapijt"
-                poster={PRINTED_HERO_IMAGE}
-                alt={t('videoAlt')}
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
+            {/* Printer die één doorlopende baan tapijt bedrukt */}
+            <CarpetRollPrinter />
           </div>
         </section>
 

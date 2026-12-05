@@ -1,42 +1,40 @@
 "use client"
 import { getMatTypes } from "@/lib/mat-type-data"
 import { useMessages, useTranslations } from "next-intl"
-import { useRouter } from "@/navigation"
-import { Check as CheckIcon, Sparkles } from "lucide-react"
+import { Link, useRouter } from "@/navigation"
 import Image from "next/image"
 import { PRINTGRASS_COLORS } from "@/lib/printgrass-colors"
-import { useState, useCallback, useEffect, useRef } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Label } from "@/components/ui/label"
-import { Switch } from "@/components/ui/switch"
-import { Separator } from "@/components/ui/separator"
+import { useState, useCallback, useEffect, type ReactNode } from "react"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
 import { ColorPalette } from "./color-palette"
-import { MatCanvas } from "./mat-canvas"
+import { LogoControls, MatCanvas } from "./mat-canvas"
 import { LogoUploader } from "./logo-uploader"
-import { PriceCalculator } from "./price-calculator"
+import { getPriceSummary } from "./price-calculator"
+import { MatArViewer } from "./mat-ar-viewer"
 import { MobileOrderBar } from "./mobile-order-bar"
 import { TextEditor } from "./text-editor"
 import { DEFAULT_FONT_ID, getMatFont } from "@/lib/mat-fonts"
 import { readOrderAsset, saveOrderAsset } from "@/lib/order-assets"
-import { STANDARD_SIZES, type MatConfig, type MatText, MAT_COLORS, TEXT_LIMITS } from "@/lib/mat-config"
+import { STANDARD_SIZES, type MatConfig, type MatText, MAT_COLORS, PRICING, TEXT_LIMITS } from "@/lib/mat-config"
 import { SIGNATURE_COLORS } from "@/lib/signature-colors"
+import { usePriceFormatter } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { useSearchParams } from "next/navigation"
 import {
-  Layers,
-  Image as ImageIcon,
-  ShoppingCart,
-  RotateCcw,
-  Plus,
-  Minus,
-  ArrowRight,
+  AlertTriangle,
   ArrowLeft,
-  ChevronDown,
+  ArrowRight,
   Check,
-  Palette as PaletteIcon,
-  Type as TypeIcon,
+  CheckCircle2,
+  Minus,
+  Plus,
+  RotateCcw,
+  ShieldCheck,
+  Upload,
 } from "lucide-react"
 
 const TYPE_PREVIEW_IMAGES: Record<string, string> = {
@@ -44,7 +42,7 @@ const TYPE_PREVIEW_IMAGES: Record<string, string> = {
   "indoor-green": "/images/logomat-CarpetzGreen-detail.webp",
   "indoor-studio": "/images/logomat-CarpetzStudio-detail.webp",
   "indoor-pro": "/images/logomat-CarpetzPro-detail.webp",
-    "outdoor-grip": "/images/logomat-printgrass-detail.webp",
+  "outdoor-grip": "/images/logomat-printgrass-detail.webp",
   "outdoor-scrape": "/images/logomat-signature-detail.webp",
 }
 
@@ -75,41 +73,75 @@ const DEFAULT_CONFIG: MatConfig = {
 
 type IndoorSubtype = "go" | "green" | "studio" | "pro"
 type OutdoorSubtype = "grip" | "scrape"
-type VisibleTypeBlock = "indoor" | "outdoor" | null
+type Subtype = IndoorSubtype | OutdoorSubtype
+type ColorSet = "standard" | "printgrass" | "signature"
+type TabKey = "product" | "size" | "design" | "quantity"
+
+const TABS: TabKey[] = ["product", "size", "design", "quantity"]
+
+const INDOOR_SUBTYPES: IndoorSubtype[] = ["go", "green", "studio", "pro"]
+const OUTDOOR_SUBTYPES: OutdoorSubtype[] = ["grip", "scrape"]
+const ALL_TYPES: { type: "indoor" | "outdoor"; subtype: Subtype }[] = [
+  ...INDOOR_SUBTYPES.map((subtype) => ({ type: "indoor" as const, subtype })),
+  ...OUTDOOR_SUBTYPES.map((subtype) => ({ type: "outdoor" as const, subtype })),
+]
+
+/** Type met de badge "Meest gekozen"; null = geen badge (keuze nog te bevestigen). */
+const POPULAR_SUBTYPE: Subtype | null = null
+
+/** Aantal kleuren dat het palet toont vóór "Meer kleuren". */
+const COLLAPSED_COLORS = 16
+
+/** Id van het besteloverzicht: zolang dat in beeld is, verdwijnt de mobiele bestelbalk. */
+const ORDER_SUMMARY_ID = "order-summary"
+const LOGO_INPUT_ID = "logomat-logo-input"
+
+function colorSetFor(type: "indoor" | "outdoor", outdoorSubtype: OutdoorSubtype): ColorSet {
+  if (type !== "outdoor") return "standard"
+  return outdoorSubtype === "grip" ? "printgrass" : "signature"
+}
+
+function colorsFor(set: ColorSet) {
+  return set === "printgrass" ? PRINTGRASS_COLORS : set === "signature" ? SIGNATURE_COLORS : MAT_COLORS
+}
+
+/** Kop van een onderdeel binnen een stap. */
+function SectionTitle({ children }: { children: ReactNode }) {
+  return <h3 className="text-sm font-semibold">{children}</h3>
+}
+
+/** Stijl van een keuzeknop (afmeting, plaatsing, rand, …). */
+function optionClass(selected: boolean) {
+  return cn(
+    "min-h-12 rounded-lg border-2 p-3 text-left transition-colors",
+    selected ? "border-[#C69C4D] bg-[#FFF8EB]" : "border-border hover:border-[#C69C4D]/60"
+  )
+}
 
 export function MatConfigurator() {
   const t = useTranslations("Configurator")
   const tText = useTranslations("TextEditor")
+  const tPrice = useTranslations("PriceCalculator")
+  const formatPrice = usePriceFormatter()
   const mats = getMatTypes(useMessages())
   const router = useRouter()
   const searchParams = useSearchParams()
   const [config, setConfig] = useState<MatConfig>(DEFAULT_CONFIG)
-  const [currentStep, setCurrentStep] = useState<number>(1)
-  const [maxStepReached, setMaxStepReached] = useState<number>(1)
+  const [tab, setTab] = useState<TabKey>("product")
   const [suggestedColorCodes, setSuggestedColorCodes] = useState<string[]>([])
-  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null)
   const [logoInfo, setLogoInfo] = useState({
     width: 0,
     height: 0,
     format: "",
     colors: 0,
   })
-
-  const [indoorSubtype, setIndoorSubtype] = useState<IndoorSubtype>(DEFAULT_CONFIG.indoorSubtype)
-    const [outdoorSubtype, setOutdoorSubtype] = useState<OutdoorSubtype>("grip")
-  const [visibleTypeBlock, setVisibleTypeBlock] = useState<VisibleTypeBlock>(null)
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null)
+  const [textOpen, setTextOpen] = useState(false)
 
-    useEffect(() => {
-    if (config.logo.dataUrl) {
-      const img = new window.Image()
-      img.crossOrigin = "anonymous"
-      img.onload = () => setLogoImage(img)
-      img.src = config.logo.dataUrl
-    } else {
-      setLogoImage(null)
-    }
-  }, [config.logo.dataUrl])
+  const subtype: Subtype = config.type === "indoor" ? config.indoorSubtype : config.outdoorSubtype
+  const colorSet = colorSetFor(config.type, config.outdoorSubtype)
+  const activeColors = colorsFor(colorSet)
+  const selectedColor = activeColors.find((c) => c.code === config.colorCode)
 
   // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): de bewaarde configuratie en het logo terugzetten.
   useEffect(() => {
@@ -120,35 +152,27 @@ export function MatConfigurator() {
       const dataUrl = readOrderAsset("matLogo") || null
       const restored: MatConfig = { ...DEFAULT_CONFIG, ...saved.config, logo: { ...DEFAULT_CONFIG.logo, ...saved.config.logo, file: null, dataUrl } }
       setConfig(restored)
-      setIndoorSubtype(restored.indoorSubtype)
-      setOutdoorSubtype(restored.outdoorSubtype)
-      setVisibleTypeBlock(restored.type)
+      setTab("design")
+      if (restored.texts.length > 0) setTextOpen(true)
       if (saved.logoInfo) setLogoInfo(saved.logoInfo)
-      if (typeof saved.maxStep === "number") setMaxStepReached(saved.maxStep)
-      if (typeof saved.step === "number") setCurrentStep(saved.step)
     } catch {}
   }, [searchParams])
 
+  // Rechtstreeks naar een type, bv. /logomat?type=studio vanaf een productpagina.
   useEffect(() => {
     const typeParam = searchParams.get("type")
     if (!typeParam) return
-
-        const indoorOptions = ["go", "green", "studio", "pro"] as const
-    const outdoorOptions = ["grip", "scrape"] as const
-
-    if (indoorOptions.includes(typeParam as (typeof indoorOptions)[number])) {
-      const subtype = typeParam as IndoorSubtype
-      setIndoorSubtype(subtype)
-      setVisibleTypeBlock("indoor")
-      setConfig((prev) => ({ ...prev, type: "indoor", indoorSubtype: subtype }))
-      return
-    }
-
-    if (outdoorOptions.includes(typeParam as (typeof outdoorOptions)[number])) {
-      const subtype = typeParam as OutdoorSubtype
-      setOutdoorSubtype(subtype)
-      setVisibleTypeBlock("outdoor")
-      setConfig((prev) => ({ ...prev, type: "outdoor", outdoorSubtype: subtype }))
+    if (INDOOR_SUBTYPES.includes(typeParam as IndoorSubtype)) {
+      setConfig((prev) => ({ ...prev, type: "indoor", indoorSubtype: typeParam as IndoorSubtype }))
+    } else if (OUTDOOR_SUBTYPES.includes(typeParam as OutdoorSubtype)) {
+      const outdoorSubtype = typeParam as OutdoorSubtype
+      const colors = colorsFor(colorSetFor("outdoor", outdoorSubtype))
+      setConfig((prev) => ({
+        ...prev,
+        type: "outdoor",
+        outdoorSubtype,
+        colorCode: colors.some((c) => c.code === prev.colorCode) ? prev.colorCode : colors[0].code,
+      }))
     }
   }, [searchParams])
 
@@ -156,62 +180,42 @@ export function MatConfigurator() {
     setConfig((prev) => ({ ...prev, ...updates }))
   }, [])
 
-  const stepRefs = useRef<Record<number, HTMLDivElement | null>>({})
+  const handleTypeChange = (type: "indoor" | "outdoor", next: Subtype) => {
+    setConfig((prev) => {
+      const outdoorSubtype = type === "outdoor" ? (next as OutdoorSubtype) : prev.outdoorSubtype
+      const colors = colorsFor(colorSetFor(type, outdoorSubtype))
+      return {
+        ...prev,
+        type,
+        indoorSubtype: type === "indoor" ? (next as IndoorSubtype) : prev.indoorSubtype,
+        outdoorSubtype,
+        // Andere kleurenreeks: kies een bestaande kleur als de huidige er niet in zit.
+        colorCode: colors.some((c) => c.code === prev.colorCode) ? prev.colorCode : colors[0].code,
+      }
+    })
+  }
 
-  const goToStep = useCallback((step: number) => {
-    setCurrentStep(step)
-    setMaxStepReached((prev) => Math.max(prev, step))
-    // Op smartphone/tablet de nieuwe stap bovenaan in beeld brengen (na het openklappen).
+  const goToTab = (next: TabKey) => {
+    setTab(next)
+    // Op smartphone/tablet de stappen bovenaan in beeld brengen.
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
       requestAnimationFrame(() => {
         const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        stepRefs.current[step]?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
+        document.getElementById("logomat-steps")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" })
       })
     }
-  }, [])
+  }
 
-  const scrollToSummary = useCallback(() => {
-    document.getElementById("order-summary-mobile")?.scrollIntoView({ behavior: "smooth", block: "start" })
-  }, [])
-
-  const handleMatTypeChange = useCallback(
-    (type: "indoor" | "outdoor") => {
-      updateConfig({ type })
-      setVisibleTypeBlock(type)
-
-                 if (type === "indoor") {
-        setIndoorSubtype("go")
-        updateConfig({ type, indoorSubtype: "go" })
-        return
-      }
-
-            if (type === "outdoor") {
-        setOutdoorSubtype("grip")
-        updateConfig({ type, outdoorSubtype: "grip" })
-      }
-    },
-    [updateConfig]
-  )
-
-  const handleLogoInfoFound = useCallback(
-    (info: { width: number; height: number; format: string; colors: number }) => {
-      setLogoInfo(info)
-
-      if (info.width < 1000 || info.height < 1000) {
-        alert(t("alertLowResolution"))
-      }
-
-      if (info.format === "image/jpeg" || info.format === "image/jpg") {
-        alert(t("alertJpg"))
-      }
-    },
-    [t]
-  )
+  // Lege mat aangeklikt: naar de ontwerpstap en meteen het bestand kiezen.
+  const openLogoPicker = () => {
+    setTab("design")
+    setTextOpen(false)
+    setTimeout(() => document.getElementById(LOGO_INPUT_ID)?.click(), 0)
+  }
 
   const handleLogoUpload = useCallback(
     (file: File, dataUrl: string) => {
       setSuggestedColorCodes([])
-
       updateConfig({
         logo: {
           ...config.logo,
@@ -228,26 +232,22 @@ export function MatConfigurator() {
 
   const handleLogoUpdate = useCallback(
     (updates: Partial<MatConfig["logo"]>) => {
-      updateConfig({
-        logo: { ...config.logo, ...updates },
-      })
+      if (updates.dataUrl === null) setLogoInfo({ width: 0, height: 0, format: "", colors: 0 })
+      updateConfig({ logo: { ...config.logo, ...updates } })
     },
     [config.logo, updateConfig]
   )
 
   const handleReset = useCallback(() => {
     setConfig(DEFAULT_CONFIG)
+    setTab("product")
     setSuggestedColorCodes([])
-    setLogoImage(null)
-    setIndoorSubtype("go")
-       setOutdoorSubtype("grip")
-    setVisibleTypeBlock(null)
-    setCurrentStep(1)
-    setMaxStepReached(1)
+    setLogoInfo({ width: 0, height: 0, format: "", colors: 0 })
     setSelectedTextId(null)
+    setTextOpen(false)
   }, [])
 
-    const handleOrder = useCallback(() => {
+  const handleOrder = useCallback(() => {
     const canvas = document.getElementById("carpetz-mat-preview-canvas") as HTMLCanvasElement | null
 
     if (canvas) {
@@ -266,8 +266,6 @@ export function MatConfigurator() {
       JSON.stringify({
         config: { ...config, logo: { ...config.logo, file: null, dataUrl: null } },
         logoInfo,
-        step: currentStep,
-        maxStep: maxStepReached,
       })
     )
 
@@ -301,78 +299,21 @@ export function MatConfigurator() {
     })
 
     router.push(`/cart?${params.toString()}`)
-  }, [config, router, logoInfo, currentStep, maxStepReached])
+  }, [config, router, logoInfo])
 
-  const parseEuroAmount = (value: string): number | null => {
-    if (!value) return null
-
-    let cleaned = value.replace(/€/g, "").replace(/\s/g, "").trim()
-
-    if (cleaned.includes(".") && cleaned.includes(",")) {
-      const lastDot = cleaned.lastIndexOf(".")
-      const lastComma = cleaned.lastIndexOf(",")
-
-      if (lastComma > lastDot) {
-        cleaned = cleaned.replace(/\./g, "").replace(",", ".")
-      } else {
-        cleaned = cleaned.replace(/,/g, "")
-      }
-    } else if (cleaned.includes(",")) {
-      cleaned = cleaned.replace(",", ".")
-    }
-
-    const parsed = Number(cleaned)
-    return Number.isFinite(parsed) ? parsed : null
-  }
-
-  const getDisplayedConfiguratorTotal = (): number | null => {
-    const bodyText = document.body.innerText || ""
-
-    const totalMatch = bodyText.match(/Total[\s\S]{0,80}?€\s*[\d.,]+/i)
-    if (totalMatch) {
-      const euroMatch = totalMatch[0].match(/€\s*[\d.,]+/)
-      if (euroMatch) {
-        return parseEuroAmount(euroMatch[0])
-      }
-    }
-
-    const allMatches = [...bodyText.matchAll(/€\s*[\d.,]+/g)]
-    if (allMatches.length > 0) {
-      const lastMatch = allMatches[allMatches.length - 1][0]
-      return parseEuroAmount(lastMatch)
-    }
-
-    return null
-  }
-
-  const handleColorSuggestionsFound = useCallback((codes: string[]) => {
-    setSuggestedColorCodes(codes)
-  }, [])
-
-  const handleResetSuggestions = useCallback(() => {
-    setSuggestedColorCodes([])
-  }, [])
-
-                const activeColors =
-    visibleTypeBlock === "outdoor" && outdoorSubtype === "grip"
-      ? PRINTGRASS_COLORS
-      : visibleTypeBlock === "outdoor" && outdoorSubtype === "scrape"
-      ? SIGNATURE_COLORS
-      : MAT_COLORS
-
-  const selectedColor = activeColors.find((c) => c.code === config.colorCode)
-
-   const hasGoodResolution = logoInfo.width >= 1000 && logoInfo.height >= 1000
+  const hasLogo = Boolean(config.logo.dataUrl)
+  const hasGoodResolution = logoInfo.width >= 1000 && logoInfo.height >= 1000
+  const isJpg = logoInfo.format === "image/jpeg" || logoInfo.format === "image/jpg"
   const isPng = logoInfo.format === "image/png"
 
-  const activePreviewKey = visibleTypeBlock
-    ? `${visibleTypeBlock}-${visibleTypeBlock === "indoor" ? indoorSubtype : outdoorSubtype}`
-    : null
+  // Prijzen: "vanaf" tot het logo er is, daarna het totaal. Op de keuzeknoppen de prijs van die keuze.
+  const priceWith = (overrides: Partial<MatConfig>) => getPriceSummary({ ...config, ...overrides }).finalTotal
+  const finalTotal = priceWith({})
 
-  const step1Complete = Boolean(config.logo.file)
-  const step2Complete = maxStepReached > 2
+  const activeTier = PRICING.quantity.tiers.find((tier) => config.quantity >= tier.min && config.quantity <= tier.max)
+  const nextTier = PRICING.quantity.tiers.find((tier) => tier.min > config.quantity && tier.discount > 0)
 
-  // Eigen tekst (stap 5)
+  // Eigen tekst
   const handleAddText = () => {
     if (config.texts.length >= TEXT_LIMITS.maxTexts) return
     // Standaard een leesbare kleur: licht op een donkere mat, donker op een lichte mat.
@@ -413,770 +354,613 @@ export function MatConfigurator() {
     setSelectedTextId(remaining.length ? remaining[remaining.length - 1].id : null)
   }
 
-  const steps = [
-    { number: 1, title: t("steps.type"), icon: Layers },
-    { number: 2, title: t("steps.size"), icon: Layers },
-    { number: 3, title: t("steps.logo"), icon: ImageIcon },
-    { number: 4, title: t("steps.colors"), icon: PaletteIcon },
-    { number: 5, title: t("steps.text"), icon: TypeIcon },
+  const tabIndex = TABS.indexOf(tab)
+  const tabDone: Record<TabKey, boolean> = {
+    product: tabIndex > 0,
+    size: tabIndex > 1,
+    design: hasLogo || config.texts.length > 0,
+    quantity: false,
+  }
+  const typeData = mats[subtype]
+
+  const summaryRows: { label: string; value: ReactNode }[] = [
+    { label: tPrice("matType"), value: typeData.title },
+    { label: t("orientation"), value: t(config.orientation) },
+    { label: t("placement"), value: config.placement === "frame" ? t("frame") : t("floor") },
+    { label: t("rubberBorder"), value: config.rubberBorder ? t("summary.yes") : t("summary.no") },
+    {
+      label: t("summary.color"),
+      value: (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3.5 rounded-sm border border-border" style={{ backgroundColor: selectedColor?.hex }} aria-hidden="true" />
+          {selectedColor ? `${selectedColor.code} ${selectedColor.name}` : config.colorCode}
+        </span>
+      ),
+    },
+    { label: tPrice("dimensions"), value: `${config.size.width} × ${config.size.height} cm` },
+    ...(config.texts.length > 0 ? [{ label: t("summary.text"), value: t("summary.textCount", { count: config.texts.length }) }] : []),
+    { label: t("steps.quantity"), value: `× ${config.quantity}` },
   ]
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-            <header className="border-b border-border bg-card/50">
-        <div className="container mx-auto px-4 py-2 sm:py-4 flex items-center justify-end">
+      <header className="border-b border-border bg-card/50">
+        <div className="container mx-auto flex items-center justify-end px-4 py-2 sm:py-3">
           <Button variant="ghost" size="sm" onClick={handleReset}>
-            <RotateCcw className="w-4 h-4 mr-2" />
+            <RotateCcw className="mr-2 size-4" />
             {t("reset")}
           </Button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-[1800px] mx-auto px-3 py-4 pb-28 sm:px-6 sm:py-6 lg:pb-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_300px]">
-          {/* Configuration Panel — verticale stappen-accordion */}
-          <Card className="flex flex-col">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg">{t("panelTitle")}</CardTitle>
-              <div className="mt-2 space-y-1.5" aria-live="polite">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {t("stepOf", { current: currentStep, total: steps.length })}
-                </p>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  <div
-                    className="h-full rounded-full bg-[#C69C4D] transition-[width] duration-300"
-                    style={{ width: `${(currentStep / steps.length) * 100}%` }}
-                  />
-                </div>
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-0">
-              {steps.map((step) => {
-                const isOpen = currentStep === step.number
-                const isComplete =
-                  step.number === 1
-                    ? visibleTypeBlock !== null
-                    : step.number === 2
-                    ? true
-                    : step.number === 3
-                    ? Boolean(config.logo.file)
-                    : step.number === 5
-                    ? config.texts.length > 0
-                    : false
-
-                return (
-                  <div
-                    key={step.number}
-                    ref={(el) => {
-                      stepRefs.current[step.number] = el
-                    }}
-                    className={`scroll-mt-20 ${step.number !== steps.length ? "border-b border-border" : ""}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => goToStep(step.number)}
-                      aria-expanded={isOpen}
-                      className="w-full min-h-14 flex items-center justify-between gap-3 px-4 py-4 text-left"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span
-                          className={`flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                            isOpen
-                              ? "bg-[#C69C4D] text-white"
-                              : isComplete
-                              ? "bg-[#C69C4D]/15 text-[#C69C4D]"
-                              : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {isComplete && !isOpen ? <Check className="size-4" /> : step.number}
-                        </span>
-                        <div>
-                          <div className="font-medium text-sm">{step.title}</div>
-                                                                              {!isOpen && step.number === 1 && visibleTypeBlock && (
-                            <div className="text-xs text-muted-foreground">
-                              {mats[visibleTypeBlock === "indoor" ? indoorSubtype : outdoorSubtype].title}
-                            </div>
-                          )}
-                          {!isOpen && step.number === 2 && (
-                            <div className="text-xs text-muted-foreground">
-                              {config.size.width}×{config.size.height} cm
-                            </div>
-                          )}
-                          {!isOpen && step.number === 3 && config.logo.file && (
-                            <div className="text-xs text-muted-foreground">{config.logo.file.name}</div>
-                          )}
-                        </div>
-                      </div>
-                      <ChevronDown
-                        className={`size-4 shrink-0 text-muted-foreground transition-transform ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-
-                    {isOpen && (
-                      <div className="px-4 pb-6 space-y-6">
-                                                                       {step.number === 1 && (
-                          <>
-                            {/* Mat Type */}
-                            <div className="space-y-3">
-                              <Label className="text-sm font-medium">{t("matType")}</Label>
-                              <div className="grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => handleMatTypeChange("indoor")}
-                                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                    visibleTypeBlock === "indoor"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="font-medium text-sm">{t("indoor")}</div>
-                                  <div className="text-xs text-muted-foreground">{t("indoorText")}</div>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => handleMatTypeChange("outdoor")}
-                                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                    visibleTypeBlock === "outdoor"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="font-medium text-sm">{t("outdoor")}</div>
-                                  <div className="text-xs text-muted-foreground">{t("outdoorText")}</div>
-                                </button>
-                              </div>
-                            </div>
-
-                            {visibleTypeBlock === "indoor" && (
-                              <div className="space-y-3">
-                                <Label className="text-sm font-medium">{t("indoorType")}</Label>
-                                                                <div className="grid grid-cols-2 gap-2">
-                                    <button
-                                    type="button"
-                                    onClick={() => {
-                                      setIndoorSubtype("go")
-                                      updateConfig({ indoorSubtype: "go" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      config.indoorSubtype === "go"
-                                        ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm"
-                                        : "border-border hover:border-[#C69C4D]"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["indoor-go"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.go.title}</div>
-                                      <div className="text-xs text-muted-foreground">
-                                        {t("subtypes.go")}
-                                      </div>
-                                    </div>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setIndoorSubtype("green")
-                                      updateConfig({ indoorSubtype: "green" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      config.indoorSubtype === "green"
-                                        ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm"
-                                        : "border-border hover:border-[#C69C4D]"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["indoor-green"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.green.title}</div>
-                                      <div className="text-xs text-muted-foreground">
-                                        {t("subtypes.green")}
-                                      </div>
-                                    </div>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setIndoorSubtype("studio")
-                                      updateConfig({ indoorSubtype: "studio" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      config.indoorSubtype === "studio"
-                                        ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm"
-                                        : "border-border hover:border-[#C69C4D]"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["indoor-studio"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.studio.title}</div>
-                                      <div className="text-xs text-muted-foreground">
-                                        {t("subtypes.studio")}
-                                      </div>
-                                    </div>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setIndoorSubtype("pro")
-                                      updateConfig({ indoorSubtype: "pro" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      config.indoorSubtype === "pro"
-                                        ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm"
-                                        : "border-border hover:border-[#C69C4D]"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["indoor-pro"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.pro.title}</div>
-                                      <div className="text-xs text-muted-foreground">
-                                        {t("subtypes.pro")}
-                                      </div>
-                                    </div>
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-
-                            {visibleTypeBlock === "outdoor" && (
-                              <div className="space-y-3">
-                                <Label className="text-sm font-medium">{t("outdoorType")}</Label>
-                                <div className="grid grid-cols-2 gap-2">
-                                                                     <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOutdoorSubtype("grip")
-                                      updateConfig({ outdoorSubtype: "grip" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      outdoorSubtype === "grip"
-                                        ? "border-foreground bg-foreground/5"
-                                        : "border-border hover:border-muted-foreground"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["outdoor-grip"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.grip.title}</div>
-                                      <div className="text-xs text-muted-foreground">{t("subtypes.grip")}</div>
-                                    </div>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setOutdoorSubtype("scrape")
-                                      updateConfig({ outdoorSubtype: "scrape" })
-                                    }}
-                                    className={`overflow-hidden rounded-lg border-2 text-left transition-all ${
-                                      outdoorSubtype === "scrape"
-                                        ? "border-foreground bg-foreground/5"
-                                        : "border-border hover:border-muted-foreground"
-                                    }`}
-                                  >
-                                    <div className="relative aspect-[4/3] w-full">
-                                      <Image src={TYPE_PREVIEW_IMAGES["outdoor-scrape"]} alt="" fill sizes="180px" className="object-cover" />
-                                    </div>
-                                    <div className="p-3">
-                                      <div className="font-medium text-sm">{mats.scrape.title}</div>
-                                      <div className="text-xs text-muted-foreground">{t("subtypes.scrape")}</div>
-                                    </div>
-                                  </button>
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="space-y-3">
-                              <Label className="text-sm font-medium">{t("placement")}</Label>
-                              <div className="grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => updateConfig({ placement: "floor", rubberBorder: true })}
-                                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                    config.placement === "floor"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="font-medium text-sm">{t("floor")}</div>
-                                  <div className="text-xs text-muted-foreground">{t("floorText")}</div>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => updateConfig({ placement: "frame", rubberBorder: false })}
-                                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                    config.placement === "frame"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="font-medium text-sm">{t("frame")}</div>
-                                  <div className="text-xs text-muted-foreground">{t("frameText")}</div>
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-3">
-                              <Label className="text-sm font-medium">{t("orientation")}</Label>
-                              <div className="grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => updateConfig({ orientation: "landscape" })}
-                                  className={`p-3 rounded-lg border-2 transition-all ${
-                                    config.orientation === "landscape"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="w-12 h-8 mx-auto mb-2 bg-muted-foreground/20 rounded" />
-                                  <div className="text-xs">{t("landscape")}</div>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  onClick={() => updateConfig({ orientation: "portrait" })}
-                                  className={`p-3 rounded-lg border-2 transition-all ${
-                                    config.orientation === "portrait"
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="w-8 h-12 mx-auto mb-2 bg-muted-foreground/20 rounded" />
-                                  <div className="text-xs">{t("portrait")}</div>
-                                </button>
-                              </div>
-                            </div>
-
-                            {config.placement !== "frame" && (
-                              <>
-                                <Separator />
-                                <div className="flex items-center justify-between">
-                                  <div className="space-y-0.5">
-                                    <Label className="text-sm font-medium">{t("rubberBorder")}</Label>
-                                  </div>
-                                  <Switch
-                                    checked={config.rubberBorder}
-                                    onCheckedChange={(v) => updateConfig({ rubberBorder: v })}
-                                  />
-                                </div>
-                                <Separator />
-                              </>
-                            )}
-
-                            <Button className="w-full" onClick={() => goToStep(2)}>
-                              {t("toSize")}
-                              <ArrowRight className="w-4 h-4 ml-2" />
-                            </Button>
-                          </>
-                        )}
-
-                        {step.number === 2 && (
-                          <>
-                            <div className="space-y-3">
-                              <Label className="text-sm font-medium">{t("sizeLabel")}</Label>
-
-                              <div className="grid grid-cols-2 gap-2">
-                                {STANDARD_SIZES.map((size) => {
-                                  const isSelected =
-                                    !config.size.isCustom &&
-                                    config.size.width === size.width &&
-                                    config.size.height === size.height
-
-                                  return (
-                                    <button
-                                      key={size.label}
-                                      type="button"
-                                      onClick={() =>
-                                        updateConfig({
-                                          size: { width: size.width, height: size.height, isCustom: false },
-                                        })
-                                      }
-                                      className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                        isSelected
-                                          ? "border-foreground bg-foreground/5"
-                                          : "border-border hover:border-muted-foreground"
-                                      }`}
-                                    >
-                                      <div className="font-medium text-sm">{size.label}</div>
-                                      <div className="text-xs text-muted-foreground">
-                                        {size.width} × {size.height} cm
-                                      </div>
-                                    </button>
-                                  )
-                                })}
-
-                                <button
-                                  type="button"
-                                  onClick={() => updateConfig({ size: { ...config.size, isCustom: true } })}
-                                  className={`p-3 rounded-lg border-2 transition-all text-left ${
-                                    config.size.isCustom
-                                      ? "border-foreground bg-foreground/5"
-                                      : "border-border hover:border-muted-foreground"
-                                  }`}
-                                >
-                                  <div className="font-medium text-sm">{t("customSize")}</div>
-                                  <div className="text-xs text-muted-foreground">{t("customSizeText")}</div>
-                                </button>
-                              </div>
-
-                              {config.size.isCustom && (
-                                <div className="grid grid-cols-2 gap-3 pt-2">
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground">{t("width")}</Label>
-                                    <Input
-                                      type="number"
-                                      min={30}
-                                      max={300}
-                                      value={config.size.width}
-                                      onChange={(e) =>
-                                        updateConfig({
-                                          size: {
-                                            ...config.size,
-                                            width: parseInt(e.target.value) || 30,
-                                            isCustom: true,
-                                          },
-                                        })
-                                      }
-                                    />
-                                  </div>
-
-                                  <div className="space-y-1.5">
-                                    <Label className="text-xs text-muted-foreground">{t("height")}</Label>
-                                    <Input
-                                      type="number"
-                                      min={30}
-                                      max={300}
-                                      value={config.size.height}
-                                      onChange={(e) =>
-                                        updateConfig({
-                                          size: {
-                                            ...config.size,
-                                            height: parseInt(e.target.value) || 30,
-                                            isCustom: true,
-                                          },
-                                        })
-                                      }
-                                    />
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="grid grid-cols-[auto_1fr] gap-2">
-                              <Button variant="outline" onClick={() => goToStep(1)}>
-                                <ArrowLeft className="w-4 h-4 mr-1" />
-                                {t("back")}
-                              </Button>
-                              <Button onClick={() => goToStep(3)}>
-                                {t("toLogo")}
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                              </Button>
-                            </div>
-                          </>
-                        )}
-
-                        {step.number === 3 && (
-                          <>
-                            <LogoUploader
-                              currentFile={config.logo.file}
-                              onUpload={handleLogoUpload}
-                              onColorSuggestionsFound={handleColorSuggestionsFound}
-                              onLogoInfoFound={handleLogoInfoFound}
-                            />
-
-                            {logoInfo.width > 0 && (
-                              <div className="rounded-lg border p-4 bg-muted/30 space-y-2">
-                                <h4 className="font-medium">{t("logoAnalysis")}</h4>
-                                <div className="text-sm">
-                                  {t("resolution", { width: logoInfo.width, height: logoInfo.height })}
-                                </div>
-                                <div className="text-sm">
-                                  {hasGoodResolution ? (
-                                    <span className="text-green-600">{t("resolutionGood")}</span>
-                                  ) : (
-                                    <span className="text-amber-600">{t("resolutionLow")}</span>
-                                  )}
-                                </div>
-                                <div className="text-sm">{t("fileType", { format: logoInfo.format })}</div>
-                                <div className="text-sm">
-                                  {isPng ? (
-                                    <span className="text-green-600">{t("pngDetected")}</span>
-                                  ) : (
-                                    <span className="text-amber-600">
-                                      {t("notPng")}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-
-                            <div className="grid grid-cols-[auto_1fr] gap-2">
-                              <Button variant="outline" onClick={() => goToStep(2)}>
-                                <ArrowLeft className="w-4 h-4 mr-1" />
-                                {t("back")}
-                              </Button>
-                              <Button onClick={() => goToStep(4)}>
-                                {t("toColors")}
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                              </Button>
-                            </div>
-                          </>
-                        )}
-
-                        {step.number === 4 && (
-                          <>
-                            {selectedColor && (
-                              <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
-                                <div
-                                  className="w-10 h-10 rounded-md border border-border"
-                                  style={{ backgroundColor: selectedColor.hex }}
-                                />
-                                <div>
-                                  <p className="font-medium text-sm">{selectedColor.name}</p>
-                                  <p className="text-xs text-muted-foreground">{selectedColor.code}</p>
-                                </div>
-                              </div>
-                            )}
-
-                                                       <ColorPalette
-                              selectedCode={config.colorCode}
-                              onSelect={(code) => updateConfig({ colorCode: code })}
-                              suggestedCodes={suggestedColorCodes}
-                              onResetSuggestions={handleResetSuggestions}
-                                                                                                                       colorSet={
-                                visibleTypeBlock === "outdoor" && outdoorSubtype === "grip"
-                                  ? "printgrass"
-                                  : visibleTypeBlock === "outdoor" && outdoorSubtype === "scrape"
-                                  ? "signature"
-                                  : "standard"
-                              }
-                            />
-
-                            <div className="space-y-3">
-                              <Label className="text-sm font-medium">{t("quantity")}</Label>
-                              <div className="flex items-center gap-3">
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  onClick={() => updateConfig({ quantity: Math.max(1, config.quantity - 1) })}
-                                  disabled={config.quantity <= 1}
-                                >
-                                  <Minus className="w-4 h-4" />
-                                </Button>
-
-                                <Input
-                                  type="number"
-                                  min={1}
-                                  max={100}
-                                  value={config.quantity}
-                                  onChange={(e) =>
-                                    updateConfig({
-                                      quantity: Math.max(1, Math.min(100, parseInt(e.target.value) || 1)),
-                                    })
-                                  }
-                                  className="w-20 text-center"
-                                />
-
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  onClick={() => updateConfig({ quantity: Math.min(100, config.quantity + 1) })}
-                                  disabled={config.quantity >= 100}
-                                >
-                                  <Plus className="w-4 h-4" />
-                                </Button>
-                              </div>
-
-                              {config.quantity >= 5 && (
-                                <Badge variant="secondary" className="text-xs">
-                                  {t("volumeDiscount")}
-                                </Badge>
-                              )}
-                            </div>
-
-                            <div className="grid grid-cols-[auto_1fr] gap-2">
-                              <Button variant="outline" onClick={() => goToStep(3)}>
-                                <ArrowLeft className="w-4 h-4 mr-1" />
-                                {t("back")}
-                              </Button>
-                              <Button onClick={() => goToStep(5)}>
-                                {t("toText")}
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                              </Button>
-                            </div>
-                          </>
-                        )}
-
-                        {step.number === 5 && (
-                          <>
-                            <TextEditor
-                              texts={config.texts}
-                              selectedId={selectedTextId}
-                              colors={activeColors}
-                              onSelect={setSelectedTextId}
-                              onAdd={handleAddText}
-                              onUpdate={handleUpdateText}
-                              onRemove={handleRemoveText}
-                            />
-
-                            <div className="grid grid-cols-[auto_1fr] gap-2">
-                              <Button variant="outline" onClick={() => goToStep(4)}>
-                                <ArrowLeft className="w-4 h-4 mr-1" />
-                                {t("back")}
-                              </Button>
-                              <Button className="xl:hidden" onClick={scrollToSummary}>
-                                {t("toSummary")}
-                                <ArrowRight className="w-4 h-4 ml-2" />
-                              </Button>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </CardContent>
-          </Card>
-
-                   {/* Preview Panel — op smartphone bovenaan, zodat je het resultaat meteen ziet */}
-          <div className="order-first min-w-0 space-y-6 lg:order-none lg:sticky lg:top-24 lg:self-start">
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-lg">{t("previewTitle")}</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent>
+      <main className="mx-auto max-w-[1600px] px-4 py-4 pb-28 sm:px-6 sm:py-6 lg:px-8 lg:pb-10">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)_290px]">
+          {/* Werkvlak: de mat met maatlijnen (op smartphone compact en meescrollend bovenaan). */}
+          <div
+            className="sticky top-[4.5rem] z-20 self-start bg-background pb-2 pt-2 lg:top-24 lg:z-auto lg:col-start-2 lg:row-start-1 lg:p-0"
+            role="region"
+            aria-label={t("previewTitle")}
+          >
+            <div className="relative flex min-h-48 items-center justify-center rounded-xl border border-border bg-[radial-gradient(circle,#e7e2d9_1px,transparent_1px)] bg-[length:18px_18px] p-2 sm:p-4 lg:min-h-[28rem]">
+              <div className="w-full">
                 <MatCanvas
                   config={config}
                   onLogoUpdate={handleLogoUpdate}
                   onTextUpdate={handleUpdateText}
-                  selectedTextId={currentStep === 5 ? selectedTextId : null}
-                  onSelectText={setSelectedTextId}
+                  selectedTextId={tab === "design" && textOpen ? selectedTextId : null}
+                  onSelectText={(id) => {
+                    setSelectedTextId(id)
+                    setTab("design")
+                    setTextOpen(true)
+                  }}
+                  showLogoControls={false}
+                  showDimensions
+                  maxViewportHeight={{ mobile: 0.24, desktop: 0.6 }}
                 />
-              </CardContent>
-            </Card>
+              </div>
 
-                     </div>
-
-          {/* Price Calculator - Desktop */}
-          <div className="hidden min-w-0 xl:block">
-            <div className="sticky top-24">
-              <PriceCalculator config={config} onOrder={handleOrder} />
+              {/* Lege mat: duidelijke uitnodiging om te beginnen. */}
+              {!hasLogo && config.texts.length === 0 && (
+                <button
+                  type="button"
+                  onClick={openLogoPicker}
+                  className="absolute left-1/2 top-1/2 flex max-w-[70%] -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-left shadow-lg backdrop-blur-sm transition-transform hover:scale-[1.03] pointer-coarse:min-h-12"
+                >
+                  <Upload className="size-5 text-[#C69C4D]" aria-hidden="true" />
+                  <span className="text-sm font-semibold">{t("emptyCanvas")}</span>
+                </button>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* Price Calculator - Mobile/Tablet */}
-        <div className="mt-6 xl:hidden">
-          <PriceCalculator id="order-summary-mobile" config={config} onOrder={handleOrder} />
-        </div>
+          {/* Stappen met tabbladen */}
+          <Card id="logomat-steps" className="min-w-0 scroll-mt-24 self-start lg:col-start-1 lg:row-start-1 lg:row-span-2 xl:row-span-1">
+            <CardContent className="space-y-5 p-4 sm:p-5">
+              <div>
+                <h2 className="text-xl font-semibold">{t("panelTitle")}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
+              </div>
 
-        {/* Vaste bestelbalk onderaan op smartphone/tablet */}
-        <MobileOrderBar config={config} onOrder={handleOrder} summaryId="order-summary-mobile" />
-
-                        {(visibleTypeBlock === "indoor" || visibleTypeBlock === "outdoor") && (() => {
-          const typeData = mats[visibleTypeBlock === "indoor" ? indoorSubtype : outdoorSubtype]
-          return (
-            <div className="mt-6 space-y-6">
-              {/* Waarom deze mat kiezen */}
-              <Card className="border-2 border-[#C69C4D]/30 bg-[#FFFCF7]">
-                <CardHeader>
-                  <CardTitle className="text-xl">{t("whyChoose", { name: typeData.title })}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {typeData.whyChoose.text}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {typeData.whyChoose.idealFor.map((item) => (
+              <div className="grid grid-cols-4 border-b border-border" role="tablist" aria-label={t("panelTitle")}>
+                {TABS.map((key, i) => {
+                  const active = key === tab
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTab(key)}
+                      className={cn(
+                        "-mb-px flex min-h-14 flex-col items-center gap-1 border-b-2 px-0.5 pb-2 text-xs font-medium",
+                        active ? "border-[#C69C4D] text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
+                      )}
+                    >
                       <span
-                        key={item}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#C69C4D]/40 bg-[#FFF8EB] px-3 py-1 text-xs font-medium text-[#3B2A1A]"
+                        className={cn(
+                          "flex size-7 items-center justify-center rounded-full border text-xs font-semibold",
+                          active
+                            ? "border-[#C69C4D] bg-[#C69C4D] text-white"
+                            : tabDone[key]
+                            ? "border-[#C69C4D] text-[#C69C4D]"
+                            : "border-border"
+                        )}
                       >
-                        <Check className="size-3 text-[#C69C4D]" />
-                        {item}
+                        {tabDone[key] && !active ? <Check className="size-3.5" aria-hidden="true" /> : i + 1}
                       </span>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      <span className="whitespace-nowrap text-[11px] leading-tight sm:text-xs">{t(`tabs.${key}`)}</span>
+                    </button>
+                  )
+                })}
+              </div>
 
-              {/* Eigenschappen */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">{t("properties")}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-                    {typeData.features.map((feature) => {
-                      const Icon = feature.icon
-                      return (
-                        <div key={feature.label} className="flex items-center gap-3">
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
-                            <Icon className="size-4" />
-                          </span>
-                          <div>
-                            <p className="text-sm font-semibold text-foreground">{feature.label}</p>
-                            <p className="text-xs text-muted-foreground">{feature.value}</p>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
+              <div role="tabpanel" className="space-y-6">
+                {/* 1. Mat: type, oriëntatie, plaatsing, rand */}
+                {tab === "product" && (
+                  <>
+                    <section className="space-y-3">
+                      <SectionTitle>{t("steps.type")}</SectionTitle>
+                      <div className="grid grid-cols-2 gap-2">
+                        {ALL_TYPES.map(({ type, subtype: option }) => {
+                          const selected = config.type === type && subtype === option
+                          const price = priceWith(
+                            type === "indoor"
+                              ? { type, indoorSubtype: option as IndoorSubtype }
+                              : { type, outdoorSubtype: option as OutdoorSubtype }
+                          )
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => handleTypeChange(type, option)}
+                              aria-pressed={selected}
+                              className={cn(
+                                "relative flex flex-col overflow-hidden rounded-lg border-2 text-left transition-colors",
+                                selected ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm" : "border-border hover:border-[#C69C4D]/60"
+                              )}
+                            >
+                              <div className="relative aspect-[16/9] w-full">
+                                <Image
+                                  src={TYPE_PREVIEW_IMAGES[`${type}-${option}`]}
+                                  alt=""
+                                  fill
+                                  sizes="(min-width: 1024px) 170px, 45vw"
+                                  className="object-cover"
+                                />
+                                <span className="absolute left-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium">
+                                  {type === "indoor" ? t("indoorLabel") : t("outdoorLabel")}
+                                </span>
+                                {POPULAR_SUBTYPE === option && (
+                                  <span className="absolute right-1.5 top-1.5 rounded-full bg-[#C69C4D] px-2 py-0.5 text-[11px] font-semibold text-white">
+                                    {t("popular")}
+                                  </span>
+                                )}
+                                {selected && (
+                                  <span className="absolute bottom-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-[#C69C4D] text-white">
+                                    <Check className="size-4" aria-hidden="true" />
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-1 flex-col p-2.5">
+                                <span className="text-sm font-semibold">{mats[option].title}</span>
+                                <span className="mt-0.5 flex-1 text-xs leading-snug text-muted-foreground">{t(`subtypes.${option}`)}</span>
+                                <span className="mt-1.5 text-sm font-semibold text-[#3B2A1A]">{formatPrice(price)}</span>
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </section>
 
-              {/* Productspecificaties */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">{t("specs")}</CardTitle>
-                </CardHeader>
-                <CardContent className="p-0">
-                  <div className="overflow-hidden rounded-b-xl">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr className="bg-primary text-primary-foreground">
-                          <th className="px-5 py-3 font-semibold">{t("feature")}</th>
-                          <th className="px-5 py-3 font-semibold">{t("property")}</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {typeData.specs.map((spec, index) => (
-                          <tr key={spec.label} className={index % 2 === 1 ? "bg-secondary/40" : "bg-card"}>
-                            <td className="border-t border-border px-5 py-3 text-muted-foreground">
-                              {spec.label}
-                            </td>
-                            <td className="border-t border-border px-5 py-3 font-medium text-foreground">
-                              {spec.value}
-                            </td>
-                          </tr>
+                    <section className="space-y-3">
+                      <SectionTitle>{t("orientation")}</SectionTitle>
+                      <div className="grid grid-cols-2 gap-2">
+                        {(["landscape", "portrait"] as const).map((orientation) => (
+                          <button
+                            key={orientation}
+                            type="button"
+                            onClick={() => updateConfig({ orientation })}
+                            aria-pressed={config.orientation === orientation}
+                            className={cn(optionClass(config.orientation === orientation), "flex flex-col items-center gap-2 text-center")}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={cn("rounded-[3px] border-2 border-current", orientation === "landscape" ? "h-6 w-10" : "h-10 w-6")}
+                            />
+                            <span className="text-sm font-semibold">{t(orientation)}</span>
+                          </button>
                         ))}
-                      </tbody>
-                    </table>
+                      </div>
+                    </section>
+
+                    <section className="space-y-3">
+                      <SectionTitle>{t("placement")}</SectionTitle>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => updateConfig({ placement: "floor", rubberBorder: true })}
+                          aria-pressed={config.placement === "floor"}
+                          className={optionClass(config.placement === "floor")}
+                        >
+                          <span className="block text-sm font-semibold">{t("floor")}</span>
+                          <span className="block text-xs text-muted-foreground">{t("floorText")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateConfig({ placement: "frame", rubberBorder: false })}
+                          aria-pressed={config.placement === "frame"}
+                          className={optionClass(config.placement === "frame")}
+                        >
+                          <span className="block text-sm font-semibold">{t("frame")}</span>
+                          <span className="block text-xs text-muted-foreground">{t("frameText")}</span>
+                        </button>
+                      </div>
+                    </section>
+
+                    <section className="space-y-3">
+                      <SectionTitle>{t("rubberBorder")}</SectionTitle>
+                      {config.placement === "frame" ? (
+                        <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">{t("frameNoBorder")}</p>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateConfig({ rubberBorder: true })}
+                            aria-pressed={config.rubberBorder}
+                            className={optionClass(config.rubberBorder)}
+                          >
+                            <span className="block text-sm font-semibold">{t("borderYes")}</span>
+                            <span className="block text-xs text-muted-foreground">{t("borderYesText")}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateConfig({ rubberBorder: false })}
+                            aria-pressed={!config.rubberBorder}
+                            className={optionClass(!config.rubberBorder)}
+                          >
+                            <span className="block text-sm font-semibold">{t("borderNo")}</span>
+                            <span className="block text-xs text-muted-foreground">{t("borderNoText")}</span>
+                          </button>
+                        </div>
+                      )}
+                    </section>
+                  </>
+                )}
+
+                {/* 2. Afmetingen */}
+                {tab === "size" && (
+                  <section className="space-y-3">
+                    <SectionTitle>{t("steps.size")}</SectionTitle>
+                    <div className="grid grid-cols-2 gap-2">
+                      {STANDARD_SIZES.map((size) => {
+                        const selected = !config.size.isCustom && config.size.width === size.width && config.size.height === size.height
+                        return (
+                          <button
+                            key={size.label}
+                            type="button"
+                            onClick={() => updateConfig({ size: { width: size.width, height: size.height, isCustom: false } })}
+                            aria-pressed={selected}
+                            className={optionClass(selected)}
+                          >
+                            <span className="block text-sm font-semibold">{size.label}</span>
+                            <span className="block text-sm text-muted-foreground">
+                              {formatPrice(priceWith({ size: { width: size.width, height: size.height, isCustom: false } }))}
+                            </span>
+                          </button>
+                        )
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => updateConfig({ size: { ...config.size, isCustom: true } })}
+                        aria-pressed={config.size.isCustom}
+                        className={cn(optionClass(config.size.isCustom), "col-span-2")}
+                      >
+                        <span className="block text-sm font-semibold">{t("customSize")}</span>
+                        <span className="block text-xs text-muted-foreground">{t("customSizeText")}</span>
+                      </button>
+                    </div>
+
+                    {config.size.isCustom && (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="mat-width" className="text-xs text-muted-foreground">{t("width")}</Label>
+                          <Input
+                            id="mat-width"
+                            type="number"
+                            inputMode="numeric"
+                            min={30}
+                            max={300}
+                            value={config.size.width}
+                            onChange={(e) => updateConfig({ size: { ...config.size, width: parseInt(e.target.value) || 30, isCustom: true } })}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="mat-height" className="text-xs text-muted-foreground">{t("height")}</Label>
+                          <Input
+                            id="mat-height"
+                            type="number"
+                            inputMode="numeric"
+                            min={30}
+                            max={300}
+                            value={config.size.height}
+                            onChange={(e) => updateConfig({ size: { ...config.size, height: parseInt(e.target.value) || 30, isCustom: true } })}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* 3. Ontwerp: logo, kleur, tekst */}
+                {tab === "design" && (
+                  <>
+                    {/* Logo of tekst: twee tabbladen, de achtergrondkleur staat eronder voor beide. */}
+                    <div className="grid grid-cols-2 border-b border-border" role="tablist" aria-label={t("tabs.design")}>
+                      {(["logo", "text"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          role="tab"
+                          aria-selected={textOpen === (mode === "text")}
+                          onClick={() => setTextOpen(mode === "text")}
+                          className={cn(
+                            "-mb-px flex min-h-11 items-center justify-center gap-1.5 border-b-2 px-2 text-sm font-medium pointer-coarse:min-h-12",
+                            textOpen === (mode === "text")
+                              ? "border-[#C69C4D] text-foreground"
+                              : "border-transparent text-muted-foreground hover:text-foreground"
+                          )}
+                        >
+                          {t(`designTabs.${mode}`)}
+                          {mode === "text" && config.texts.length > 0 && (
+                            <span className="rounded-full bg-[#C69C4D] px-1.5 text-[11px] font-semibold text-white">{config.texts.length}</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+
+                    {textOpen ? (
+                      <TextEditor
+                        texts={config.texts}
+                        selectedId={selectedTextId}
+                        colors={activeColors}
+                        onSelect={setSelectedTextId}
+                        onAdd={handleAddText}
+                        onUpdate={handleUpdateText}
+                        onRemove={handleRemoveText}
+                      />
+                    ) : (
+                    <section className="space-y-3">
+                      <LogoUploader
+                        inputId={LOGO_INPUT_ID}
+                        currentFile={config.logo.file}
+                        onUpload={handleLogoUpload}
+                        onColorSuggestionsFound={setSuggestedColorCodes}
+                        onLogoInfoFound={setLogoInfo}
+                        showTip={!hasLogo || (logoInfo.width > 0 && !isPng)}
+                      />
+
+                      {hasLogo && logoInfo.width > 0 && (
+                        <div className="space-y-2" aria-live="polite">
+                          {hasGoodResolution && !isJpg && (
+                            <p className="flex items-center gap-2 text-sm text-green-700">
+                              <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                              {t("logoOk", { width: logoInfo.width, height: logoInfo.height })}
+                            </p>
+                          )}
+                          {!hasGoodResolution && (
+                            <p className="flex items-start gap-2 text-sm text-amber-700">
+                              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                              {t("alertLowResolution", { width: logoInfo.width, height: logoInfo.height })}
+                            </p>
+                          )}
+                          {isJpg && (
+                            <p className="flex items-start gap-2 text-sm text-amber-700">
+                              <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                              {t("alertJpg")}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <LogoControls config={config} onLogoUpdate={handleLogoUpdate} />
+
+                      {!hasLogo && (
+                        <p className="text-sm text-muted-foreground">
+                          {t.rich("noLogo", {
+                            link: (chunks) => (
+                              <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">
+                                {chunks}
+                              </Link>
+                            ),
+                          })}
+                        </p>
+                      )}
+                    </section>
+                    )}
+
+                    <Separator />
+
+                    <section className="space-y-3">
+                      <ColorPalette
+                        selectedCode={config.colorCode}
+                        onSelect={(code) => updateConfig({ colorCode: code })}
+                        suggestedCodes={suggestedColorCodes}
+                        onResetSuggestions={() => setSuggestedColorCodes([])}
+                        colorSet={colorSet}
+                        collapsedCount={COLLAPSED_COLORS}
+                      />
+                    </section>
+                  </>
+                )}
+
+                {/* 4. Aantal */}
+                {tab === "quantity" && (
+                  <section className="space-y-3">
+                    <SectionTitle>{t("steps.quantity")}</SectionTitle>
+                    <div className="flex items-center gap-3">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => updateConfig({ quantity: Math.max(1, config.quantity - 1) })}
+                        disabled={config.quantity <= 1}
+                      >
+                        <Minus className="size-4" />
+                      </Button>
+                      <Input
+                        id="mat-quantity"
+                        type="number"
+                        inputMode="numeric"
+                        aria-label={t("steps.quantity")}
+                        min={1}
+                        max={100}
+                        value={config.quantity}
+                        onChange={(e) => updateConfig({ quantity: Math.max(1, Math.min(100, parseInt(e.target.value) || 1)) })}
+                        className="w-20 text-center"
+                      />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => updateConfig({ quantity: Math.min(100, config.quantity + 1) })}
+                        disabled={config.quantity >= 100}
+                      >
+                        <Plus className="size-4" />
+                      </Button>
+                    </div>
+                    {activeTier && activeTier.discount > 0 && (
+                      <p className="flex items-center gap-2 text-sm font-medium text-green-700">
+                        <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                        {t("tierActive", { percent: Math.round(activeTier.discount * 100) })}
+                      </p>
+                    )}
+                    {nextTier && (
+                      <p className="text-sm text-muted-foreground">
+                        {t("tierHint", { min: nextTier.min, percent: Math.round(nextTier.discount * 100) })}
+                      </p>
+                    )}
+                  </section>
+                )}
+              </div>
+
+              {/* Vorige / volgende */}
+              <div className="flex gap-2 border-t border-border pt-4">
+                {tabIndex > 0 && (
+                  <Button variant="outline" onClick={() => goToTab(TABS[tabIndex - 1])}>
+                    <ArrowLeft className="mr-1 size-4" />
+                    {t("back")}
+                  </Button>
+                )}
+                {tabIndex < TABS.length - 1 ? (
+                  <Button className="flex-1" onClick={() => goToTab(TABS[tabIndex + 1])}>
+                    {t("next", { step: t(`tabs.${TABS[tabIndex + 1]}`) })}
+                    <ArrowRight className="ml-2 size-4" />
+                  </Button>
+                ) : (
+                  <Button className="flex-1 bg-[#C69C4D] text-white hover:bg-[#B88D3C]" onClick={handleOrder}>
+                    {tPrice("order")}
+                    <ArrowRight className="ml-2 size-4" />
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Besteloverzicht */}
+          <Card
+            id={ORDER_SUMMARY_ID}
+            className="min-w-0 scroll-mt-24 self-start lg:col-start-2 lg:row-start-2 xl:sticky xl:top-24 xl:col-start-3 xl:row-start-1"
+          >
+            <CardContent className="space-y-4 p-4 sm:p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#C69C4D]">{t("summary.label")}</p>
+                <h2 className="mt-1 text-lg font-semibold">{typeData.title}</h2>
+              </div>
+
+              <dl className="divide-y divide-border text-sm">
+                {summaryRows.map((row) => (
+                  <div key={row.label} className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-muted-foreground">{row.label}</dt>
+                    <dd className="text-right font-medium">{row.value}</dd>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
-          )
-        })()}
+                ))}
+              </dl>
+
+              <div className="flex items-end justify-between gap-3 border-t border-border pt-4" aria-live="polite">
+                <div className="leading-tight">
+                  <p className="text-base font-semibold">{hasLogo ? t("summary.total") : t("summary.from")}</p>
+                  <p className="text-xs text-muted-foreground">{hasLogo ? t("summary.note") : t("summary.fromNote")}</p>
+                </div>
+                <p className="shrink-0 text-2xl font-bold text-[#3B2A1A]">{formatPrice(finalTotal)}</p>
+              </div>
+
+              <Button className="min-h-12 w-full bg-[#C69C4D] text-base text-white hover:bg-[#B88D3C]" onClick={handleOrder}>
+                {tPrice("order")}
+                <ArrowRight className="ml-2 size-4" />
+              </Button>
+              <MatArViewer config={config} />
+
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                {(t.raw("trust") as string[]).map((item) => (
+                  <li key={item} className="flex items-center gap-2">
+                    <ShieldCheck className="size-4 shrink-0 text-[#C69C4D]" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Vaste bestelbalk onderaan op smartphone/tablet (verdwijnt zodra het besteloverzicht in beeld is) */}
+        <MobileOrderBar config={config} onOrder={handleOrder} summaryId={ORDER_SUMMARY_ID} />
+
+        <div className="mt-10 space-y-6">
+          {/* Waarom deze mat kiezen */}
+          <Card className="border-2 border-[#C69C4D]/30 bg-[#FFFCF7]">
+            <CardContent className="space-y-4 p-6">
+              <h2 className="text-xl font-semibold">{t("whyChoose", { name: typeData.title })}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">{typeData.whyChoose.text}</p>
+              <div className="flex flex-wrap gap-2">
+                {typeData.whyChoose.idealFor.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#C69C4D]/40 bg-[#FFF8EB] px-3 py-1 text-xs font-medium text-[#3B2A1A]"
+                  >
+                    <Check className="size-3 text-[#C69C4D]" />
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Eigenschappen */}
+          <Card>
+            <CardContent className="space-y-5 p-6">
+              <h2 className="text-lg font-semibold">{t("properties")}</h2>
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+                {typeData.features.map((feature) => {
+                  const Icon = feature.icon
+                  return (
+                    <div key={feature.label} className="flex items-center gap-3">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
+                        <Icon className="size-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-semibold text-foreground">{feature.label}</p>
+                        <p className="text-xs text-muted-foreground">{feature.value}</p>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Productspecificaties */}
+          <Card>
+            <CardContent className="p-0">
+              <h2 className="p-6 pb-4 text-lg font-semibold">{t("specs")}</h2>
+              <div className="overflow-hidden rounded-b-xl">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr className="bg-primary text-primary-foreground">
+                      <th className="px-5 py-3 font-semibold">{t("feature")}</th>
+                      <th className="px-5 py-3 font-semibold">{t("property")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {typeData.specs.map((spec, index) => (
+                      <tr key={spec.label} className={index % 2 === 1 ? "bg-secondary/40" : "bg-card"}>
+                        <td className="border-t border-border px-5 py-3 text-muted-foreground">{spec.label}</td>
+                        <td className="border-t border-border px-5 py-3 font-medium text-foreground">{spec.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
   )

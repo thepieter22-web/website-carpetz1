@@ -19,6 +19,12 @@ interface MatCanvasProps {
   onTextUpdate?: (id: string, updates: Partial<MatText>) => void;
   selectedTextId?: string | null;
   onSelectText?: (id: string) => void;
+  /** Schaal/rotatie/centreren onder het canvas tonen (standaard). Uit als `LogoControls` elders staat. */
+  showLogoControls?: boolean;
+  /** Maximale hoogte van de mat als fractie van de schermhoogte (smartphone, groot scherm). */
+  maxViewportHeight?: { mobile: number; desktop: number };
+  /** Maatlijnen (breedte boven, hoogte links) rond de mat. */
+  showDimensions?: boolean;
 }
 
 // -----------------------------
@@ -806,8 +812,10 @@ export function MatCanvas({
   onTextUpdate,
   selectedTextId = null,
   onSelectText,
+  showLogoControls = true,
+  maxViewportHeight,
+  showDimensions = false,
 }: MatCanvasProps) {
-  const t = useTranslations("MatCanvas");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -842,16 +850,16 @@ export function MatCanvas({
 
            const selectedMatColor = useMemo(() => {
     const activeColors =
-      config.type === "outdoor" && config.outdoorSubtype === "printgrass"
+      config.type === "outdoor" && config.outdoorSubtype === "grip"
         ? PRINTGRASS_COLORS
-        : config.type === "outdoor" && config.outdoorSubtype === "signature"
+        : config.type === "outdoor" && config.outdoorSubtype === "scrape"
         ? SIGNATURE_COLORS
         : MAT_COLORS;
 
     return activeColors.find((c) => c.code === config.colorCode)?.hex || "#4a4a4a";
   }, [config.colorCode, config.type, config.outdoorSubtype]);
 
-  const isPrintGrass = config.type === "outdoor" && config.outdoorSubtype === "printgrass";
+  const isPrintGrass = config.type === "outdoor" && config.outdoorSubtype === "grip";
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -864,11 +872,18 @@ export function MatCanvas({
       if (!containerRef.current) return;
 
       const containerWidth = containerRef.current.clientWidth;
-      // Op smartphones max. ~45% van de schermhoogte, zodat de stappen in beeld blijven.
-      const maxHeight = window.innerWidth < 640 ? Math.max(220, window.innerHeight * 0.45) : 700;
+      // Op smartphones max. ~45% van de schermhoogte, zodat de stappen in beeld blijven
+      // (of de opgegeven fracties, bv. voor een voorvertoning die meescrolt).
+      const maxHeight = maxViewportHeight
+        ? window.innerWidth < 1024
+          ? Math.max(160, window.innerHeight * maxViewportHeight.mobile)
+          : Math.min(700, Math.max(260, window.innerHeight * maxViewportHeight.desktop))
+        : window.innerWidth < 640
+        ? Math.max(220, window.innerHeight * 0.45)
+        : 700;
       const aspectRatio = displayWidth / displayHeight;
 
-      let matWidthPx = containerWidth - 32;
+      let matWidthPx = containerWidth - (showDimensions ? 80 : 32);
       let matHeightPx = matWidthPx / aspectRatio;
 
       if (matHeightPx > maxHeight) {
@@ -892,7 +907,8 @@ export function MatCanvas({
     updateSize();
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
-  }, [displayWidth, displayHeight, isFramePlacement]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [displayWidth, displayHeight, isFramePlacement, maxViewportHeight?.mobile, maxViewportHeight?.desktop, showDimensions]);
 
   useEffect(() => {
     let mounted = true;
@@ -1473,24 +1489,28 @@ export function MatCanvas({
     };
   }, [isDragging, canvasSize, displayWidth, borderThickness, isFramePlacement, toPrintArea]);
 
-  const handleCenterLogo = () => {
-    onLogoUpdate({ position: { x: 0.5, y: 0.5 } });
-  };
-
-  const handleDeleteLogo = () => {
-    onLogoUpdate({
-      file: null,
-      dataUrl: null,
-      position: { x: 0.5, y: 0.5 },
-      scale: 1,
-      rotation: 0,
-    });
-  };
-
   return (
     <div ref={containerRef} className="space-y-4">
-      <div className="flex items-center justify-center">
+      <div className={cn("flex items-center justify-center", showDimensions && "pl-9 pt-8")}>
         <div className="relative">
+          {showDimensions && (
+            <>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-7 flex items-center text-muted-foreground">
+                <span className="h-3 border-l border-current" />
+                <span className="h-px flex-1 bg-current opacity-60" />
+                <span className="mx-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-foreground">{displayWidth} cm</span>
+                <span className="h-px flex-1 bg-current opacity-60" />
+                <span className="h-3 border-l border-current" />
+              </div>
+              <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-8 flex flex-col items-center text-muted-foreground">
+                <span className="w-3 border-t border-current" />
+                <span className="w-px flex-1 bg-current opacity-60" />
+                <span className="my-2 rounded-full bg-muted px-0.5 py-2 text-xs font-semibold text-foreground [writing-mode:vertical-rl] rotate-180">{displayHeight} cm</span>
+                <span className="w-px flex-1 bg-current opacity-60" />
+                <span className="w-3 border-t border-current" />
+              </div>
+            </>
+          )}
         <canvas
   id="carpetz-mat-preview-canvas"
   ref={canvasRef}
@@ -1529,74 +1549,103 @@ export function MatCanvas({
         </div>
       </div>
 
-      {config.logo.dataUrl && (
-        <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <Button size="sm" variant="outline" onClick={handleCenterLogo}>
-              <Crosshair className="w-4 h-4 mr-1" />
-              {t("center")}
-            </Button>
+      {showLogoControls && config.logo.dataUrl && <LogoControls config={config} onLogoUpdate={onLogoUpdate} />}
+    </div>
+  );
+}
 
-            <Button size="sm" variant="destructive" onClick={handleDeleteLogo}>
-              <Trash2 className="w-4 h-4 mr-1" />
-              {t("delete")}
-            </Button>
+/** Centreren, verwijderen, schaal en rotatie van het logo. */
+export function LogoControls({
+  config,
+  onLogoUpdate,
+}: {
+  config: MatConfig;
+  onLogoUpdate: (updates: Partial<MatConfig["logo"]>) => void;
+}) {
+  const t = useTranslations("MatCanvas");
+
+  const handleCenterLogo = () => {
+    onLogoUpdate({ position: { x: 0.5, y: 0.5 } });
+  };
+
+  const handleDeleteLogo = () => {
+    onLogoUpdate({
+      file: null,
+      dataUrl: null,
+      position: { x: 0.5, y: 0.5 },
+      scale: 1,
+      rotation: 0,
+    });
+  };
+
+  if (!config.logo.dataUrl) return null;
+
+  return (
+    <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <Button size="sm" variant="outline" onClick={handleCenterLogo}>
+          <Crosshair className="w-4 h-4 mr-1" />
+          {t("center")}
+        </Button>
+
+        <Button size="sm" variant="destructive" onClick={handleDeleteLogo}>
+          <Trash2 className="w-4 h-4 mr-1" />
+          {t("delete")}
+        </Button>
+      </div>
+
+      <div className="space-y-3">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm flex items-center gap-1">
+              <ZoomIn className="w-4 h-4" />
+              {t("scale")}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {Math.round(config.logo.scale * 100)}%
+            </span>
           </div>
 
-          <div className="space-y-3">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm flex items-center gap-1">
-                  <ZoomIn className="w-4 h-4" />
-                  {t("scale")}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {Math.round(config.logo.scale * 100)}%
-                </span>
-              </div>
-
-              <Slider
-                value={[config.logo.scale * 100]}
-                onValueChange={(values) => {
-                  const newValue = Array.isArray(values) ? values[0] : values;
-                  onLogoUpdate({ scale: newValue / 100 });
-                }}
-                min={10}
-                max={300}
-                step={5}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm flex items-center gap-1">
-                  <RotateCw className="w-4 h-4" />
-                  {t("rotation")}
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {config.logo.rotation}°
-                </span>
-              </div>
-
-              <Slider
-                value={[config.logo.rotation]}
-                onValueChange={(values) => {
-                  const newValue = Array.isArray(values) ? values[0] : values;
-                  onLogoUpdate({ rotation: newValue });
-                }}
-                min={0}
-                max={360}
-                step={5}
-              />
-            </div>
-          </div>
-
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Move className="w-3 h-3" />
-            {t("dragHint")}
-          </p>
+          <Slider
+            value={[config.logo.scale * 100]}
+            onValueChange={(values) => {
+              const newValue = Array.isArray(values) ? values[0] : values;
+              onLogoUpdate({ scale: newValue / 100 });
+            }}
+            min={10}
+            max={300}
+            step={5}
+          />
         </div>
-      )}
+
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-sm flex items-center gap-1">
+              <RotateCw className="w-4 h-4" />
+              {t("rotation")}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {config.logo.rotation}°
+            </span>
+          </div>
+
+          <Slider
+            value={[config.logo.rotation]}
+            onValueChange={(values) => {
+              const newValue = Array.isArray(values) ? values[0] : values;
+              onLogoUpdate({ rotation: newValue });
+            }}
+            min={0}
+            max={360}
+            step={5}
+          />
+        </div>
+      </div>
+
+      <p className="text-xs text-muted-foreground flex items-center gap-1">
+        <Move className="w-3 h-3" />
+        {t("dragHint")}
+      </p>
     </div>
   );
 }

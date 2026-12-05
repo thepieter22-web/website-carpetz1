@@ -3,6 +3,7 @@
 import { PRINTGRASS_COLORS } from "@/lib/printgrass-colors";
 import { SIGNATURE_COLORS } from "@/lib/signature-colors";
 import { MAT_COLORS } from "@/lib/mat-config";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -28,8 +29,10 @@ export function ColorPalette({
   suggestedCodes = [],
   onResetSuggestions,
   colorSet = "standard",
-}: ColorPaletteProps) {
+  collapsedCount,
+}: ColorPaletteProps & { collapsedCount?: number }) {
   const t = useTranslations("ColorPalette");
+  const [expanded, setExpanded] = useState(false);
 
     const colors =
     colorSet === "printgrass"
@@ -40,6 +43,13 @@ export function ColorPalette({
 
   const selectedColor =
     colors.find((c) => c.code === selectedCode) ?? colors[0];
+
+  // Ingeklapt: enkel de eerste kleuren (plus de gekozen kleur als die verder in de lijst staat).
+  const collapsible = collapsedCount !== undefined && colors.length > collapsedCount;
+  const shownColors =
+    collapsible && !expanded
+      ? colors.filter((c, i) => i < collapsedCount || c.code === selectedCode)
+      : colors;
 
   return (
     <div className="space-y-4">
@@ -123,7 +133,7 @@ export function ColorPalette({
         <span className="text-sm font-medium text-foreground">{t("choose")}</span>
 
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-8">
-         {colors.map((color) => (
+         {shownColors.map((color) => (
             <Tooltip key={color.code}>
               <TooltipTrigger
                     render={
@@ -163,6 +173,17 @@ export function ColorPalette({
             </Tooltip>
           ))}
         </div>
+
+        {collapsible && (
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            className="min-h-11 text-sm font-medium text-foreground underline underline-offset-4 hover:text-[#C69C4D]"
+          >
+            {expanded ? t("less") : t("more", { count: colors.length - collapsedCount })}
+          </button>
+        )}
 
         <div className="rounded-lg bg-muted/40 p-4 flex items-center gap-3 mt-4">
           <div

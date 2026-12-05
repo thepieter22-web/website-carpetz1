@@ -124,7 +124,9 @@ export function LogoUploader({
   onUpload,
   onColorSuggestionsFound,
   onLogoInfoFound,
-}: LogoUploaderProps) {
+  showTip = true,
+  inputId,
+}: LogoUploaderProps & { showTip?: boolean; inputId?: string }) {
   const t = useTranslations("LogoUploader");
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -219,6 +221,7 @@ await new Promise<void>((resolve) => {
     <div className="space-y-3">
       <input
         ref={inputRef}
+        id={inputId}
         type="file"
         accept="image/png,image/jpeg,image/jpg,image/webp"
         onChange={handleChange}
@@ -263,12 +266,14 @@ await new Promise<void>((resolve) => {
         </div>
       )}
 
-      <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
-        <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-800 dark:text-amber-200">
-          {t("tip")}
-        </p>
-      </div>
+      {showTip && (
+        <div className="flex items-start gap-2 p-3 bg-amber-50 dark:bg-amber-950/30 rounded-md border border-amber-200 dark:border-amber-800">
+          <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-xs text-amber-800 dark:text-amber-200">
+            {t("tip")}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

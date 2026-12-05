@@ -909,3 +909,179 @@
     animation: none;
   }
 }
+
+/* Printanimatie geprint tapijt (components/carpet-roll-printer.tsx): één doorlopende baan tapijt schuift onder
+   de brug door. Beide helften (wit en bedrukt) schuiven exact één patroontegel (--tile) op, dus naadloos. */
+.prr-web {
+  animation: prr-web 3.2s linear infinite;
+}
+.prr-carriage {
+  animation: prr-carriage 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes prr-web {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--tile));
+  }
+}
+
+@keyframes prr-carriage {
+  from {
+    left: 6%;
+  }
+  to {
+    left: 85%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prr-web,
+  .prr-carriage {
+    animation: none;
+  }
+}
+
+/* Geanimeerde stappen (components/animated-steps.tsx): kleine animaties op de foto van de uitgelichte stap. */
+.stp-zoom {
+  animation: stp-zoom 3.4s ease-out forwards;
+}
+@keyframes stp-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+/* Standplan: punt vliegt van de envelop naar de stand, daarna licht de stand op. */
+.stp-fly {
+  animation: stp-fly 1.3s cubic-bezier(0.45, 0, 0.2, 1) 0.2s both;
+}
+@keyframes stp-fly {
+  0% {
+    left: var(--x0);
+    top: var(--y0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    left: var(--x1);
+    top: var(--y1);
+    opacity: 1;
+  }
+  100% {
+    left: var(--x1);
+    top: var(--y1);
+    opacity: 0;
+  }
+}
+.stp-ring {
+  animation:
+    stp-ring-in 0.45s cubic-bezier(0.23, 1, 0.32, 1) 1.35s both,
+    stp-ring-pulse 1.2s ease-in-out 1.8s infinite;
+}
+@keyframes stp-ring-in {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes stp-ring-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgba(198, 156, 77, 0.25);
+  }
+}
+
+/* Ontwerp: het ontwerp wordt van links naar rechts "getekend". */
+.stp-wipe {
+  animation: stp-wipe 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+@keyframes stp-wipe {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+.stp-brush {
+  animation: stp-brush 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.3s both;
+}
+@keyframes stp-brush {
+  0% {
+    left: 15%;
+    opacity: 1;
+  }
+  95% {
+    left: 62.5%;
+    opacity: 1;
+  }
+  100% {
+    left: 62.5%;
+    opacity: 0;
+  }
+}
+
+/* Proefdruk: vinkje springt op. */
+.stp-pop {
+  animation: stp-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+}
+@keyframes stp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Levering: lichtschijn over de vloer en de bestelwagen rijdt binnen. */
+.stp-sweep {
+  animation: stp-sweep 1.6s ease-in-out 0.2s both;
+}
+@keyframes stp-sweep {
+  from {
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  to {
+    transform: translateX(380%) skewX(-12deg);
+  }
+}
+.stp-drive {
+  animation: stp-drive 0.8s cubic-bezier(0.23, 1, 0.32, 1) 0.9s both;
+}
+@keyframes stp-drive {
+  from {
+    opacity: 0;
+    transform: translateX(160%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stp-zoom,
+  .stp-fly,
+  .stp-ring,
+  .stp-wipe,
+  .stp-brush,
+  .stp-pop,
+  .stp-sweep,
+  .stp-drive {
+    animation: none;
+  }
+}

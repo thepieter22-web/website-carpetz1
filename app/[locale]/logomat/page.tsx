@@ -52,7 +52,7 @@ export default function LogomatPage({ params: { locale } }: Props) {
         <ProductBar scope="logomat" />
 
         <section id="configurator" className="border-t border-border bg-white">
-          <div className="mx-auto max-w-7xl px-6 pt-6 lg:px-8">
+          <div className="mx-auto max-w-[1600px] px-4 pt-6 sm:px-6 lg:px-8">
             <div className="flex justify-end">
               <Link
                 href="/logomat/vergelijk"
@@ -62,7 +62,7 @@ export default function LogomatPage({ params: { locale } }: Props) {
               </Link>
             </div>
           </div>
-          <div className="mx-auto max-w-7xl px-6 pb-8 lg:px-8">
+          <div className="pb-8">
             {/* Suspense nodig omdat de configurator ?type=… uit de URL leest. */}
             <Suspense fallback={<div className="min-h-[70vh] animate-pulse rounded-xl bg-muted/40" aria-hidden="true" />}>
               <MatConfigurator />

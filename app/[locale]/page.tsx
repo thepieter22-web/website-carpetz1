@@ -12,7 +12,6 @@ import { Link } from '@/navigation'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { Hero } from '@/components/hero'
-import { UspTicker } from '@/components/UspTicker'
 import { QuoteBand } from '@/components/quote-band'
 import { Cta } from '@/components/cta'
 import { LocalBusinessJsonLd } from '@/components/local-business-jsonld'
@@ -74,7 +73,6 @@ export default function HomePage({ params: { locale } }: { params: { locale: str
       <SiteHeader />
       <main>
         <Hero />
-        <UspTicker />
 
         {/* Logomatten op maat */}
         <section id="logomatten" className="border-t border-border bg-secondary/40">
