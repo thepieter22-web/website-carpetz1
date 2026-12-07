@@ -4,13 +4,12 @@ import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { drawCarpetPile, loadCarpetTufts } from "@/lib/carpet-texture";
 import { drawRubberBorder } from "@/lib/rubber-border";
 import { useTranslations } from "next-intl";
-import { MAT_COLORS, type MatConfig, type MatText } from "@/lib/mat-config";
+import { MAT_COLORS, TEXT_LIMITS, type MatConfig, type MatText } from "@/lib/mat-config";
 import { PRINTGRASS_COLORS } from "@/lib/printgrass-colors";
 import { SIGNATURE_COLORS } from "@/lib/signature-colors";
 import { canvasFont, getMatFont } from "@/lib/mat-fonts";
 import { Button } from "@/components/ui/button";
-import { RotateCw, ZoomIn, Move, Trash2, Crosshair } from "lucide-react";
-import { Slider } from "@/components/ui/slider";
+import { RotateCw, Move, Trash2, Crosshair } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface MatCanvasProps {
@@ -19,12 +18,19 @@ interface MatCanvasProps {
   onTextUpdate?: (id: string, updates: Partial<MatText>) => void;
   selectedTextId?: string | null;
   onSelectText?: (id: string) => void;
+  /** Meldt of het logo geselecteerd is (kader met grepen), bv. voor de Delete-toets. */
+  onLogoSelectedChange?: (selected: boolean) => void;
   /** Schaal/rotatie/centreren onder het canvas tonen (standaard). Uit als `LogoControls` elders staat. */
   showLogoControls?: boolean;
   /** Maximale hoogte van de mat als fractie van de schermhoogte (smartphone, groot scherm). */
   maxViewportHeight?: { mobile: number; desktop: number };
   /** Maatlijnen (breedte boven, hoogte links) rond de mat. */
   showDimensions?: boolean;
+  /**
+   * Op groot scherm de mat op schaal tonen t.o.v. de grootste standaardmaat (175 × 115 cm):
+   * een kleine mat staat dan ook klein in beeld (met een minimum, zodat je er nog op kan werken).
+   */
+  realScale?: boolean;
 }
 
 // -----------------------------
@@ -37,6 +43,8 @@ const TEXT_LINE_HEIGHT = 1.2;
 const textCanvasCache = new Map<string, HTMLCanvasElement>();
 
 export function getTextColorHex(colorCode: string) {
+  // Eigen kleur uit de kleurkiezer: rechtstreeks een hexcode.
+  if (/^#[0-9a-f]{6}$/i.test(colorCode)) return colorCode;
   return (
     MAT_COLORS.find((c) => c.code === colorCode)?.hex ??
     PRINTGRASS_COLORS.find((c) => c.code === colorCode)?.hex ??
@@ -56,7 +64,8 @@ function getTextCanvas(text: MatText): HTMLCanvasElement | null {
 
   const hex = getTextColorHex(text.colorCode);
   const fontString = canvasFont(text.fontId, text.bold, TEXT_BASE_PX);
-  const key = `${text.content}|${text.fontId}|${text.bold}|${hex}`;
+  const align = text.align ?? "center";
+  const key = `${text.content}|${text.fontId}|${text.bold}|${hex}|${align}`;
   const cached = textCanvasCache.get(key);
   if (cached) return cached;
 
@@ -75,10 +84,11 @@ function getTextCanvas(text: MatText): HTMLCanvasElement | null {
   if (!ctx) return null;
   ctx.font = fontString;
   ctx.fillStyle = hex;
-  ctx.textAlign = "center";
+  ctx.textAlign = align;
   ctx.textBaseline = "middle";
+  const x = align === "left" ? pad : align === "right" ? canvas.width - pad : canvas.width / 2;
   lines.forEach((line, i) => {
-    ctx.fillText(line, canvas.width / 2, pad + lineHeight * (i + 0.5));
+    ctx.fillText(line, x, pad + lineHeight * (i + 0.5));
   });
 
   // Pas bewaren als het echte lettertype geladen is (anders tijdelijk een standaardletter).
@@ -91,6 +101,12 @@ function getTextCanvas(text: MatText): HTMLCanvasElement | null {
   }
   return canvas;
 }
+
+/** Afstand (px) tot het midden waarbinnen een versleept element vastklikt op de middellijn. */
+const SNAP_PX = 6;
+
+/** Grenzen voor het vergroten/verkleinen van het logo met de hoekgrepen. */
+const LOGO_SCALE = { min: 0.1, max: 3 } as const;
 
 /** Veiligheidsmarge: logo en tekst blijven minstens zoveel cm van de rand van het bedrukte vlak. */
 export const SAFE_MARGIN_CM = 2;
@@ -189,10 +205,16 @@ const STANDARD_TEXTURES = {
   soft: "/textures/mat-soft.webp",
 };
 
-const PRINTGRASS_TEXTURES = {
-  base: "/textures/printgrass-base.webp",
-  soft: "/textures/printgrass-soft.webp",
-};
+/**
+ * Buitenmatten (Grip, Scrape): grijze, naadloze scraperstructuur (hoogdoorlaat uit een foto, gemiddeld 50 % grijs).
+ * Wordt met "hard-light" over mat, logo en tekst gelegd: lichte sprieten lichten op, de tussenruimtes worden donkerder,
+ * ook op een zwarte mat.
+ */
+const SCRAPER_TEXTURE = "/textures/scraper.jpg";
+/** Hoeveel cm mat één tegel van de scraperstructuur beslaat. */
+const SCRAPER_TILE_CM = 34;
+/** Sterkte van de scraperstructuur. */
+const SCRAPER_STRENGTH = 0.75;
 
 /**
  * Fijne korrel voor het tapijteffect, in de browser gegenereerd.
@@ -371,10 +393,6 @@ function getRenderedLogoSize(
   return { width, height };
 }
 
-function isNearWhite(r: number, g: number, b: number, threshold = 245) {
-  return r >= threshold && g >= threshold && b >= threshold;
-}
-
 function findOpaqueBounds(
   imageData: ImageData,
   alphaThreshold = 8
@@ -403,49 +421,49 @@ function findOpaqueBounds(
   return { left, top, right, bottom };
 }
 
-function hasLikelyWhiteBackground(image: HTMLImageElement) {
-  const sampleCanvas = document.createElement("canvas");
-  sampleCanvas.width = Math.min(32, image.width);
-  sampleCanvas.height = Math.min(32, image.height);
-
-  const ctx = sampleCanvas.getContext("2d");
-  if (!ctx) return false;
-
-  ctx.drawImage(image, 0, 0, sampleCanvas.width, sampleCanvas.height);
-  const { data, width, height } = ctx.getImageData(
-    0,
-    0,
-    sampleCanvas.width,
-    sampleCanvas.height
-  );
-
-  const points: [number, number][] = [
-    [0, 0],
-    [width - 1, 0],
-    [0, height - 1],
-    [width - 1, height - 1],
-    [Math.floor(width / 2), 0],
-    [0, Math.floor(height / 2)],
-    [width - 1, Math.floor(height / 2)],
-    [Math.floor(width / 2), height - 1],
-  ];
-
-  let whiteHits = 0;
-
-  for (const [x, y] of points) {
+/**
+ * Effen, lichte achtergrond van een logo (wit, crème, lichtgrijs) herkennen aan de rand van de afbeelding.
+ * Geeft de achtergrondkleur terug, of null (transparante PNG, foto, of een logo dat tot aan de rand loopt).
+ * Donkere of felgekleurde vlakken blijven staan: die horen meestal bij het ontwerp.
+ */
+function detectLightBackground(data: Uint8ClampedArray, width: number, height: number): [number, number, number] | null {
+  const samples: [number, number, number][] = [];
+  let total = 0;
+  const step = Math.max(1, Math.floor(Math.max(width, height) / 200));
+  const take = (x: number, y: number) => {
+    total++;
     const i = (y * width + x) * 4;
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-    const a = data[i + 3];
-
-    if (a > 200 && isNearWhite(r, g, b, 245)) {
-      whiteHits++;
-    }
+    if (data[i + 3] > 200) samples.push([data[i], data[i + 1], data[i + 2]]);
+  };
+  for (let x = 0; x < width; x += step) {
+    take(x, 0);
+    take(x, height - 1);
   }
+  for (let y = 0; y < height; y += step) {
+    take(0, y);
+    take(width - 1, y);
+  }
+  if (samples.length < total * 0.6) return null;
 
-  return whiteHits >= 5;
+  const median = (c: 0 | 1 | 2) => {
+    const values = samples.map((s) => s[c]).sort((p, q) => p - q);
+    return values[Math.floor(values.length / 2)];
+  };
+  const bg: [number, number, number] = [median(0), median(1), median(2)];
+  if (Math.min(...bg) < 200) return null;
+
+  const close = samples.filter((s) => colorDistance(s, bg) < BG_KEY_INNER).length;
+  return close >= samples.length * 0.85 ? bg : null;
 }
+
+function colorDistance(c: [number, number, number] | Uint8ClampedArray, bg: [number, number, number]) {
+  return Math.hypot(c[0] - bg[0], c[1] - bg[1], c[2] - bg[2]);
+}
+
+/** Tot deze kleurafstand is een pixel achtergrond (volledig weg). */
+const BG_KEY_INNER = 26;
+/** Vanaf deze afstand hoort een pixel volledig bij het logo; ertussen: zachte rand (anti-aliasing). */
+const BG_KEY_OUTER = 70;
 
 function applyCanvasNoise(
   ctx: CanvasRenderingContext2D,
@@ -519,24 +537,30 @@ function buildPreparedLogoCanvas(image: HTMLImageElement) {
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(image, 0, 0, offscreen.width, offscreen.height);
 
-  const removeWhiteBg = hasLikelyWhiteBackground(image);
-
   const imageData = ctx.getImageData(0, 0, offscreen.width, offscreen.height);
   const data = imageData.data;
+  // Effen lichte achtergrond (bv. wit of crème rond het logo) wegwerken, ook in de binnenruimtes van letters.
+  const bg = detectLightBackground(data, offscreen.width, offscreen.height);
 
   for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
     const a = data[i + 3];
 
     if (a < 8) {
       data[i + 3] = 0;
       continue;
     }
+    if (!bg) continue;
 
-    if (removeWhiteBg && isNearWhite(r, g, b, 245)) {
+    const d = colorDistance([data[i], data[i + 1], data[i + 2]], bg);
+    if (d <= BG_KEY_INNER) {
       data[i + 3] = 0;
+    } else if (d < BG_KEY_OUTER) {
+      // Zachte rand: deels transparant, en de achtergrondkleur uit de randpixel halen (geen lichte rand).
+      const alpha = (d - BG_KEY_INNER) / (BG_KEY_OUTER - BG_KEY_INNER);
+      for (let c = 0; c < 3; c++) {
+        data[i + c] = clamp((data[i + c] - (1 - alpha) * bg[c]) / alpha, 0, 255);
+      }
+      data[i + 3] = Math.round(a * alpha);
     }
   }
 
@@ -806,6 +830,13 @@ function getCanvasLayout(params: {
   };
 }
 
+/** Referentiemaat voor `realScale`: de grootste standaardmaat vult het werkvlak. */
+const REAL_SCALE_REF_CM = { long: 175, short: 115 };
+/** Kleinste weergave bij `realScale` (fractie van het werkvlak), zodat logo en tekst nog bewerkbaar zijn. */
+const REAL_SCALE_MIN = 0.45;
+/** Afzwakking van de schaal (1 = echt op schaal): 40 × 60 ≈ 52 %, 60 × 85 ≈ 65 %, 85 × 115 ≈ 80 % van 175 × 115. */
+const REAL_SCALE_CURVE = 0.6;
+
 export function MatCanvas({
   config,
   onLogoUpdate,
@@ -813,21 +844,42 @@ export function MatCanvas({
   selectedTextId = null,
   onSelectText,
   showLogoControls = true,
+  onLogoSelectedChange,
   maxViewportHeight,
   showDimensions = false,
+  realScale = false,
 }: MatCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const [canvasSize, setCanvasSize] = useState({ width: 600, height: 400 });
+  // Vaste hoogte van het werkvlak bij `realScale`, zodat het blok niet verspringt als de maat wijzigt.
+  const [stageHeight, setStageHeight] = useState<number | null>(null);
   const [pixelRatio, setPixelRatio] = useState(1);
   const [dragTarget, setDragTarget] = useState<DragTarget | null>(null);
+  // Dubbelklik op een tekst: rechtstreeks op de mat bewerken.
+  const [editingTextId, setEditingTextId] = useState<string | null>(null);
+  const tText = useTranslations("TextEditor");
   const isDragging = dragTarget !== null;
+  // Middellijnen tijdens het slepen (v = verticale lijn in het midden, h = horizontale).
+  const [guides, setGuides] = useState({ v: false, h: false });
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   // Verhoogt zodra een lettertype geladen is: dan opnieuw tekenen met de echte letter.
   const [fontsVersion, setFontsVersion] = useState(0);
   const texts = config.texts;
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
+  // Logo "geselecteerd": kader met hoekgreep (vergroten) en draaigreep rechtstreeks op het logo.
+  const [logoActive, setLogoActive] = useState(true);
+  useEffect(() => {
+    if (config.logo.dataUrl) setLogoActive(true);
+  }, [config.logo.dataUrl]);
+  useEffect(() => {
+    if (selectedTextId) setLogoActive(false);
+  }, [selectedTextId]);
+  useEffect(() => {
+    onLogoSelectedChange?.(logoActive && Boolean(config.logo.dataUrl));
+  }, [logoActive, config.logo.dataUrl, onLogoSelectedChange]);
+  const [scraperTexture, setScraperTexture] = useState<HTMLImageElement | null>(null);
   const [textures, setTextures] = useState<TextureSet>({
     base: null,
     soft: null,
@@ -856,10 +908,12 @@ export function MatCanvas({
         ? SIGNATURE_COLORS
         : MAT_COLORS;
 
+    if (/^#[0-9a-f]{6}$/i.test(config.colorCode)) return config.colorCode;
     return activeColors.find((c) => c.code === config.colorCode)?.hex || "#4a4a4a";
   }, [config.colorCode, config.type, config.outdoorSubtype]);
 
-  const isPrintGrass = config.type === "outdoor" && config.outdoorSubtype === "grip";
+  // Buitenmatten (Grip en Scrape): scraperstructuur i.p.v. tapijtpool.
+  const isPrintGrass = config.type === "outdoor";
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -891,6 +945,22 @@ export function MatCanvas({
         matWidthPx = matHeightPx * aspectRatio;
       }
 
+      const useRealScale = realScale && window.innerWidth >= 1024;
+      if (useRealScale) {
+        const availW = containerWidth - (showDimensions ? 80 : 32);
+        const landscape = displayWidth >= displayHeight;
+        const refW = landscape ? REAL_SCALE_REF_CM.long : REAL_SCALE_REF_CM.short;
+        const refH = landscape ? REAL_SCALE_REF_CM.short : REAL_SCALE_REF_CM.long;
+        const pxPerCm = Math.min(availW / refW, maxHeight / refH);
+        // De mat vult het werkvlak al in één richting. Verklein naar verhouding, maar afgezwakt
+        // (REAL_SCALE_CURVE), zodat een kleine mat bewerkbaar blijft en elke maat zichtbaar verschilt.
+        const real = Math.min(1, (displayWidth * pxPerCm) / matWidthPx);
+        const factor = Math.max(REAL_SCALE_MIN, Math.pow(real, REAL_SCALE_CURVE));
+        matWidthPx *= factor;
+        matHeightPx *= factor;
+      }
+      setStageHeight(useRealScale ? Math.round(maxHeight) : null);
+
       const estimatedFrameThickness = isFramePlacement
         ? clamp(Math.min(matWidthPx, matHeightPx) * 0.035, 12, 24)
         : 0;
@@ -908,7 +978,7 @@ export function MatCanvas({
     window.addEventListener("resize", updateSize);
     return () => window.removeEventListener("resize", updateSize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [displayWidth, displayHeight, isFramePlacement, maxViewportHeight?.mobile, maxViewportHeight?.desktop, showDimensions]);
+  }, [displayWidth, displayHeight, isFramePlacement, maxViewportHeight?.mobile, maxViewportHeight?.desktop, showDimensions, realScale]);
 
   useEffect(() => {
     let mounted = true;
@@ -954,14 +1024,14 @@ export function MatCanvas({
 
   useEffect(() => {
     let mounted = true;
-    const activeTextures = isPrintGrass ? PRINTGRASS_TEXTURES : STANDARD_TEXTURES;
-
     Promise.all([
-      loadImage(activeTextures.base).catch(() => null),
-      loadImage(activeTextures.soft).catch(() => null),
-    ]).then(([base, soft]) => {
+      loadImage(STANDARD_TEXTURES.base).catch(() => null),
+      loadImage(STANDARD_TEXTURES.soft).catch(() => null),
+      isPrintGrass ? loadImage(SCRAPER_TEXTURE).catch(() => null) : Promise.resolve(null),
+    ]).then(([base, soft, scraper]) => {
       if (!mounted) return;
       setTextures({ base, soft, noise: getNoiseTexture() });
+      if (scraper) setScraperTexture(scraper);
     });
 
     return () => {
@@ -1178,32 +1248,6 @@ export function MatCanvas({
     ctx.fillStyle = sideLight;
     ctx.fillRect(innerX, innerY, innerW, innerH);
 
-    if (isPrintGrass && textures.base) {
-      const scale = isPrintGrass ? 0.5 : 0.35;
-      const pattern = createScaledPattern(ctx, textures.base, scale);
-      if (pattern) {
-        ctx.save();
-        ctx.globalAlpha = isPrintGrass ? 0.55 : 0.16;
-        ctx.globalCompositeOperation = isPrintGrass ? "multiply" : "source-over";
-        ctx.fillStyle = pattern;
-        ctx.fillRect(innerX, innerY, innerW, innerH);
-        ctx.restore();
-      }
-    }
-
-    if (isPrintGrass && textures.soft) {
-      const scale = isPrintGrass ? 0.6 : 0.42;
-      const pattern = createScaledPattern(ctx, textures.soft, scale);
-      if (pattern) {
-        ctx.save();
-        ctx.globalAlpha = isPrintGrass ? 0.35 : 0.15;
-        ctx.globalCompositeOperation = isPrintGrass ? "multiply" : "source-over";
-        ctx.fillStyle = pattern;
-        ctx.fillRect(innerX, innerY, innerW, innerH);
-        ctx.restore();
-      }
-    }
-
     if (isPrintGrass && textures.noise) {
       const pattern = createScaledPattern(ctx, textures.noise, 0.18);
       if (pattern) {
@@ -1273,6 +1317,19 @@ export function MatCanvas({
     // Echte pool (plukjes + geborstelde wolken) over mat, logo en tekst: zoals een bedrukte mat er in het echt uitziet.
     if (!isPrintGrass) {
       drawCarpetPile(ctx, innerX, innerY, innerW, innerH, outerW / displayWidth, tufts);
+    } else if (scraperTexture) {
+      // Scraperstructuur over mat, logo en tekst: de print zit op de sprieten.
+      const tilePx = SCRAPER_TILE_CM * (outerW / displayWidth);
+      const scale = Math.round((tilePx / scraperTexture.width) * 100) / 100;
+      const pattern = createScaledPattern(ctx, scraperTexture, Math.max(0.05, scale));
+      if (pattern) {
+        ctx.save();
+        ctx.globalAlpha = SCRAPER_STRENGTH;
+        ctx.globalCompositeOperation = "hard-light";
+        ctx.fillStyle = pattern;
+        ctx.fillRect(innerX, innerY, innerW, innerH);
+        ctx.restore();
+      }
     }
 
     ctx.restore();
@@ -1356,6 +1413,7 @@ export function MatCanvas({
     getLogoBox,
     tufts,
     isPrintGrass,
+    scraperTexture,
   ]);
 
   useEffect(() => {
@@ -1410,8 +1468,16 @@ export function MatCanvas({
       }
     }
 
-    if (!target) return;
-    if (target.kind === "text") onSelectText?.(target.id);
+    if (!target) {
+      setLogoActive(false);
+      return;
+    }
+    if (target.kind === "text") {
+      onSelectText?.(target.id);
+      setLogoActive(false);
+    } else {
+      setLogoActive(true);
+    }
 
     // Vinger blijft "vast" aan het element, ook als hij even buiten het canvas komt.
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -1441,6 +1507,12 @@ export function MatCanvas({
       x: box.limX >= 0.5 ? 0.5 : clamp(relX - dragStart.x, box.limX, 1 - box.limX),
       y: box.limY >= 0.5 ? 0.5 : clamp(relY - dragStart.y, box.limY, 1 - box.limY),
     };
+    // Hulplijnen: dicht bij het midden (horizontaal of verticaal) klikt het element vast en verschijnt een lijn.
+    const snapV = Math.abs(position.x - 0.5) * area.innerW < SNAP_PX;
+    const snapH = Math.abs(position.y - 0.5) * area.innerH < SNAP_PX;
+    if (snapV) position.x = 0.5;
+    if (snapH) position.y = 0.5;
+    if (snapV !== guides.v || snapH !== guides.h) setGuides({ v: snapV, h: snapH });
 
     if (dragTarget.kind === "logo") onLogoUpdate({ position });
     else onTextUpdate?.(dragTarget.id, { position });
@@ -1448,10 +1520,29 @@ export function MatCanvas({
 
   const handleMouseUp = () => {
     setDragTarget(null);
+    setGuides({ v: false, h: false });
+  };
+
+  const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!onTextUpdate) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    const localY = e.clientY - rect.top;
+    const area = toPrintArea(getLayout());
+    for (let i = texts.length - 1; i >= 0; i--) {
+      const box = getTextBox(texts[i], area);
+      if (box && isPointInBox(localX, localY, box)) {
+        onSelectText?.(texts[i].id);
+        setDragTarget(null);
+        setEditingTextId(texts[i].id);
+        return;
+      }
+    }
   };
 
   // Stippelkader rond de geselecteerde tekst (los van het canvas: komt niet in de preview-afbeelding).
   const selectedText = texts.find((text) => text.id === selectedTextId) ?? null;
+  const editingText = editingTextId && editingTextId === selectedTextId ? selectedText : null;
   const selectionBox = useMemo(() => {
     if (!selectedText || typeof document === "undefined") return null;
     const area = toPrintArea(
@@ -1468,6 +1559,77 @@ export function MatCanvas({
     // fontsVersion: na het laden van het lettertype kan de breedte veranderen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedText, canvasSize, displayWidth, borderThickness, isFramePlacement, fontsVersion, toPrintArea]);
+
+  // Hoekgreep: slepen vanaf het midden van de tekst maakt de letters groter of kleiner.
+  const resizeRef = useRef<{ id: string; startSize: number; startDist: number } | null>(null);
+  const pointerDist = (e: React.PointerEvent) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect || !selectionBox) return 0;
+    return Math.hypot(e.clientX - rect.left - selectionBox.cx, e.clientY - rect.top - selectionBox.cy);
+  };
+  const handleResizeDown = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (!selectedText) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    resizeRef.current = { id: selectedText.id, startSize: selectedText.size, startDist: Math.max(1, pointerDist(e)) };
+  };
+  const handleResizeMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    const start = resizeRef.current;
+    if (!start) return;
+    const size = clamp(start.startSize * (pointerDist(e) / start.startDist), TEXT_LIMITS.size.min, TEXT_LIMITS.size.max);
+    onTextUpdate?.(start.id, { size: Math.round(size * 100) / 100 });
+  };
+  const handleResizeUp = () => {
+    resizeRef.current = null;
+  };
+
+  // Kader rond het logo + grepen: hoek = vergroten/verkleinen, bolletje bovenaan = draaien.
+  const logoBox = (() => {
+    if (!logoActive || !logoImage || !config.logo.dataUrl || canvasSize.width === 0) return null;
+    const box = getCurrentLogoBox(toPrintArea(getLayout()));
+    return box ? { cx: box.cx, cy: box.cy, width: box.width, height: box.height, rotation: config.logo.rotation } : null;
+  })();
+  const logoGestureRef = useRef<
+    | { kind: "scale"; startScale: number; startDist: number }
+    | { kind: "rotate"; startRotation: number; startAngle: number }
+    | null
+  >(null);
+  const logoPointer = (e: React.PointerEvent) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect || !logoBox) return { dist: 0, angle: 0 };
+    const dx = e.clientX - rect.left - logoBox.cx;
+    const dy = e.clientY - rect.top - logoBox.cy;
+    return { dist: Math.hypot(dx, dy), angle: (Math.atan2(dy, dx) * 180) / Math.PI };
+  };
+  const handleLogoGestureDown = (kind: "scale" | "rotate") => (e: React.PointerEvent<HTMLSpanElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const p = logoPointer(e);
+    logoGestureRef.current =
+      kind === "scale"
+        ? { kind, startScale: config.logo.scale, startDist: Math.max(1, p.dist) }
+        : { kind, startRotation: config.logo.rotation, startAngle: p.angle };
+  };
+  const handleLogoGestureMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    const g = logoGestureRef.current;
+    if (!g) return;
+    const p = logoPointer(e);
+    if (g.kind === "scale") {
+      const scale = clamp(g.startScale * (p.dist / g.startDist), LOGO_SCALE.min, LOGO_SCALE.max);
+      onLogoUpdate({ scale: Math.round(scale * 100) / 100 });
+    } else {
+      let rotation = (((g.startRotation + p.angle - g.startAngle) % 360) + 360) % 360;
+      // Kleeft aan 0°, 90°, 180° en 270°.
+      const nearest = Math.round(rotation / 90) * 90;
+      if (Math.abs(rotation - nearest) < 5) rotation = nearest % 360;
+      onLogoUpdate({ rotation: Math.round(rotation) });
+    }
+  };
+  const handleLogoGestureUp = () => {
+    logoGestureRef.current = null;
+  };
 
   // Veilige zone zichtbaar maken zolang de klant iets versleept.
   const safeZone = useMemo(() => {
@@ -1486,12 +1648,17 @@ export function MatCanvas({
       top: area.innerY + area.inset,
       width: area.innerW - area.inset * 2,
       height: area.innerH - area.inset * 2,
+      // Volledig bedrukbaar vlak, voor de middellijnen.
+      area: { left: area.innerX, top: area.innerY, width: area.innerW, height: area.innerH },
     };
   }, [isDragging, canvasSize, displayWidth, borderThickness, isFramePlacement, toPrintArea]);
 
   return (
     <div ref={containerRef} className="space-y-4">
-      <div className={cn("flex items-center justify-center", showDimensions && "pl-9 pt-8")}>
+      <div
+        className={cn("flex items-center justify-center", showDimensions && "pl-9 pt-8")}
+        style={stageHeight ? { minHeight: stageHeight + (showDimensions ? 32 : 0) } : undefined}
+      >
         <div className="relative">
           {showDimensions && (
             <>
@@ -1525,15 +1692,69 @@ export function MatCanvas({
   onPointerMove={handleMouseMove}
   onPointerUp={handleMouseUp}
   onPointerCancel={handleMouseUp}
+  onDoubleClick={handleDoubleClick}
 />
           {safeZone && (
             <div
               aria-hidden="true"
               className="pointer-events-none absolute border border-dashed border-white/60"
-              style={safeZone}
+              style={{ left: safeZone.left, top: safeZone.top, width: safeZone.width, height: safeZone.height }}
             />
           )}
-          {selectionBox && (
+          {safeZone && guides.v && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute w-0.5 -translate-x-1/2 bg-[#E6007E]"
+              style={{ left: safeZone.area.left + safeZone.area.width / 2, top: safeZone.area.top, height: safeZone.area.height }}
+            />
+          )}
+          {safeZone && guides.h && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute h-0.5 -translate-y-1/2 bg-[#E6007E]"
+              style={{ top: safeZone.area.top + safeZone.area.height / 2, left: safeZone.area.left, width: safeZone.area.width }}
+            />
+          )}
+          {logoBox && !isDragging && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute rounded-sm border-2 border-dashed border-[#C69C4D]"
+              style={{
+                left: logoBox.cx - logoBox.width / 2 - 4,
+                top: logoBox.cy - logoBox.height / 2 - 4,
+                width: logoBox.width + 8,
+                height: logoBox.height + 8,
+                transform: `rotate(${logoBox.rotation}deg)`,
+              }}
+            >
+              {/* Draaigreep boven het logo */}
+              <span className="absolute -top-7 left-1/2 h-5 w-px -translate-x-1/2 bg-[#C69C4D]" />
+              <span
+                onPointerDown={handleLogoGestureDown("rotate")}
+                onPointerMove={handleLogoGestureMove}
+                onPointerUp={handleLogoGestureUp}
+                onPointerCancel={handleLogoGestureUp}
+                className="pointer-events-auto absolute -top-10 left-1/2 flex size-6 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-full border-2 border-white bg-[#C69C4D] text-white shadow after:absolute after:-inset-3 after:content-[''] active:cursor-grabbing pointer-coarse:size-8"
+              >
+                <RotateCw className="size-3.5" />
+              </span>
+              {/* Hoekgrepen: slepen = logo groter of kleiner */}
+              {(["-top-2 -left-2 cursor-nwse-resize", "-top-2 -right-2 cursor-nesw-resize", "-bottom-2 -left-2 cursor-nesw-resize", "-bottom-2 -right-2 cursor-nwse-resize"] as const).map((pos) => (
+                <span
+                  key={pos}
+                  onPointerDown={handleLogoGestureDown("scale")}
+                  onPointerMove={handleLogoGestureMove}
+                  onPointerUp={handleLogoGestureUp}
+                  onPointerCancel={handleLogoGestureUp}
+                  className={cn(
+                    "pointer-events-auto absolute size-3.5 touch-none rounded-full border-2 border-white bg-[#C69C4D] shadow after:absolute after:-inset-3 after:content-[''] pointer-coarse:size-5 pointer-coarse:after:-inset-4",
+                    pos
+                  )}
+                />
+              ))}
+            </div>
+          )}
+          {selectionBox && !logoBox && (
             <div
               aria-hidden="true"
               className="pointer-events-none absolute rounded-sm border-2 border-dashed border-[#C69C4D]"
@@ -1543,6 +1764,51 @@ export function MatCanvas({
                 width: selectionBox.width + 8,
                 height: selectionBox.height + 8,
                 transform: `rotate(${selectionBox.rotation}deg)`,
+              }}
+            >
+              {/* Hoekgreep: slepen = lettergrootte aanpassen (grote onzichtbare raakzone voor touch) */}
+              {onTextUpdate && (
+                <span
+                  aria-hidden="true"
+                  onPointerDown={handleResizeDown}
+                  onPointerMove={handleResizeMove}
+                  onPointerUp={handleResizeUp}
+                  onPointerCancel={handleResizeUp}
+                  className="pointer-events-auto absolute -bottom-2 -right-2 size-3.5 cursor-nwse-resize touch-none rounded-full border-2 border-white bg-[#C69C4D] shadow after:absolute after:-inset-3 after:content-[''] pointer-coarse:size-5 pointer-coarse:after:-inset-4"
+                />
+              )}
+            </div>
+          )}
+          {/* Tekst bewerken op de mat (na dubbelklik). Enter + Ctrl/⌘ of Esc of ernaast klikken = klaar. */}
+          {editingText && selectionBox && onTextUpdate && (
+            <textarea
+              autoFocus
+              aria-label={tText("textLabel")}
+              rows={Math.min(TEXT_LIMITS.maxLines, Math.max(1, editingText.content.split("\n").length))}
+              maxLength={TEXT_LIMITS.maxLength}
+              value={editingText.content}
+              onFocus={(e) => e.currentTarget.select()}
+              onChange={(e) => {
+                const content = e.target.value.split("\n").slice(0, TEXT_LIMITS.maxLines).join("\n");
+                onTextUpdate(editingText.id, { content });
+              }}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Escape" || (e.key === "Enter" && (e.ctrlKey || e.metaKey))) {
+                  e.preventDefault();
+                  setEditingTextId(null);
+                }
+              }}
+              onBlur={() => setEditingTextId(null)}
+              className="absolute z-10 resize-none rounded-md border-2 border-[#C69C4D] bg-white/95 px-2 py-1 text-center leading-tight text-[#1a1a1a] shadow-lg outline-none"
+              style={{
+                left: selectionBox.cx - Math.max(selectionBox.width + 16, 180) / 2,
+                top: selectionBox.cy - Math.max(selectionBox.height + 12, 44) / 2,
+                width: Math.max(selectionBox.width + 16, 180),
+                minHeight: Math.max(selectionBox.height + 12, 44),
+                fontFamily: getMatFont(editingText.fontId).family,
+                fontWeight: editingText.bold ? 700 : 400,
+                fontSize: Math.max(16, Math.min(32, selectionBox.height / Math.max(1, editingText.content.split("\n").length) * 0.6)),
               }}
             />
           )}
@@ -1594,58 +1860,11 @@ export function LogoControls({
         </Button>
       </div>
 
-      <div className="space-y-3">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm flex items-center gap-1">
-              <ZoomIn className="w-4 h-4" />
-              {t("scale")}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {Math.round(config.logo.scale * 100)}%
-            </span>
-          </div>
-
-          <Slider
-            value={[config.logo.scale * 100]}
-            onValueChange={(values) => {
-              const newValue = Array.isArray(values) ? values[0] : values;
-              onLogoUpdate({ scale: newValue / 100 });
-            }}
-            min={10}
-            max={300}
-            step={5}
-          />
-        </div>
-
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm flex items-center gap-1">
-              <RotateCw className="w-4 h-4" />
-              {t("rotation")}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              {config.logo.rotation}°
-            </span>
-          </div>
-
-          <Slider
-            value={[config.logo.rotation]}
-            onValueChange={(values) => {
-              const newValue = Array.isArray(values) ? values[0] : values;
-              onLogoUpdate({ rotation: newValue });
-            }}
-            min={0}
-            max={360}
-            step={5}
-          />
-        </div>
-      </div>
-
       <p className="text-xs text-muted-foreground flex items-center gap-1">
         <Move className="w-3 h-3" />
         {t("dragHint")}
       </p>
+      <p className="text-xs text-muted-foreground">{t("handleHint")}</p>
     </div>
   );
 }

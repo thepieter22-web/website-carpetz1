@@ -1,7 +1,8 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import { Plus, Trash2, Crosshair, RotateCw, Type, Move } from "lucide-react"
+import { useState } from "react"
+import { Plus, Trash2, Crosshair, RotateCw, Move, AlignLeft, AlignCenter, AlignRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
@@ -12,6 +13,15 @@ import { cn } from "@/lib/utils"
 
 type ColorOption = { code: string; name: string; hex: string }
 
+/** Eigen tekstkleur wordt als hexcode bewaard (bv. "#17202A"), paletkleuren als code (bv. "C7"). */
+const isCustomColor = (code: string) => /^#[0-9a-f]{6}$/i.test(code)
+
+const ALIGN_OPTIONS = [
+  { value: "left", Icon: AlignLeft, label: "alignLeft" },
+  { value: "center", Icon: AlignCenter, label: "alignCenter" },
+  { value: "right", Icon: AlignRight, label: "alignRight" },
+] as const
+
 interface TextEditorProps {
   texts: MatText[]
   selectedId: string | null
@@ -20,12 +30,20 @@ interface TextEditorProps {
   onAdd: () => void
   onUpdate: (id: string, updates: Partial<MatText>) => void
   onRemove: (id: string) => void
+  /** Carpetz Go: vrije tekstkleur (kleurkiezer). */
+  allowCustom?: boolean
 }
 
-export function TextEditor({ texts, selectedId, colors, onSelect, onAdd, onUpdate, onRemove }: TextEditorProps) {
+export function TextEditor({ texts, selectedId, colors, onSelect, onAdd, onUpdate, onRemove, allowCustom = false }: TextEditorProps) {
   const t = useTranslations("TextEditor")
   const selected = texts.find((text) => text.id === selectedId) ?? null
   const canAdd = texts.length < TEXT_LIMITS.maxTexts
+  const [colorOpen, setColorOpen] = useState(false)
+  const selectedHex = selected
+    ? isCustomColor(selected.colorCode)
+      ? selected.colorCode
+      : (colors.find((c) => c.code === selected.colorCode)?.hex ?? "#000000")
+    : "#000000"
 
   return (
     <div className="space-y-5">
@@ -84,38 +102,130 @@ export function TextEditor({ texts, selectedId, colors, onSelect, onAdd, onUpdat
             </p>
           </div>
 
-          {/* Lettertype */}
-          <div className="space-y-2">
-            <p className="text-sm font-medium">
-              {t("fontLabel")}: <span className="font-normal text-muted-foreground">{getMatFont(selected.fontId).label}</span>
-            </p>
-            <div className="max-h-72 space-y-3 overflow-y-auto rounded-lg border bg-card p-2">
-              {FONT_CATEGORIES.map((category) => (
-                <div key={category}>
-                  <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {t(`categories.${category}`)}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+          {/* Lettertype · Kleur · Grootte op één rij */}
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-[1.3] space-y-1.5">
+              <Label htmlFor="mat-text-font" className="text-xs text-muted-foreground">
+                {t("fontLabel")}
+              </Label>
+              <select
+                id="mat-text-font"
+                value={selected.fontId}
+                onChange={(e) => onUpdate(selected.id, { fontId: e.target.value })}
+                style={{ fontFamily: getMatFont(selected.fontId).family }}
+                className="h-11 w-full rounded-lg border-2 border-foreground/80 bg-card px-1.5 text-sm pointer-coarse:h-12 pointer-coarse:text-base"
+              >
+                {FONT_CATEGORIES.map((category) => (
+                  <optgroup key={category} label={t(`categories.${category}`)}>
                     {MAT_FONTS.filter((f) => f.category === category).map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        aria-pressed={selected.fontId === f.id}
-                        onClick={() => onUpdate(selected.id, { fontId: f.id })}
-                        style={{ fontFamily: f.family }}
-                        className={cn(
-                          "min-h-11 truncate rounded-md border px-2 py-2 text-base pointer-coarse:min-h-12",
-                          selected.fontId === f.id
-                            ? "border-[#C69C4D] bg-[#FFF8EB] ring-1 ring-[#C69C4D]"
-                            : "border-border hover:border-[#C69C4D]"
-                        )}
-                      >
+                      <option key={f.id} value={f.id} style={{ fontFamily: f.family }}>
                         {f.label}
-                      </button>
+                      </option>
                     ))}
-                  </div>
-                </div>
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="block text-xs text-muted-foreground">{t("colorLabel")}</span>
+              {allowCustom ? (
+                // Carpetz Go: vrije kleur, meteen de kleurkiezer van het toestel.
+                <label
+                  className="relative block h-11 w-12 cursor-pointer overflow-hidden rounded-lg border-2 border-foreground/80 pointer-coarse:h-12"
+                  style={{ backgroundColor: selectedHex }}
+                  title={selectedHex}
+                >
+                  <input
+                    type="color"
+                    aria-label={t("colorLabel")}
+                    value={selectedHex}
+                    onChange={(e) => onUpdate(selected.id, { colorCode: e.target.value.toUpperCase() })}
+                    className="absolute inset-0 size-full cursor-pointer opacity-0"
+                  />
+                </label>
+              ) : (
+                // Andere types: kleuren uit het palet (uitklappen).
+                <button
+                  type="button"
+                  aria-label={t("colorLabel")}
+                  aria-expanded={colorOpen}
+                  onClick={() => setColorOpen((v) => !v)}
+                  className="block h-11 w-12 rounded-lg border-2 border-foreground/80 pointer-coarse:h-12"
+                  style={{ backgroundColor: selectedHex }}
+                  title={colors.find((c) => c.code === selected.colorCode)?.name ?? selected.colorCode}
+                />
+              )}
+            </div>
+
+            <div className="min-w-16 flex-1 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground">{t("size")}</span>
+                <span className="text-xs font-semibold text-[#C69C4D]">{Math.round(selected.size * 100)}%</span>
+              </div>
+              <div className="flex h-11 items-center pointer-coarse:h-12">
+                <Slider
+                  className="w-full"
+                  value={[Math.round(selected.size * 100)]}
+                  onValueChange={(values) => {
+                    const value = Array.isArray(values) ? values[0] : values
+                    onUpdate(selected.id, { size: value / 100 })
+                  }}
+                  min={TEXT_LIMITS.size.min * 100}
+                  max={TEXT_LIMITS.size.max * 100}
+                  step={1}
+                  aria-label={t("size")}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Kleurkeuze onder de rij: enkel bij types met een vast palet (niet bij Carpetz Go) */}
+          {!allowCustom && colorOpen && (
+            <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-8">
+              {colors.map((color) => (
+                <button
+                  key={color.code}
+                  type="button"
+                  title={`${color.name} (${color.code})`}
+                  aria-label={`${color.name} (${color.code})`}
+                  aria-pressed={selected.colorCode === color.code}
+                  onClick={() => {
+                    onUpdate(selected.id, { colorCode: color.code })
+                    setColorOpen(false)
+                  }}
+                  className={cn(
+                    "aspect-square w-full rounded-md border border-black/10",
+                    selected.colorCode === color.code && "ring-2 ring-[#C69C4D] ring-offset-2"
+                  )}
+                  style={{ backgroundColor: color.hex }}
+                />
               ))}
+            </div>
+          )}
+
+          {/* Uitlijning (bij meerdere regels) */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-sm font-medium">{t("align")}</span>
+            <div className="flex overflow-hidden rounded-lg border" role="group" aria-label={t("align")}>
+              {ALIGN_OPTIONS.map(({ value, Icon, label }) => {
+                const active = (selected.align ?? "center") === value
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-label={t(label)}
+                    aria-pressed={active}
+                    onClick={() => onUpdate(selected.id, { align: value })}
+                    className={cn(
+                      "flex size-11 items-center justify-center border-r last:border-r-0 pointer-coarse:size-12",
+                      active ? "rounded-md bg-[#FFF8EB] text-[#C69C4D] ring-2 ring-inset ring-[#C69C4D]" : "hover:bg-muted"
+                    )}
+                  >
+                    <Icon className="size-5" />
+                  </button>
+                )
+              })}
             </div>
           </div>
 
@@ -131,54 +241,6 @@ export function TextEditor({ texts, selectedId, colors, onSelect, onAdd, onUpdat
               />
             </div>
           )}
-
-          {/* Kleur: enkel kleuren uit het palet van dit mattype (produceerbaar) */}
-          <div className="space-y-2">
-            <p className="text-sm font-medium">
-              {t("colorLabel")}:{" "}
-              <span className="font-normal text-muted-foreground">
-                {colors.find((c) => c.code === selected.colorCode)?.name ?? selected.colorCode}
-              </span>
-            </p>
-            <div className="grid grid-cols-8 gap-1.5 sm:grid-cols-10 lg:grid-cols-8">
-              {colors.map((color) => (
-                <button
-                  key={color.code}
-                  type="button"
-                  title={`${color.name} (${color.code})`}
-                  aria-label={`${color.name} (${color.code})`}
-                  aria-pressed={selected.colorCode === color.code}
-                  onClick={() => onUpdate(selected.id, { colorCode: color.code })}
-                  className={cn(
-                    "aspect-square w-full rounded-md border border-black/10",
-                    selected.colorCode === color.code && "ring-2 ring-[#C69C4D] ring-offset-2"
-                  )}
-                  style={{ backgroundColor: color.hex }}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Grootte */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1 text-sm">
-                <Type className="size-4" />
-                {t("size")}
-              </span>
-              <span className="text-xs text-muted-foreground">{Math.round(selected.size * 100)}%</span>
-            </div>
-            <Slider
-              value={[Math.round(selected.size * 100)]}
-              onValueChange={(values) => {
-                const value = Array.isArray(values) ? values[0] : values
-                onUpdate(selected.id, { size: value / 100 })
-              }}
-              min={TEXT_LIMITS.size.min * 100}
-              max={TEXT_LIMITS.size.max * 100}
-              step={1}
-            />
-          </div>
 
           {/* Rotatie */}
           <div className="space-y-2">
@@ -221,6 +283,7 @@ export function TextEditor({ texts, selectedId, colors, onSelect, onAdd, onUpdat
             <Move className="size-3" />
             {t("dragHint")}
           </p>
+          <p className="hidden text-xs text-muted-foreground pointer-fine:block">{t("deleteHint")}</p>
         </div>
       )}
     </div>

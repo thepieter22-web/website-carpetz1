@@ -191,18 +191,16 @@ export default function CartPage({
   // Particulieren zien alles incl. btw (zoals op de productpagina), bedrijven excl. btw.
   const showInclVat = !isBusiness && vatDecision.rate > 0;
   const round = (n: number) => Math.round(n * 100) / 100;
-  const productVat = totals ? round(totals.productExclVat * vatDecision.rate) : 0;
-  const shippingVat = totals ? round(totals.vat - productVat) : 0;
 
   const isDesign = summary.kind === "design";
   // Maat zoals in de configurator: design deurmatten "diepte × breedte", logomatten "breedte × hoogte".
   const sizeLabel = spec ? (isDesign ? `${spec.height} × ${spec.width} cm` : `${spec.width} × ${spec.height} cm`) : "";
   const productTitle = isDesign ? `${summary.name} – ${summary.color}` : matName;
-  // Design deurmatten: voor de klant "gratis verzending"; de verzendkost zit in de matprijs (het totaal blijft gelijk).
-  const shippingRow = (amount: string, label: string) => (
+  // Voor de klant "gratis verzending" (design deurmatten én logomatten): de verzendkost zit in de matprijs (het totaal blijft gelijk).
+  const shippingRow = (
     <div className="flex justify-between gap-4">
-      <span>{isDesign ? t("shippingFree") : label}</span>
-      <span className={isDesign ? "font-medium text-green-700" : undefined}>{isDesign ? t("free") : amount}</span>
+      <span>{t("shippingFree")}</span>
+      <span className="font-medium text-green-700">{t("free")}</span>
     </div>
   );
   const editHref = spec && summary.kind === "design"
@@ -699,17 +697,17 @@ export default function CartPage({
                   <>
                     <div className="flex justify-between gap-4">
                       <span>{t("productPriceIncl")}</span>
-                      <span>{formatPrice(isDesign ? (totals?.grandTotal ?? 0) : (totals?.productExclVat ?? 0) + productVat)}</span>
+                      <span>{formatPrice(totals?.grandTotal ?? 0)}</span>
                     </div>
-                    {shippingRow(formatPrice((totals?.shipping ?? 0) + shippingVat), t("shippingIncl"))}
+                    {shippingRow}
                   </>
                 ) : (
                   <>
                     <div className="flex justify-between gap-4">
                       <span>{t("productPrice")}</span>
-                      <span>{formatPrice(round((totals?.productExclVat ?? 0) + (isDesign ? (totals?.shipping ?? 0) : 0)))}</span>
+                      <span>{formatPrice(round((totals?.productExclVat ?? 0) + (totals?.shipping ?? 0)))}</span>
                     </div>
-                    {shippingRow(formatPrice(totals?.shipping ?? 0), t("shipping"))}
+                    {shippingRow}
                     <div className="flex justify-between gap-4">
                       <span>{t("vat", { percent: Math.round(vatDecision.rate * 100) })}</span>
                       <span>{formatPrice(totals?.vat ?? 0)}</span>

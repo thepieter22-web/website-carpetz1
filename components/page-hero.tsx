@@ -13,9 +13,13 @@ type PageHeroProps = {
   actions?: React.ReactNode
   /** Optionele video of foto in een kader rechts (onder de tekst op smartphone). */
   media?: React.ReactNode
+  /** Optionele vanafprijs: ronde badge rechtsboven de titel (op smartphone een label onder de titel). */
+  priceBadge?: { label: string; price: string }
+  /** Optionele kleine tekst onder de intro (bv. waarvoor de vanafprijs geldt). */
+  introNote?: string
 }
 
-export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs, actions, media }: PageHeroProps) {
+export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs, actions, media, priceBadge, introNote }: PageHeroProps) {
   return (
     <section className="relative overflow-hidden bg-primary text-primary-foreground">
       <div className="absolute inset-0">
@@ -37,11 +41,25 @@ export function PageHero({ eyebrow, title, intro, image, imageAlt, breadcrumbs, 
       >
         <div>
           {breadcrumbs}
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">{eyebrow}</p>
-          <h1 className="mt-3 max-w-xl font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl lg:text-5xl">
-            {title}
-          </h1>
+          <div className={cn(priceBadge && 'max-w-xl sm:relative')}>
+            <p className="text-sm font-semibold uppercase tracking-[0.25em] text-accent">{eyebrow}</p>
+            <h1
+              className={cn(
+                'mt-3 max-w-xl font-serif text-3xl font-semibold leading-tight text-balance sm:text-4xl lg:text-5xl',
+                priceBadge && 'sm:pr-28 lg:pr-0',
+              )}
+            >
+              {title}
+            </h1>
+            {priceBadge && (
+              <p className="mt-4 inline-flex items-baseline gap-1.5 rounded-full bg-accent px-4 py-1.5 text-accent-foreground sm:absolute sm:right-0 sm:top-0 sm:mt-0 sm:size-24 sm:rotate-6 sm:flex-col sm:items-center sm:justify-center sm:gap-0 sm:px-2 sm:text-center sm:shadow-md lg:-top-10">
+                <span className="text-xs font-medium uppercase tracking-wider">{priceBadge.label}</span>
+                <span className="text-lg font-bold leading-tight whitespace-nowrap sm:text-xl">{priceBadge.price}</span>
+              </p>
+            )}
+          </div>
           <p className="mt-4 max-w-md text-base leading-relaxed text-primary-foreground/80 text-pretty">{intro}</p>
+          {introNote && <p className="mt-2 max-w-md text-xs text-primary-foreground/60 sm:text-sm">{introNote}</p>}
           {actions && <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{actions}</div>}
         </div>
         {media}

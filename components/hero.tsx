@@ -6,6 +6,8 @@ import { LogomatShowcase } from '@/components/logomat-showcase'
 import { EventRunners } from '@/components/event-runners'
 import { CarpetPrinter } from '@/components/carpet-printer'
 import { getDesignMat } from '@/lib/design-mats'
+import { matTotalInclVat } from '@/lib/mat-config'
+import { usePriceFormatter } from '@/lib/format'
 
 /** Design deurmatten in de waaier op de slide "Design deurmatten": [design, kleur]. */
 const FAN_MATS: [string, string][] = [
@@ -23,6 +25,9 @@ const FAN_MATS: [string, string][] = [
 export function Hero() {
   const t = useTranslations('Hero')
   const tDesign = useTranslations('DesignMats')
+  const formatPrice = usePriceFormatter()
+  // Vanafprijs logomat: 40 × 60 cm Carpetz Go, incl. btw en levering (rekent mee met de prijzen in de configurator).
+  const logomatFrom = formatPrice(matTotalInclVat({ type: 'indoor', indoorSubtype: 'go', width: 40, height: 60 }))
 
   const fanMats = FAN_MATS.flatMap(([slug, colorId]) => {
     const mat = getDesignMat(slug)
@@ -88,9 +93,17 @@ export function Hero() {
       media: <LogomatShowcase labels={{ stepColor: t('logomats.stepColor'), stepLogo: t('logomats.stepLogo') }} />,
       content: (
         <>
-          {eyebrow(t('logomats.eyebrow'), true)}
-          <h2 className={title}>{t('logomats.title')}</h2>
+          <div className="sm:relative">
+            {eyebrow(t('logomats.eyebrow'), true)}
+            <h2 className={`${title} sm:pr-28 lg:pr-0`}>{t('logomats.title')}</h2>
+            {/* Vanafprijs: op smartphone onder de titel, vanaf sm als ronde badge rechtsboven */}
+            <p className="mt-4 inline-flex items-baseline gap-1.5 rounded-full bg-accent px-4 py-1.5 text-accent-foreground sm:absolute sm:right-0 sm:top-0 sm:mt-0 sm:size-24 lg:-right-16 lg:-top-6 sm:rotate-6 sm:flex-col sm:items-center sm:justify-center sm:gap-0 sm:px-2 sm:text-center sm:shadow-md">
+              <span className="text-xs font-medium uppercase tracking-wider">{t('logomats.fromPrice')}</span>
+              <span className="text-lg font-bold leading-tight whitespace-nowrap sm:text-xl">{logomatFrom}</span>
+            </p>
+          </div>
           {description(t('logomats.description'), true)}
+          <p className="mt-2 text-xs text-foreground/60 sm:text-sm">{t('logomats.fromPriceNote')}</p>
           <div className={buttons}>
             <Cta href="/logomat#configurator" variant="accent">
               {t('logomats.cta')}

@@ -17,7 +17,8 @@ import { CollectionGrid } from '@/components/design-mats/collection-grid'
 import { MeasureDialog } from '@/components/design-mats/measure-dialog'
 import { SamplesForm } from '@/components/design-mats/samples-form'
 import { useDesignCards, useCollectionLabels } from '@/components/design-mats/card-data'
-import { DESIGN_MAT_LIMITS, DESIGN_MAT_SAMPLES, DESIGN_MATS } from '@/lib/design-mats'
+import { DESIGN_MAT_LIMITS, DESIGN_MAT_SAMPLES, DESIGN_MAT_SIZES, DESIGN_MATS, designMatFromPrice } from '@/lib/design-mats'
+import { usePriceFormatter } from '@/lib/format'
 import { pageMetadata } from '@/lib/seo'
 import { SITE_URL, absoluteUrl } from '@/routing'
 
@@ -81,6 +82,7 @@ function AnchorButton({ href, children, light = false }: { href: string; childre
 export default function DesignMatsPage({ params: { locale } }: Props) {
   unstable_setRequestLocale(locale)
   const t = useTranslations('DesignMats')
+  const formatPrice = usePriceFormatter()
   const messages = useMessages() as unknown as { DesignMats: { colors: Record<string, string> } }
   const cards = useDesignCards()
   const labels = useCollectionLabels()
@@ -127,6 +129,9 @@ export default function DesignMatsPage({ params: { locale } }: Props) {
           eyebrow={t('hero.eyebrow')}
           title={t('hero.title')}
           intro={t('hero.intro')}
+          // Vanafprijs = kleinste voorgestelde maat, incl. btw en levering (zelfde berekening als de configurator).
+          priceBadge={{ label: t('hero.fromPrice'), price: formatPrice(designMatFromPrice()) }}
+          introNote={t('hero.fromPriceNote', { depth: DESIGN_MAT_SIZES[0].depth, width: DESIGN_MAT_SIZES[0].width })}
           image={HERO_IMAGE}
           imageAlt={t('hero.imageAlt')}
           breadcrumbs={<Breadcrumbs items={[{ label: t('breadcrumb') }]} currentPath={PATH} />}

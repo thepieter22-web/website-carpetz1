@@ -1,3 +1,6 @@
+import { PRINTGRASS_COLORS } from "./printgrass-colors";
+import { SIGNATURE_COLORS } from "./signature-colors";
+
 export interface MatColorOption {
   code: string;
   name: string;
@@ -83,12 +86,48 @@ export const MAT_COLORS: readonly MatColorOption[] = [
   { code: "C66", name: "Espresso", hex: "#3c2415", swatch: "/swatches/swatch_66_r9c2.webp" },
 ] as const;
 
+/** Vrije kleur (Carpetz Go): bewaard als hexcode, bv. "#17202A". Paletkleuren hebben een code zoals "C7". */
+export function isHexColor(code: string): boolean {
+  return /^#[0-9a-f]{6}$/i.test(code);
+}
+
+/** Carpetz Go wordt in volle kleur gedrukt: vrije kleuren voor logo, achtergrond en tekst. */
+export function hasFreeColors(config: { type: MatType; indoorSubtype: string }): boolean {
+  return config.type === "indoor" && config.indoorSubtype === "go";
+}
+
+/** Dichtstbijzijnde paletkleur voor een hexcode (bv. bij overschakelen van Go naar Studio). */
+export function nearestPaletteCode(hex: string, palette: readonly { code: string; hex: string }[]): string {
+  const rgb = (h: string) => { const v = parseInt(h.replace("#", ""), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
+  const [r, g, b] = rgb(hex);
+  let best = palette[0]?.code ?? "";
+  let bestDist = Infinity;
+  for (const c of palette) {
+    const [cr, cg, cb] = rgb(c.hex);
+    const d = (r - cr) ** 2 + (g - cg) ** 2 + (b - cb) ** 2;
+    if (d < bestDist) { bestDist = d; best = c.code; }
+  }
+  return best;
+}
+
 // Standard sizes in cm
 export const STANDARD_SIZES = [
   { label: "40 × 60 cm", width: 40, height: 60 },
+  { label: "50 × 75 cm", width: 50, height: 75 },
   { label: "60 × 85 cm", width: 60, height: 85 },
+  { label: "75 × 85 cm", width: 75, height: 85 },
   { label: "85 × 115 cm", width: 85, height: 115 },
-  { label: "115 × 175 cm", width: 115, height: 175 },
+  { label: "85 × 150 cm", width: 85, height: 150 },
+  { label: "115 × 180 cm", width: 115, height: 180 },
+  { label: "115 × 200 cm", width: 115, height: 200 },
+  { label: "85 × 300 cm", width: 85, height: 300 },
+  { label: "115 × 250 cm", width: 115, height: 250 },
+  { label: "150 × 200 cm", width: 150, height: 200 },
+  { label: "115 × 300 cm", width: 115, height: 300 },
+  { label: "150 × 250 cm", width: 150, height: 250 },
+  { label: "200 × 200 cm", width: 200, height: 200 },
+  { label: "150 × 300 cm", width: 150, height: 300 },
+  { label: "200 × 300 cm", width: 200, height: 300 },
 ] as const;
 
 // Pricing configuration
@@ -101,7 +140,7 @@ export const PRICING = {
 },
   
     indoorTypes: {
-    go: 121.65,
+    go: 80.0,
     green: 170.56,
     studio: 171.82,
     pro: 180.27,
@@ -120,10 +159,6 @@ export const PRICING = {
   backing: {
     tpe: 7.44,
   },
-  logoColors: {
-    included: 1,
-    extraPerColor: 5.0,
-  },
   quantity: {
     tiers: [
       { min: 1, max: 4, discount: 0 },
@@ -135,6 +170,8 @@ export const PRICING = {
   },
   vat: 0.21,
   minPrice: 0,
+  /** Minimumoppervlakte (m²) per subtype: kleinere matten worden afgerekend alsof ze deze oppervlakte hebben. */
+  minArea: { go: 0.26 } as Partial<Record<string, number>>,
 } as const;
 
 export type MatType = "indoor" | "outdoor";
@@ -184,6 +221,8 @@ export interface MatText {
   size: number;
   position: { x: number; y: number };
   rotation: number;
+  /** Uitlijning van meerdere regels; ontbreekt = gecentreerd. */
+  align?: "left" | "center" | "right";
 }
 
 export const TEXT_LIMITS = {
@@ -221,11 +260,12 @@ export function calculatePrice(config: MatConfig): {
   outdoorSubtype,
   size,
   quantity,
-  logoColors,
   backing,
 } = config;
 
-  const area = (size.width * size.height) / 10000;
+  // Alles onder de minimumoppervlakte (enkel Carpetz Go) wordt afgerekend als die minimumoppervlakte.
+  const minArea = type === "outdoor" ? 0 : (PRICING.minArea[indoorSubtype] ?? 0);
+  const area = Math.max((size.width * size.height) / 10000, minArea);
 
   // Prijs per m² volgens het gekozen subtype
   const pricePerM2: number =
@@ -241,11 +281,7 @@ let unitPrice = area * pricePerM2;
 
   if (backing === "tpe") unitPrice += PRICING.backing.tpe;
 
-  if (logoColors > PRICING.logoColors.included) {
-    unitPrice +=
-      (logoColors - PRICING.logoColors.included) *
-      PRICING.logoColors.extraPerColor;
-  }
+  // Geen meerprijs voor extra logokleuren
 
   const tier = PRICING.quantity.tiers.find(
     (t) => quantity >= t.min && quantity <= t.max
@@ -272,6 +308,24 @@ let unitPrice = area * pricePerM2;
 
 // Leveringskost excl. btw
 export const SHIPPING_EXCL_VAT = 15;
+
+/**
+ * Totaalprijs (incl. btw en levering) van één mat, zelfde afronding als de configurator.
+ * Bv. voor de vanafprijs op de homepage (40 × 60 cm Carpetz Go).
+ */
+export function matTotalInclVat(spec: { type: MatType; indoorSubtype: MatConfig["indoorSubtype"]; outdoorSubtype?: MatConfig["outdoorSubtype"]; width: number; height: number }): number {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const { subtotal } = calculatePrice({
+    type: spec.type,
+    indoorSubtype: spec.indoorSubtype,
+    outdoorSubtype: spec.outdoorSubtype ?? "grip",
+    size: { width: spec.width, height: spec.height, isCustom: false },
+    quantity: 1,
+    logoColors: 1,
+  } as MatConfig);
+  const vat = round(round(subtotal * PRICING.vat) + round(SHIPPING_EXCL_VAT * PRICING.vat));
+  return round(subtotal + SHIPPING_EXCL_VAT + vat);
+}
 
 export const ORDER_LIMITS = {
   size: { min: 30, max: 300 },
@@ -326,7 +380,10 @@ export function parseOrderSpec(input: Record<string, unknown>): OrderSpec | null
   if (!inRange(logoColors, ORDER_LIMITS.logoColors)) return null;
 
   const colorCode = String(input.colorCode ?? "");
-  if (colorCode && !MAT_COLORS.some((c) => c.code === colorCode)) return null;
+  // Kleur moet uit de kleurenreeks van het gekozen mattype komen (binnen: standaard, Grip: printgrass, Scrape: signature).
+  const palette = type === "outdoor" ? (outdoorSubtype === "grip" ? PRINTGRASS_COLORS : SIGNATURE_COLORS) : MAT_COLORS;
+  const freeColor = type === "indoor" && indoorSubtype === "go" && isHexColor(colorCode);
+  if (colorCode && !freeColor && !palette.some((c) => c.code === colorCode)) return null;
 
   const placement = input.placement === "frame" ? "frame" : "floor";
   const rubberBorder = input.rubberBorder === true || input.rubberBorder === "true";

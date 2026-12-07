@@ -182,7 +182,9 @@
       "cta": "Créez votre tapis logo",
       "cta2": "Découvrir les tapis logo",
       "stepColor": "Choisissez votre couleur",
-      "stepLogo": "Importez votre logo"
+      "stepLogo": "Importez votre logo",
+      "fromPrice": "à partir de",
+      "fromPriceNote": "Prix de départ pour un tapis de 40 × 60 cm Carpetz Go, TVA et livraison comprises."
     },
     "designMats": {
       "eyebrow": "Paillassons design",
@@ -1359,6 +1361,12 @@
     "quantity": "Quantité",
     "alertLowResolution": "Ce logo a une faible résolution ({width} × {height} px). Pour une impression nette, nous recommandons au moins 1000 × 1000 pixels.",
     "alertJpg": "Fichier JPG : le fond n’est pas transparent. Chargez de préférence un PNG à fond transparent.",
+    "bgRemove": "Supprimer l’arrière-plan",
+    "cropLogo": "Recadrer le logo",
+    "bgRemoving": "Suppression de l’arrière-plan…",
+    "bgRemoved": "Arrière-plan supprimé",
+    "bgUndo": "Annuler",
+    "bgNotFound": "Nous ne trouvons pas d’arrière-plan uni à supprimer. S’il est déjà transparent, il n’y a rien à faire.",
     "whyChoose": "Pourquoi choisir le {name} ?",
     "properties": "Caractéristiques",
     "specs": "Fiche technique",
@@ -1397,13 +1405,16 @@
     "summary": {
       "label": "Récapitulatif",
       "color": "Couleur de fond",
+      "delivery": "Livraison",
+      "deliveryGo": "Sous 10 jours ouvrables",
+      "deliveryStudio": "48 heures après validation de votre épreuve numérique (BAT)",
       "text": "Texte personnalisé",
       "textCount": "{count, plural, one {# texte} other {# textes}}",
       "yes": "Oui",
       "no": "Non",
       "total": "Total",
       "from": "À partir de",
-      "note": "TVA et livraison comprises",
+      "note": "TVA comprise · livraison gratuite",
       "fromNote": "Chargez votre logo pour voir le prix total"
     },
     "designTabs": {
@@ -1411,12 +1422,20 @@
       "text": "Ajouter un texte"
     }
   },
+  "LogoCropper": {
+    "title": "Recadrer le logo",
+    "description": "Faites glisser les coins ou les bords du cadre. Tout ce qui se trouve en dehors du cadre est supprimé.",
+    "reset": "Logo complet",
+    "cancel": "Annuler",
+    "apply": "Recadrer"
+  },
   "MatCanvas": {
     "center": "Centrer",
     "delete": "Supprimer",
     "scale": "Taille",
     "rotation": "Rotation",
-    "dragHint": "Faites glisser le logo sur le tapis pour le déplacer"
+    "dragHint": "Faites glisser le logo sur le tapis pour le déplacer",
+    "handleHint": "Faites glisser un coin du logo pour l’agrandir ou le réduire, et la pastille au-dessus pour le faire pivoter. Appuyez sur Suppr pour supprimer le logo sélectionné."
   },
   "LogoUploader": {
     "upload": "Charger votre logo",
@@ -1430,6 +1449,9 @@
     "match": "Correspondance",
     "reset": "Réinitialiser",
     "choose": "Choisissez votre couleur de fond",
+    "fromLogo": "Couleurs de votre logo",
+    "customColor": "Couleur personnalisée",
+    "customColorHint": "Cliquez pour choisir une couleur",
     "more": "Plus de couleurs ({count})",
     "less": "Moins de couleurs"
   },
@@ -1499,7 +1521,7 @@
     "perks": [
       "Épreuve numérique (BAT) incluse",
       "Production après votre validation",
-      "Livraison en Belgique & aux Pays-Bas"
+      "Livraison gratuite en Belgique & aux Pays-Bas"
     ],
     "checkout": "Passer au paiement",
     "checkoutError": "Une erreur s’est produite lors du paiement.",
@@ -1712,7 +1734,18 @@
     "center": "Centrer",
     "delete": "Supprimer",
     "dragHint": "Faites glisser le texte sur le tapis pour le déplacer",
-    "defaultText": "Bienvenue"
+    "deleteHint": "Astuce : double-cliquez sur le texte du tapis pour le modifier, ou appuyez sur Suppr pour le supprimer.",
+    "smaller": "Texte plus petit",
+    "customColor": "Couleur personnalisée",
+    "customColorHint": "Choisissez librement une couleur",
+    "logoColors": "Couleurs de votre logo",
+    "larger": "Texte plus grand",
+    "sizeHint": "Ou faites glisser la pastille dans le coin du texte.",
+    "defaultText": "Bienvenue",
+    "align": "Alignement",
+    "alignLeft": "Aligner à gauche",
+    "alignCenter": "Centrer",
+    "alignRight": "Aligner à droite"
   },
   "Breadcrumbs": {
     "home": "Accueil",
@@ -2143,7 +2176,7 @@
   },
   "ProductBar": {
     "scope": {
-      "logomat": "Un tapis logo est un tapis d’entrée, à placer devant la porte. Vous cherchez un tapis plus grand pour l’espace lui-même ? Découvrez le <printed>tapis imprimé</printed>. Pour une occasion unique, il y a le <event>tapis événementiel</event>.",
+      "logomat": "Un tapis logo est un tapis d’entrée, à placer devant la porte. Vous préférez un beau paillasson sans logo ? Choisissez l’un de nos <design>paillassons design</design>. Vous cherchez un tapis plus grand pour l’espace lui-même ? Découvrez le <printed>tapis imprimé</printed>. Pour une occasion unique, il y a le <event>tapis événementiel</event>.",
       "printed": "Le tapis imprimé est un tapis durable pour l’espace lui-même. Pour l’entrée, choisissez un <logomat>tapis logo</logomat> ; pour une occasion unique, un <event>tapis événementiel</event>.",
       "event": "Le tapis événementiel est conçu pour une occasion unique. Besoin d’une solution durable pour votre espace ? C’est le <printed>tapis imprimé</printed>. Un tapis pour l’entrée ? Choisissez un <logomat>tapis logo</logomat>."
     },
@@ -2666,6 +2699,8 @@
       "imageAlt": "Gros plan d’un paillasson design au motif rétro coloré",
       "videoAlt": "Un chat qui entre et s’étire sur un paillasson design coloré devant la porte-fenêtre",
       "ctaCollection": "Découvrir la collection",
+      "fromPrice": "à partir de",
+      "fromPriceNote": "Prix de départ pour un format de {depth} × {width} cm, TVA et livraison comprises.",
       "ctaSamples": "{free, select, true {Commander des échantillons gratuits} other {Commander des échantillons}}"
     },
     "collection": {

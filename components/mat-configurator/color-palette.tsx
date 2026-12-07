@@ -2,7 +2,7 @@
 
 import { PRINTGRASS_COLORS } from "@/lib/printgrass-colors";
 import { SIGNATURE_COLORS } from "@/lib/signature-colors";
-import { MAT_COLORS } from "@/lib/mat-config";
+import { MAT_COLORS, isHexColor } from "@/lib/mat-config";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,8 @@ interface ColorPaletteProps {
   suggestedCodes?: string[];
   onResetSuggestions?: () => void;
   colorSet?: "standard" | "printgrass" | "signature";
+  /** Carpetz Go: vrije kleur via de kleurkiezer en voorstellen = echte logokleuren. */
+  allowCustom?: boolean;
 }
 
 function getSwatchStyle(color: { hex: string }) {
@@ -29,6 +31,7 @@ export function ColorPalette({
   suggestedCodes = [],
   onResetSuggestions,
   colorSet = "standard",
+  allowCustom = false,
   collapsedCount,
 }: ColorPaletteProps & { collapsedCount?: number }) {
   const t = useTranslations("ColorPalette");
@@ -41,8 +44,10 @@ export function ColorPalette({
       ? SIGNATURE_COLORS
       : MAT_COLORS;
 
-  const selectedColor =
-    colors.find((c) => c.code === selectedCode) ?? colors[0];
+  const customSelected = allowCustom && isHexColor(selectedCode);
+  const selectedColor = customSelected
+    ? { code: selectedCode, name: t("customColor"), hex: selectedCode }
+    : colors.find((c) => c.code === selectedCode) ?? colors[0];
 
   // Ingeklapt: enkel de eerste kleuren (plus de gekozen kleur als die verder in de lijst staat).
   const collapsible = collapsedCount !== undefined && colors.length > collapsedCount;
@@ -51,6 +56,31 @@ export function ColorPalette({
       ? colors.filter((c, i) => i < collapsedCount || c.code === selectedCode)
       : colors;
 
+  // Carpetz Go: geen palet, de klant kiest meteen elke kleur met de kleurkiezer.
+  if (allowCustom) {
+    const hex = isHexColor(selectedCode) ? selectedCode : selectedColor.hex;
+    return (
+      <div className="space-y-2">
+        <span className="text-sm font-medium text-foreground">{t("choose")}</span>
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border-2 border-border bg-card p-2 pr-3 hover:border-[#C69C4D]">
+          <span className="relative block h-11 w-16 shrink-0 overflow-hidden rounded-md border border-black/10" style={{ backgroundColor: hex }}>
+            <input
+              type="color"
+              aria-label={t("choose")}
+              value={hex}
+              onChange={(e) => onSelect(e.target.value.toUpperCase())}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </span>
+          <span className="text-sm">
+            <span className="block font-medium">{t("customColorHint")}</span>
+            <span className="block text-xs uppercase text-muted-foreground">{hex}</span>
+          </span>
+        </label>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {suggestedCodes.length > 0 && (
@@ -58,7 +88,7 @@ export function ColorPalette({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-foreground">
-                {t("suggested")}
+                {allowCustom ? t("fromLogo") : t("suggested")}
               </span>
               <Badge variant="secondary" className="text-xs">
                 {t("match")}
@@ -78,7 +108,9 @@ export function ColorPalette({
 
           <div className="flex flex-wrap gap-3 pb-1">
             {suggestedCodes.map((code) => {
-              const color = MAT_COLORS.find((c) => c.code === code);
+              const color = isHexColor(code)
+                ? { code, name: t("fromLogo"), hex: code }
+                : MAT_COLORS.find((c) => c.code === code);
               if (!color) return null;
 
               return (

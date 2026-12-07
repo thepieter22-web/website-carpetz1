@@ -155,24 +155,14 @@ export async function POST(request: Request) {
       OrderLines: [
         {
           Quantity: 1,
-          // Design deurmatten: "gratis verzending" voor de klant, de verzendkost zit in de matprijs.
-          UnitPriceExcl: isDesign ? Math.round((productExcl + shippingExcl) * 100) / 100 : productExcl,
+          // "Gratis verzending" voor de klant: de verzendkost zit in de matprijs (design deurmatten én logomatten).
+          UnitPriceExcl: Math.round((productExcl + shippingExcl) * 100) / 100,
           Description:
             isDesign && designTitle
               ? tCheckout("invoiceLineDesign", { title: designTitle, size: sizeText })
               : tCheckout("invoiceLine", { width: data.width, height: data.height }),
           VATPercentage: vatPercent,
         },
-        ...(isDesign
-          ? []
-          : [
-              {
-                Quantity: 1,
-                UnitPriceExcl: shippingExcl,
-                Description: tCheckout("shippingLine"),
-                VATPercentage: vatPercent,
-              },
-            ]),
       ],
     }),
   }

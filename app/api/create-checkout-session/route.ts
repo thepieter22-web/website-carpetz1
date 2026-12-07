@@ -106,7 +106,9 @@ export async function POST(request: Request) {
         const colorCode = str(item?.colorCode).slice(0, 10);
         // Design deurmatten sturen enkel een omschrijving mee (geen lettertype of kleur).
         if (!font && (!colorCode || colorCode === "-")) return content;
-        return `«${content}» ${font}${item?.bold === true ? " vet" : ""}, kleur ${colorCode}`;
+        // Interne bestelmail (NL): uitlijning enkel vermelden als die niet gecentreerd is.
+        const align = item?.align === "left" ? ", links uitgelijnd" : item?.align === "right" ? ", rechts uitgelijnd" : "";
+        return `«${content}» ${font}${item?.bold === true ? " vet" : ""}, kleur ${colorCode}${align}`;
       })
       .filter(Boolean)
       .join(" | ")

@@ -70,6 +70,7 @@ export async function generateMetadata({
  */
 const CLIENT_NAMESPACES = [
   'Common',
+  'LogoCropper',
   'Header',
   'Footer',
   'Payment',

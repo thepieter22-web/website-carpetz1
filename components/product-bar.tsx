@@ -40,6 +40,11 @@ export function ProductBar({
                   {chunks}
                 </Link>
               ),
+              design: (chunks) => (
+                <Link href="/design-deurmatten" className={linkClass}>
+                  {chunks}
+                </Link>
+              ),
             })}
           </p>
         )}

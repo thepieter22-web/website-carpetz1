@@ -10,6 +10,8 @@ interface LogoUploaderProps {
   currentFile: File | null;
   onUpload: (file: File, dataUrl: string) => void;
   onColorSuggestionsFound: (codes: string[]) => void;
+  /** Carpetz Go: de echte kleuren uit het logo (hexcodes) i.p.v. de dichtste paletkleuren. */
+  freeColors?: boolean;
   onLogoInfoFound?: (info: {
     width: number;
     height: number;
@@ -124,6 +126,7 @@ export function LogoUploader({
   onUpload,
   onColorSuggestionsFound,
   onLogoInfoFound,
+  freeColors = false,
   showTip = true,
   inputId,
 }: LogoUploaderProps & { showTip?: boolean; inputId?: string }) {
@@ -168,7 +171,11 @@ await new Promise<void>((resolve) => {
           const effectiveColors = mergedDominantColors.slice(0, 10);
 
           // 3) per kleur 1 beste mat-match
-          const matchedCodes = getBestSuggestionPerColor(effectiveColors);
+          const toHex = (c: { r: number; g: number; b: number }) =>
+            "#" + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+          const matchedCodes = freeColors
+            ? uniqueCodes(effectiveColors.map(toHex))
+            : getBestSuggestionPerColor(effectiveColors);
 
           // 4) aantal suggestions = aantal echte kleuren (max 5)
           const suggestionCount = Math.min(

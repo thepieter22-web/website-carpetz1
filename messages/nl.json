@@ -182,7 +182,9 @@
       "cta": "Ontwerp je logomat",
       "cta2": "Ontdek de logomatten",
       "stepColor": "Kies je kleur",
-      "stepLogo": "Upload je logo"
+      "stepLogo": "Upload je logo",
+      "fromPrice": "vanaf",
+      "fromPriceNote": "Vanafprijs voor een mat van 40 × 60 cm Carpetz Go, incl. btw en levering."
     },
     "designMats": {
       "eyebrow": "Design deurmatten",
@@ -1359,6 +1361,12 @@
     "quantity": "Aantal",
     "alertLowResolution": "Dit logo heeft een lage resolutie ({width} × {height} px). Voor een scherpe druk raden we minstens 1000 × 1000 pixels aan.",
     "alertJpg": "JPG-bestand: de achtergrond is niet transparant. Upload bij voorkeur een PNG met transparante achtergrond.",
+    "bgRemove": "Achtergrond verwijderen",
+    "cropLogo": "Logo bijsnijden",
+    "bgRemoving": "Achtergrond wordt verwijderd…",
+    "bgRemoved": "Achtergrond verwijderd",
+    "bgUndo": "Ongedaan maken",
+    "bgNotFound": "We vinden geen effen achtergrond om te verwijderen. Is die al transparant, dan hoeft er niets te gebeuren.",
     "whyChoose": "Waarom {name} kiezen?",
     "properties": "Eigenschappen",
     "specs": "Productspecificaties",
@@ -1397,13 +1405,16 @@
     "summary": {
       "label": "Besteloverzicht",
       "color": "Achtergrondkleur",
+      "delivery": "Levering",
+      "deliveryGo": "Binnen 10 werkdagen",
+      "deliveryStudio": "48 uur na goedkeuring van je proefdruk",
       "text": "Eigen tekst",
       "textCount": "{count, plural, one {# tekst} other {# teksten}}",
       "yes": "Ja",
       "no": "Nee",
       "total": "Totaal",
       "from": "Vanaf",
-      "note": "Incl. btw en verzending",
+      "note": "Incl. btw · gratis verzending",
       "fromNote": "Upload je logo voor je totaalprijs"
     },
     "designTabs": {
@@ -1411,12 +1422,20 @@
       "text": "Tekst toevoegen"
     }
   },
+  "LogoCropper": {
+    "title": "Logo bijsnijden",
+    "description": "Sleep de hoeken of randen van het kader. Alles buiten het kader valt weg.",
+    "reset": "Volledig logo",
+    "cancel": "Annuleren",
+    "apply": "Bijsnijden"
+  },
   "MatCanvas": {
     "center": "Centreren",
     "delete": "Verwijderen",
     "scale": "Schaal",
     "rotation": "Rotatie",
-    "dragHint": "Sleep het logo op de mat om te verplaatsen"
+    "dragHint": "Sleep het logo op de mat om te verplaatsen",
+    "handleHint": "Sleep een hoek van het logo om het groter of kleiner te maken, en het bolletje erboven om het te draaien. Met Delete verwijder je het geselecteerde logo."
   },
   "LogoUploader": {
     "upload": "Logo uploaden",
@@ -1430,6 +1449,9 @@
     "match": "Kleurmatch",
     "reset": "Herstellen",
     "choose": "Kies je achtergrondkleur",
+    "fromLogo": "Kleuren uit je logo",
+    "customColor": "Eigen kleur",
+    "customColorHint": "Klik om een kleur te kiezen",
     "more": "Meer kleuren ({count})",
     "less": "Minder kleuren"
   },
@@ -1499,7 +1521,7 @@
     "perks": [
       "Digitale proefdruk inbegrepen",
       "Productie na goedkeuring",
-      "Levering in België & Nederland"
+      "Gratis levering in België & Nederland"
     ],
     "checkout": "Doorgaan naar afrekenen",
     "checkoutError": "Er ging iets mis bij het afrekenen.",
@@ -1712,7 +1734,18 @@
     "center": "Centreren",
     "delete": "Verwijderen",
     "dragHint": "Sleep de tekst op de mat om hem te verplaatsen",
-    "defaultText": "Welkom"
+    "deleteHint": "Tip: dubbelklik op de tekst op de mat om ze te wijzigen, of druk op Delete om ze te verwijderen.",
+    "smaller": "Tekst kleiner",
+    "customColor": "Eigen kleur",
+    "customColorHint": "Kies vrij een kleur",
+    "logoColors": "Kleuren uit je logo",
+    "larger": "Tekst groter",
+    "sizeHint": "Of sleep het bolletje op de hoek van de tekst.",
+    "defaultText": "Welkom",
+    "align": "Uitlijning",
+    "alignLeft": "Links uitlijnen",
+    "alignCenter": "Centreren",
+    "alignRight": "Rechts uitlijnen"
   },
   "Breadcrumbs": {
     "home": "Home",
@@ -2143,7 +2176,7 @@
   },
   "ProductBar": {
     "scope": {
-      "logomat": "Een logomat is een inloopmat voor aan de deur. Zoek je een groter tapijt voor in de ruimte zelf? Bekijk dan <printed>geprint tapijt</printed>. Voor één gelegenheid is er <event>event tapijt</event>.",
+      "logomat": "Een logomat is een inloopmat voor aan de deur. Liever een mooie deurmat zonder logo? Kies dan een van onze <design>design deurmatten</design>. Zoek je een groter tapijt voor in de ruimte zelf? Bekijk dan <printed>geprint tapijt</printed>. Voor één gelegenheid is er <event>event tapijt</event>.",
       "printed": "Geprint tapijt is blijvend tapijt voor in de ruimte zelf. Voor aan de deur kies je een <logomat>logomat</logomat>, voor één gelegenheid <event>event tapijt</event>.",
       "event": "Event tapijt is gemaakt voor één gelegenheid. Iets blijvends voor in de ruimte? Dat is <printed>geprint tapijt</printed>. Een mat voor aan de deur is een <logomat>logomat</logomat>."
     },
@@ -2666,6 +2699,8 @@
       "imageAlt": "Close-up van een design deurmat met kleurrijke retroprint",
       "videoAlt": "Kat die binnenkomt en zich uitstrekt op een kleurrijke design deurmat bij de terrasdeur",
       "ctaCollection": "Ontdek de collectie",
+      "fromPrice": "vanaf",
+      "fromPriceNote": "Vanafprijs voor een formaat van {depth} × {width} cm, incl. btw en levering.",
       "ctaSamples": "{free, select, true {Bestel gratis stalen} other {Bestel stalen}}"
     },
     "collection": {

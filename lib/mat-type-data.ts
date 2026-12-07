@@ -29,12 +29,12 @@ export type OutdoorSubtype = (typeof OUTDOOR_SUBTYPES)[number]
 export type MatSubtype = IndoorSubtype | OutdoorSubtype
 
 const HERO_IMAGES: Record<MatSubtype, string> = {
-  go: "/images/logomat-CarpetzGo-detail.webp",
+  go: "/images/logomat-carpetz-go-v2.jpg",
   green: "/images/logomat-CarpetzGreen-detail.webp",
-  studio: "/images/logomat-CarpetzStudio-detail.jpg",
+  studio: "/images/logomat-carpetz-studio-v3.jpg",
   pro: "/images/logomat-CarpetzPro-detail.webp",
   grip: "/images/logomat-printgrass-detail.webp",
-  scrape: "/images/logomat-signature-detail.webp",
+  scrape: "/images/logomat-carpetz-scrape-v6.jpg",
 }
 
 /** Icoon per eigenschap (sleutel uit messages/*.json → MatTypes.<type>.features). */

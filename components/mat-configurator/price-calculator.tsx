@@ -95,14 +95,6 @@ export function PriceCalculator({ config, onOrder, id, labels, arClassName, orde
               <span className="font-medium">{t("backingTpe")}</span>
             </div>
           )}
-          {config.logoColors > 1 && (
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">{t("logoColors")}</span>
-              <span className="font-medium">
-                {config.logoColors} (+{formatPrice((config.logoColors - 1) * PRICING.logoColors.extraPerColor)})
-              </span>
-            </div>
-          )}
         </div>
 
         <Separator />

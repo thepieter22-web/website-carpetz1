@@ -17,9 +17,10 @@ import { getPriceSummary } from "./price-calculator"
 import { MatArViewer } from "./mat-ar-viewer"
 import { MobileOrderBar } from "./mobile-order-bar"
 import { TextEditor } from "./text-editor"
+import { Switch } from "@/components/ui/switch"
 import { DEFAULT_FONT_ID, getMatFont } from "@/lib/mat-fonts"
 import { readOrderAsset, saveOrderAsset } from "@/lib/order-assets"
-import { STANDARD_SIZES, type MatConfig, type MatText, MAT_COLORS, PRICING, TEXT_LIMITS } from "@/lib/mat-config"
+import { STANDARD_SIZES, type MatConfig, type MatText, MAT_COLORS, PRICING, TEXT_LIMITS, hasFreeColors, isHexColor, nearestPaletteCode } from "@/lib/mat-config"
 import { SIGNATURE_COLORS } from "@/lib/signature-colors"
 import { usePriceFormatter } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -35,15 +36,20 @@ import {
   RotateCcw,
   ShieldCheck,
   Upload,
+  Eraser,
+  Loader2,
+  Crop,
 } from "lucide-react"
+import { LogoCropper } from "./logo-cropper"
+import { removeLogoBackground } from "@/lib/remove-background"
 
 const TYPE_PREVIEW_IMAGES: Record<string, string> = {
-  "indoor-go": "/images/logomat-CarpetzGo-detail.webp",
+  "indoor-go": "/images/logomat-carpetz-go-v2.jpg",
   "indoor-green": "/images/logomat-CarpetzGreen-detail.webp",
-  "indoor-studio": "/images/logomat-CarpetzStudio-detail.webp",
+  "indoor-studio": "/images/logomat-carpetz-studio-v3.jpg",
   "indoor-pro": "/images/logomat-CarpetzPro-detail.webp",
   "outdoor-grip": "/images/logomat-printgrass-detail.webp",
-  "outdoor-scrape": "/images/logomat-signature-detail.webp",
+  "outdoor-scrape": "/images/logomat-carpetz-scrape-v6.jpg",
 }
 
 const DEFAULT_CONFIG: MatConfig = {
@@ -79,7 +85,8 @@ type TabKey = "product" | "size" | "design" | "quantity"
 
 const TABS: TabKey[] = ["product", "size", "design", "quantity"]
 
-const INDOOR_SUBTYPES: IndoorSubtype[] = ["go", "green", "studio", "pro"]
+// Enkel Go en Studio in de configurator (Green en Pro worden niet meer aangeboden).
+const INDOOR_SUBTYPES: IndoorSubtype[] = ["go", "studio"]
 const OUTDOOR_SUBTYPES: OutdoorSubtype[] = ["grip", "scrape"]
 const ALL_TYPES: { type: "indoor" | "outdoor"; subtype: Subtype }[] = [
   ...INDOOR_SUBTYPES.map((subtype) => ({ type: "indoor" as const, subtype })),
@@ -103,6 +110,24 @@ function colorSetFor(type: "indoor" | "outdoor", outdoorSubtype: OutdoorSubtype)
 
 function colorsFor(set: ColorSet) {
   return set === "printgrass" ? PRINTGRASS_COLORS : set === "signature" ? SIGNATURE_COLORS : MAT_COLORS
+}
+
+/** Hexwaarde van een kleurcode uit eender welk palet (of de hexcode zelf). */
+function colorHex(code: string) {
+  if (isHexColor(code)) return code
+  return [...MAT_COLORS, ...PRINTGRASS_COLORS, ...SIGNATURE_COLORS].find((c) => c.code === code)?.hex ?? "#000000"
+}
+
+/**
+ * Na het wisselen van mattype: achtergrond- en tekstkleuren geldig maken.
+ * Carpetz Go mag vrije (hex)kleuren hebben; andere types krijgen de dichtste kleur uit hun eigen palet.
+ */
+function adaptColors(config: MatConfig): MatConfig {
+  const palette = colorsFor(colorSetFor(config.type, config.outdoorSubtype))
+  const free = hasFreeColors(config)
+  const fix = (code: string) =>
+    palette.some((c) => c.code === code) || (free && isHexColor(code)) ? code : nearestPaletteCode(colorHex(code), palette)
+  return { ...config, colorCode: fix(config.colorCode), texts: config.texts.map((text) => ({ ...text, colorCode: fix(text.colorCode) })) }
 }
 
 /** Kop van een onderdeel binnen een stap. */
@@ -137,11 +162,21 @@ export function MatConfigurator() {
   })
   const [selectedTextId, setSelectedTextId] = useState<string | null>(null)
   const [textOpen, setTextOpen] = useState(false)
+  // Tabblad Binnen/Buiten bij "Kies je mat": volgt het gekozen type (ook na herstellen uit de winkelwagen).
+  const [typeFilter, setTypeFilter] = useState<"indoor" | "outdoor">(DEFAULT_CONFIG.type)
+  useEffect(() => setTypeFilter(config.type), [config.type])
 
   const subtype: Subtype = config.type === "indoor" ? config.indoorSubtype : config.outdoorSubtype
   const colorSet = colorSetFor(config.type, config.outdoorSubtype)
   const activeColors = colorsFor(colorSet)
   const selectedColor = activeColors.find((c) => c.code === config.colorCode)
+  // Carpetz Go: vrije kleuren (logo in originele kleuren, eigen achtergrond- en tekstkleur).
+  const freeColors = hasFreeColors(config)
+  const matHex = colorHex(config.colorCode)
+  // Kleuren uit het logo (hex). Go: zoals ze zijn; andere types: de dichtste kleur uit hun palet.
+  const suggestedCodes = freeColors
+    ? suggestedColorCodes
+    : [...new Set(suggestedColorCodes.map((hex) => (isHexColor(hex) ? nearestPaletteCode(hex, activeColors) : hex)))]
 
   // Terug vanuit de winkelwagen ("Wijzig je ontwerp"): de bewaarde configuratie en het logo terugzetten.
   useEffect(() => {
@@ -163,16 +198,10 @@ export function MatConfigurator() {
     const typeParam = searchParams.get("type")
     if (!typeParam) return
     if (INDOOR_SUBTYPES.includes(typeParam as IndoorSubtype)) {
-      setConfig((prev) => ({ ...prev, type: "indoor", indoorSubtype: typeParam as IndoorSubtype }))
+      setConfig((prev) => adaptColors({ ...prev, type: "indoor", indoorSubtype: typeParam as IndoorSubtype }))
     } else if (OUTDOOR_SUBTYPES.includes(typeParam as OutdoorSubtype)) {
       const outdoorSubtype = typeParam as OutdoorSubtype
-      const colors = colorsFor(colorSetFor("outdoor", outdoorSubtype))
-      setConfig((prev) => ({
-        ...prev,
-        type: "outdoor",
-        outdoorSubtype,
-        colorCode: colors.some((c) => c.code === prev.colorCode) ? prev.colorCode : colors[0].code,
-      }))
+      setConfig((prev) => adaptColors({ ...prev, type: "outdoor", outdoorSubtype }))
     }
   }, [searchParams])
 
@@ -181,18 +210,15 @@ export function MatConfigurator() {
   }, [])
 
   const handleTypeChange = (type: "indoor" | "outdoor", next: Subtype) => {
-    setConfig((prev) => {
-      const outdoorSubtype = type === "outdoor" ? (next as OutdoorSubtype) : prev.outdoorSubtype
-      const colors = colorsFor(colorSetFor(type, outdoorSubtype))
-      return {
+    // Andere kleurenreeks: kleuren die er niet in passen worden de dichtste kleur uit het nieuwe palet.
+    setConfig((prev) =>
+      adaptColors({
         ...prev,
         type,
         indoorSubtype: type === "indoor" ? (next as IndoorSubtype) : prev.indoorSubtype,
-        outdoorSubtype,
-        // Andere kleurenreeks: kies een bestaande kleur als de huidige er niet in zit.
-        colorCode: colors.some((c) => c.code === prev.colorCode) ? prev.colorCode : colors[0].code,
-      }
-    })
+        outdoorSubtype: type === "outdoor" ? (next as OutdoorSubtype) : prev.outdoorSubtype,
+      })
+    )
   }
 
   const goToTab = (next: TabKey) => {
@@ -213,8 +239,14 @@ export function MatConfigurator() {
     setTimeout(() => document.getElementById(LOGO_INPUT_ID)?.click(), 0)
   }
 
+  // Achtergrond van het logo verwijderen (knop); het origineel blijft bewaard om ongedaan te maken.
+  const [bgState, setBgState] = useState<"idle" | "busy" | "done" | "none">("idle")
+  const [bgOriginal, setBgOriginal] = useState<{ dataUrl: string; format: string } | null>(null)
+
   const handleLogoUpload = useCallback(
     (file: File, dataUrl: string) => {
+      setBgState("idle")
+      setBgOriginal(null)
       setSuggestedColorCodes([])
       updateConfig({
         logo: {
@@ -237,6 +269,45 @@ export function MatConfigurator() {
     },
     [config.logo, updateConfig]
   )
+
+  const handleRemoveBackground = async () => {
+    const original = config.logo.dataUrl
+    if (!original) return
+    setBgState("busy")
+    try {
+      const result = await removeLogoBackground(original)
+      if (!result) {
+        setBgState("none")
+        return
+      }
+      setBgOriginal({ dataUrl: original, format: logoInfo.format })
+      handleLogoUpdate({ dataUrl: result })
+      setLogoInfo((prev) => ({ ...prev, format: "image/png" }))
+      setBgState("done")
+    } catch {
+      setBgState("none")
+    }
+  }
+
+  // Logo bijsnijden (venster met kader).
+  const [cropOpen, setCropOpen] = useState(false)
+  const handleCropApply = (dataUrl: string) => {
+    handleLogoUpdate({ dataUrl })
+    setBgOriginal(null)
+    setBgState("idle")
+    // Nieuwe afmetingen voor de resolutiecontrole.
+    const img = new window.Image()
+    img.onload = () => setLogoInfo((prev) => ({ ...prev, width: img.naturalWidth, height: img.naturalHeight, format: "image/png" }))
+    img.src = dataUrl
+  }
+
+  const handleUndoBackground = () => {
+    if (!bgOriginal) return
+    handleLogoUpdate({ dataUrl: bgOriginal.dataUrl })
+    setLogoInfo((prev) => ({ ...prev, format: bgOriginal.format }))
+    setBgOriginal(null)
+    setBgState("idle")
+  }
 
   const handleReset = useCallback(() => {
     setConfig(DEFAULT_CONFIG)
@@ -280,6 +351,7 @@ export function MatConfigurator() {
             font: getMatFont(text.fontId).label,
             bold: text.bold && getMatFont(text.fontId).hasBold,
             colorCode: text.colorCode,
+            align: text.align ?? "center",
           }))
       )
     )
@@ -322,7 +394,7 @@ export function MatConfigurator() {
       return (0.299 * ((value >> 16) & 255) + 0.587 * ((value >> 8) & 255) + 0.114 * (value & 255)) / 255
     }
     const sorted = [...activeColors].sort((a, b) => luminance(a.hex) - luminance(b.hex))
-    const matIsDark = luminance(selectedColor?.hex ?? "#4a4a4a") < 0.5
+    const matIsDark = luminance(matHex) < 0.5
     const colorCode = (matIsDark ? sorted[sorted.length - 1] : sorted[0])?.code ?? config.colorCode
 
     // Elke nieuwe tekst op een andere hoogte, zodat ze niet over elkaar vallen.
@@ -354,6 +426,34 @@ export function MatConfigurator() {
     setSelectedTextId(remaining.length ? remaining[remaining.length - 1].id : null)
   }
 
+  // Logo geselecteerd op de mat (kader met grepen zichtbaar).
+  const [logoSelected, setLogoSelected] = useState(false)
+
+  // Delete/Backspace verwijdert het geselecteerde logo of de geselecteerde tekst (niet tijdens het typen in een veld).
+  const textDeletable = tab === "design" && textOpen && Boolean(selectedTextId)
+  const logoDeletable = logoSelected && Boolean(config.logo.dataUrl)
+  useEffect(() => {
+    if (!textDeletable && !logoDeletable) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Delete" && e.key !== "Backspace") return
+      const el = e.target as HTMLElement | null
+      if (el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))) return
+      e.preventDefault()
+      if (logoDeletable) {
+        handleLogoUpdate({ file: null, dataUrl: null, position: { x: 0.5, y: 0.5 }, scale: 1, rotation: 0 })
+        setBgOriginal(null)
+        setBgState("idle")
+        setLogoSelected(false)
+      } else if (selectedTextId) {
+        handleRemoveText(selectedTextId)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+    // handleRemoveText/handleLogoUpdate veranderen bij elke render; de effect-afhankelijkheden volstaan.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [textDeletable, logoDeletable, selectedTextId, config.texts, config.logo])
+
   const tabIndex = TABS.indexOf(tab)
   const tabDone: Record<TabKey, boolean> = {
     product: tabIndex > 0,
@@ -372,12 +472,18 @@ export function MatConfigurator() {
       label: t("summary.color"),
       value: (
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-3.5 rounded-sm border border-border" style={{ backgroundColor: selectedColor?.hex }} aria-hidden="true" />
+          <span className="size-3.5 rounded-sm border border-border" style={{ backgroundColor: matHex }} aria-hidden="true" />
           {selectedColor ? `${selectedColor.code} ${selectedColor.name}` : config.colorCode}
         </span>
       ),
     },
     { label: tPrice("dimensions"), value: `${config.size.width} × ${config.size.height} cm` },
+    // Levertijd per type (Go en Studio).
+    ...(config.type === "indoor" && config.indoorSubtype === "go"
+      ? [{ label: t("summary.delivery"), value: t("summary.deliveryGo") }]
+      : config.type === "indoor" && config.indoorSubtype === "studio"
+        ? [{ label: t("summary.delivery"), value: t("summary.deliveryStudio") }]
+        : []),
     ...(config.texts.length > 0 ? [{ label: t("summary.text"), value: t("summary.textCount", { count: config.texts.length }) }] : []),
     { label: t("steps.quantity"), value: `× ${config.quantity}` },
   ]
@@ -404,6 +510,7 @@ export function MatConfigurator() {
             <div className="relative flex min-h-48 items-center justify-center rounded-xl border border-border bg-[radial-gradient(circle,#e7e2d9_1px,transparent_1px)] bg-[length:18px_18px] p-2 sm:p-4 lg:min-h-[28rem]">
               <div className="w-full">
                 <MatCanvas
+                  realScale
                   config={config}
                   onLogoUpdate={handleLogoUpdate}
                   onTextUpdate={handleUpdateText}
@@ -413,6 +520,7 @@ export function MatConfigurator() {
                     setTab("design")
                     setTextOpen(true)
                   }}
+                  onLogoSelectedChange={setLogoSelected}
                   showLogoControls={false}
                   showDimensions
                   maxViewportHeight={{ mobile: 0.24, desktop: 0.6 }}
@@ -480,8 +588,27 @@ export function MatConfigurator() {
                   <>
                     <section className="space-y-3">
                       <SectionTitle>{t("steps.type")}</SectionTitle>
+                      <div className="grid grid-cols-2 border-b border-border" role="tablist" aria-label={t("steps.type")}>
+                        {(["indoor", "outdoor"] as const).map((kind) => (
+                          <button
+                            key={kind}
+                            type="button"
+                            role="tab"
+                            aria-selected={typeFilter === kind}
+                            onClick={() => setTypeFilter(kind)}
+                            className={cn(
+                              "-mb-px flex min-h-11 items-center justify-center border-b-2 px-2 text-sm font-medium pointer-coarse:min-h-12",
+                              typeFilter === kind
+                                ? "border-[#C69C4D] text-foreground"
+                                : "border-transparent text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {kind === "indoor" ? t("indoorLabel") : t("outdoorLabel")}
+                          </button>
+                        ))}
+                      </div>
                       <div className="grid grid-cols-2 gap-2">
-                        {ALL_TYPES.map(({ type, subtype: option }) => {
+                        {ALL_TYPES.filter(({ type }) => type === typeFilter).map(({ type, subtype: option }) => {
                           const selected = config.type === type && subtype === option
                           const price = priceWith(
                             type === "indoor"
@@ -499,17 +626,23 @@ export function MatConfigurator() {
                                 selected ? "border-[#C69C4D] bg-[#FFF8EB] shadow-sm" : "border-border hover:border-[#C69C4D]/60"
                               )}
                             >
-                              <div className="relative aspect-[16/9] w-full">
+                              {/* Hover (muis): vergrootglas op de structuur, volgt de cursor. Op touch gebeurt er niets. */}
+                              <div
+                                className="group/zoom relative aspect-[4/3] w-full overflow-hidden"
+                                onMouseMove={(e) => {
+                                  const r = e.currentTarget.getBoundingClientRect()
+                                  e.currentTarget.style.setProperty("--zx", `${((e.clientX - r.left) / r.width) * 100}%`)
+                                  e.currentTarget.style.setProperty("--zy", `${((e.clientY - r.top) / r.height) * 100}%`)
+                                }}
+                              >
                                 <Image
                                   src={TYPE_PREVIEW_IMAGES[`${type}-${option}`]}
                                   alt=""
                                   fill
-                                  sizes="(min-width: 1024px) 170px, 45vw"
-                                  className="object-cover"
+                                  // Groter bestand zodat de vergroting scherp blijft.
+                                  sizes="(min-width: 1024px) 420px, 45vw"
+                                  className="object-cover [transform-origin:var(--zx,50%)_var(--zy,50%)] motion-safe:transition-transform motion-safe:duration-200 pointer-fine:group-hover/zoom:scale-[2.5]"
                                 />
-                                <span className="absolute left-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-medium">
-                                  {type === "indoor" ? t("indoorLabel") : t("outdoorLabel")}
-                                </span>
                                 {POPULAR_SUBTYPE === option && (
                                   <span className="absolute right-1.5 top-1.5 rounded-full bg-[#C69C4D] px-2 py-0.5 text-[11px] font-semibold text-white">
                                     {t("popular")}
@@ -582,26 +715,26 @@ export function MatConfigurator() {
                       {config.placement === "frame" ? (
                         <p className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">{t("frameNoBorder")}</p>
                       ) : (
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() => updateConfig({ rubberBorder: true })}
-                            aria-pressed={config.rubberBorder}
-                            className={optionClass(config.rubberBorder)}
-                          >
-                            <span className="block text-sm font-semibold">{t("borderYes")}</span>
-                            <span className="block text-xs text-muted-foreground">{t("borderYesText")}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => updateConfig({ rubberBorder: false })}
-                            aria-pressed={!config.rubberBorder}
-                            className={optionClass(!config.rubberBorder)}
-                          >
-                            <span className="block text-sm font-semibold">{t("borderNo")}</span>
-                            <span className="block text-xs text-muted-foreground">{t("borderNoText")}</span>
-                          </button>
-                        </div>
+                        // Schuifknop: aan = met rubberen rand, uit = bedrukt tot aan de rand.
+                        <label
+                          htmlFor="mat-rubber-border"
+                          className={cn(
+                            "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-lg border-2 p-3 transition-colors",
+                            config.rubberBorder ? "border-[#C69C4D] bg-[#FFF8EB]" : "border-border"
+                          )}
+                        >
+                          <span>
+                            <span className="block text-sm font-semibold">{config.rubberBorder ? t("borderYes") : t("borderNo")}</span>
+                            <span className="block text-xs text-muted-foreground">
+                              {config.rubberBorder ? t("borderYesText") : t("borderNoText")}
+                            </span>
+                          </span>
+                          <Switch
+                            id="mat-rubber-border"
+                            checked={config.rubberBorder}
+                            onCheckedChange={(checked) => updateConfig({ rubberBorder: Boolean(checked) })}
+                          />
+                        </label>
                       )}
                     </section>
                   </>
@@ -707,6 +840,7 @@ export function MatConfigurator() {
                         onAdd={handleAddText}
                         onUpdate={handleUpdateText}
                         onRemove={handleRemoveText}
+                        allowCustom={freeColors}
                       />
                     ) : (
                     <section className="space-y-3">
@@ -715,6 +849,7 @@ export function MatConfigurator() {
                         currentFile={config.logo.file}
                         onUpload={handleLogoUpload}
                         onColorSuggestionsFound={setSuggestedColorCodes}
+                        freeColors
                         onLogoInfoFound={setLogoInfo}
                         showTip={!hasLogo || (logoInfo.width > 0 && !isPng)}
                       />
@@ -742,6 +877,47 @@ export function MatConfigurator() {
                         </div>
                       )}
 
+                      {hasLogo && (
+                        <div className="space-y-2" aria-live="polite">
+                          {bgState === "done" ? (
+                            <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                              <span className="flex items-center gap-2">
+                                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                                {t("bgRemoved")}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={handleUndoBackground}
+                                className="min-h-11 shrink-0 font-medium underline underline-offset-4"
+                              >
+                                {t("bgUndo")}
+                              </button>
+                            </div>
+                          ) : (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full"
+                              onClick={handleRemoveBackground}
+                              disabled={bgState === "busy"}
+                            >
+                              {bgState === "busy" ? (
+                                <Loader2 className="mr-2 size-4 animate-spin" aria-hidden="true" />
+                              ) : (
+                                <Eraser className="mr-2 size-4" aria-hidden="true" />
+                              )}
+                              {bgState === "busy" ? t("bgRemoving") : t("bgRemove")}
+                            </Button>
+                          )}
+                          {bgState === "none" && <p className="text-sm text-amber-700">{t("bgNotFound")}</p>}
+                          <Button type="button" variant="outline" className="w-full" onClick={() => setCropOpen(true)}>
+                            <Crop className="mr-2 size-4" aria-hidden="true" />
+                            {t("cropLogo")}
+                          </Button>
+                          <LogoCropper open={cropOpen} src={config.logo.dataUrl} onOpenChange={setCropOpen} onApply={handleCropApply} />
+                        </div>
+                      )}
+
                       <LogoControls config={config} onLogoUpdate={handleLogoUpdate} />
 
                       {!hasLogo && (
@@ -764,7 +940,8 @@ export function MatConfigurator() {
                       <ColorPalette
                         selectedCode={config.colorCode}
                         onSelect={(code) => updateConfig({ colorCode: code })}
-                        suggestedCodes={suggestedColorCodes}
+                        suggestedCodes={suggestedCodes}
+                        allowCustom={freeColors}
                         onResetSuggestions={() => setSuggestedColorCodes([])}
                         colorSet={colorSet}
                         collapsedCount={COLLAPSED_COLORS}
